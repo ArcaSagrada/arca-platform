@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1F3A5F"/>
+  <!-- cruz -->
+  <rect x="246" y="92" width="20" height="78" rx="4" fill="#C9A227"/>
+  <rect x="222" y="114" width="68" height="18" rx="4" fill="#C9A227"/>
+  <!-- cabine com telhado -->
+  <path d="M168 250 L256 176 L344 250 Z" fill="#C9A227"/>
+  <rect x="188" y="246" width="136" height="54" fill="#C9A227"/>
+  <rect x="242" y="262" width="28" height="38" rx="3" fill="#1F3A5F"/>
+  <!-- casco -->
+  <path d="M104 300 H408 L370 370 Q256 392 142 370 Z" fill="#C9A227"/>
+  <!-- águas -->
+  <path d="M96 404 q20 -16 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#FAF7F2" stroke-width="12" stroke-linecap="round" opacity=".85"/>
+</svg>

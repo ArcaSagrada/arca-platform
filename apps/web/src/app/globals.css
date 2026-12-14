@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Cores espelhadas de packages/shared/src/theme.ts */
+@theme {
+  --color-arca-azul: #1f3a5f;
+  --color-arca-azul-escuro: #142843;
+  --color-arca-ouro: #c9a227;
+  --color-arca-madeira: #7a5230;
+  --color-arca-fundo: #faf7f2;
+  --color-arca-texto: #1c1c1c;
+  --color-arca-suave: #5b6472;
+  --color-arca-borda: #e7e1d6;
+
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-playfair);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-arca-fundo);
+  color: var(--color-arca-texto);
+}

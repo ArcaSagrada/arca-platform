@@ -1,0 +1,20 @@
+{
+  "name": "arca-platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --filter=@arca/web",
+    "dev:web": "npm run dev -w @arca/web",
+    "dev:mobile": "npm run start -w @arca/mobile",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2"
+  },
+  "packageManager": "npm@11.20.0"
+}
