@@ -9,15 +9,17 @@ import type { Culto, Evento, Igreja, Ministerio } from "./types";
 
 export const igreja: Igreja = {
   nome: "Igreja Arca Sagrada",
-  slogan: "Um lugar de refúgio, fé e comunhão",
+  denominacao: "Igreja Evangélica Movimento Pentecostal",
+  slogan: "Onde a presença de Deus habita",
   sobre:
-    "Somos uma comunidade cristã que acredita no poder transformador do amor de Deus. " +
-    "Assim como a arca foi abrigo e salvação, desejamos ser um lugar onde cada pessoa " +
-    "encontre acolhimento, cresça na fé e viva em comunhão.",
+    "Somos uma igreja pentecostal que crê no poder transformador do Espírito Santo. " +
+    "Assim como a Arca da Aliança era o lugar da presença de Deus no meio do seu povo, " +
+    "desejamos ser uma casa onde cada pessoa experimente essa presença, cresça na fé e viva em comunhão.",
+  // Citações bíblicas: sempre na Almeida Revista e Corrigida, edição 2009 (ARC, Sociedade Bíblica do Brasil).
   versiculo: {
     texto:
-      "Pela fé Noé, divinamente avisado das coisas que ainda não se viam, temente a Deus, preparou a arca para a salvação da sua família.",
-    referencia: "Hebreus 11:7",
+      "E ali virei a ti e falarei contigo de cima do propiciatório, do meio dos dois querubins (que estão sobre a arca do Testemunho), tudo o que eu te ordenar para os filhos de Israel.",
+    referencia: "Êxodo 25:22 (ARC)",
   },
   endereco: {
     logradouro: "Rua Exemplo, 123", // TODO

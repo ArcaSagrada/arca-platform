@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <defs>
+    <radialGradient id="eFundo" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#5E1C17"/>
+      <stop offset=".55" stop-color="#2E0D0B"/>
+      <stop offset="1" stop-color="#170605"/>
+    </radialGradient>
+    <linearGradient id="eOuro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF0C2"/>
+      <stop offset=".45" stop-color="#E3B23C"/>
+      <stop offset="1" stop-color="#A06F14"/>
+    </linearGradient>
+    <linearGradient id="eAnel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6DA8A"/>
+      <stop offset=".3" stop-color="#B9861F"/>
+      <stop offset=".55" stop-color="#FFF0C2"/>
+      <stop offset=".8" stop-color="#A9781A"/>
+      <stop offset="1" stop-color="#E3B23C"/>
+    </linearGradient>
+    <radialGradient id="eHalo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#F7E08A" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#F7E08A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="eMiolo"><circle cx="250" cy="250" r="176"/></clipPath>
+  </defs>
+  <circle cx="250" cy="250" r="246" fill="url(#eFundo)"/>
+  <circle cx="250" cy="250" r="236" fill="none" stroke="url(#eAnel)" stroke-width="9"/>
+  <circle cx="250" cy="250" r="222" fill="none" stroke="url(#eAnel)" stroke-width="1.5"/>
+  <circle cx="250" cy="250" r="176" fill="none" stroke="url(#eAnel)" stroke-width="2"/>
+  <g clip-path="url(#eMiolo)">
+    <path d="M 250 205 L 440.0 205.0 M 250 205 L 437.1 238.0 M 250 205 L 428.5 270.0 M 250 205 L 414.5 300.0 M 250 205 L 395.5 327.1 M 250 205 L 372.1 350.5 M 250 205 L 345.0 369.5 M 250 205 L 315.0 383.5 M 250 205 L 283.0 392.1 M 250 205 L 250.0 395.0 M 250 205 L 217.0 392.1 M 250 205 L 185.0 383.5 M 250 205 L 155.0 369.5 M 250 205 L 127.9 350.5 M 250 205 L 104.5 327.1 M 250 205 L 85.5 300.0 M 250 205 L 71.5 270.0 M 250 205 L 62.9 238.0 M 250 205 L 60.0 205.0 M 250 205 L 62.9 172.0 M 250 205 L 71.5 140.0 M 250 205 L 85.5 110.0 M 250 205 L 104.5 82.9 M 250 205 L 127.9 59.5 M 250 205 L 155.0 40.5 M 250 205 L 185.0 26.5 M 250 205 L 217.0 17.9 M 250 205 L 250.0 15.0 M 250 205 L 283.0 17.9 M 250 205 L 315.0 26.5 M 250 205 L 345.0 40.5 M 250 205 L 372.1 59.5 M 250 205 L 395.5 82.9 M 250 205 L 414.5 110.0 M 250 205 L 428.5 140.0 M 250 205 L 437.1 172.0" stroke="#E3B23C" stroke-opacity=".18" stroke-width="5"/>
+    <circle cx="250" cy="200" r="120" fill="url(#eHalo)"/>
+  </g>
+  <g font-family="Cinzel, 'Trajan Pro', Georgia, serif" font-weight="700" fill="url(#eOuro)" text-anchor="middle">
+    <g font-size="16"><text x="250" y="56" transform="rotate(-73.34 250 250)">I</text><text x="250" y="56" transform="rotate(-70.18 250 250)">G</text><text x="250" y="56" transform="rotate(-66.23 250 250)">R</text><text x="250" y="56" transform="rotate(-62.27 250 250)">E</text><text x="250" y="56" transform="rotate(-58.97 250 250)">J</text><text x="250" y="56" transform="rotate(-55.68 250 250)">A</text><text x="250" y="56" transform="rotate(-52.62 250 250)"> </text><text x="250" y="56" transform="rotate(-49.56 250 250)">E</text><text x="250" y="56" transform="rotate(-45.60 250 250)">V</text><text x="250" y="56" transform="rotate(-41.64 250 250)">A</text><text x="250" y="56" transform="rotate(-37.69 250 250)">N</text><text x="250" y="56" transform="rotate(-33.73 250 250)">G</text><text x="250" y="56" transform="rotate(-29.77 250 250)">É</text><text x="250" y="56" transform="rotate(-25.81 250 250)">L</text><text x="250" y="56" transform="rotate(-22.66 250 250)">I</text><text x="250" y="56" transform="rotate(-19.50 250 250)">C</text><text x="250" y="56" transform="rotate(-15.55 250 250)">A</text><text x="250" y="56" transform="rotate(-12.49 250 250)"> </text><text x="250" y="56" transform="rotate(-10.33 250 250)">·</text><text x="250" y="56" transform="rotate(-8.16 250 250)"> </text><text x="250" y="56" transform="rotate(-4.63 250 250)">M</text><text x="250" y="56" transform="rotate(-0.20 250 250)">O</text><text x="250" y="56" transform="rotate(3.76 250 250)">V</text><text x="250" y="56" transform="rotate(6.91 250 250)">I</text><text x="250" y="56" transform="rotate(10.54 250 250)">M</text><text x="250" y="56" transform="rotate(14.97 250 250)">E</text><text x="250" y="56" transform="rotate(18.93 250 250)">N</text><text x="250" y="56" transform="rotate(22.88 250 250)">T</text><text x="250" y="56" transform="rotate(26.84 250 250)">O</text><text x="250" y="56" transform="rotate(29.90 250 250)"> </text><text x="250" y="56" transform="rotate(32.96 250 250)">P</text><text x="250" y="56" transform="rotate(36.92 250 250)">E</text><text x="250" y="56" transform="rotate(40.87 250 250)">N</text><text x="250" y="56" transform="rotate(44.83 250 250)">T</text><text x="250" y="56" transform="rotate(48.79 250 250)">E</text><text x="250" y="56" transform="rotate(52.75 250 250)">C</text><text x="250" y="56" transform="rotate(56.71 250 250)">O</text><text x="250" y="56" transform="rotate(60.66 250 250)">S</text><text x="250" y="56" transform="rotate(64.62 250 250)">T</text><text x="250" y="56" transform="rotate(68.58 250 250)">A</text><text x="250" y="56" transform="rotate(72.54 250 250)">L</text></g>
+    <g font-size="14"><text x="250" y="457" transform="rotate(45.43 250 250)">O</text><text x="250" y="457" transform="rotate(41.99 250 250)">N</text><text x="250" y="457" transform="rotate(38.56 250 250)">D</text><text x="250" y="457" transform="rotate(35.13 250 250)">E</text><text x="250" y="457" transform="rotate(32.43 250 250)"> </text><text x="250" y="457" transform="rotate(29.74 250 250)">A</text><text x="250" y="457" transform="rotate(27.04 250 250)"> </text><text x="250" y="457" transform="rotate(24.35 250 250)">P</text><text x="250" y="457" transform="rotate(20.91 250 250)">R</text><text x="250" y="457" transform="rotate(17.48 250 250)">E</text><text x="250" y="457" transform="rotate(14.05 250 250)">S</text><text x="250" y="457" transform="rotate(10.62 250 250)">E</text><text x="250" y="457" transform="rotate(7.19 250 250)">N</text><text x="250" y="457" transform="rotate(3.75 250 250)">Ç</text><text x="250" y="457" transform="rotate(0.32 250 250)">A</text><text x="250" y="457" transform="rotate(-2.37 250 250)"> </text><text x="250" y="457" transform="rotate(-5.07 250 250)">D</text><text x="250" y="457" transform="rotate(-8.50 250 250)">E</text><text x="250" y="457" transform="rotate(-11.20 250 250)"> </text><text x="250" y="457" transform="rotate(-13.89 250 250)">D</text><text x="250" y="457" transform="rotate(-17.33 250 250)">E</text><text x="250" y="457" transform="rotate(-20.76 250 250)">U</text><text x="250" y="457" transform="rotate(-24.19 250 250)">S</text><text x="250" y="457" transform="rotate(-26.89 250 250)"> </text><text x="250" y="457" transform="rotate(-29.58 250 250)">H</text><text x="250" y="457" transform="rotate(-33.02 250 250)">A</text><text x="250" y="457" transform="rotate(-36.45 250 250)">B</text><text x="250" y="457" transform="rotate(-39.22 250 250)">I</text><text x="250" y="457" transform="rotate(-41.99 250 250)">T</text><text x="250" y="457" transform="rotate(-45.43 250 250)">A</text></g>
+  </g>
+  <g fill="url(#eOuro)">
+    <path d="M51 250 l7 -7 7 7 -7 7z"/>
+    <path d="M435 250 l7 -7 7 7 -7 7z"/>
+  </g>
+  <g transform="translate(110 44) scale(0.5469)">
+  <defs>
+    <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCE7A0"/>
+      <stop offset=".5" stop-color="#E3B23C"/>
+      <stop offset="1" stop-color="#A06F14"/>
+    </linearGradient>
+    <linearGradient id="ouroH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A06F14"/>
+      <stop offset=".5" stop-color="#FCE7A0"/>
+      <stop offset="1" stop-color="#A06F14"/>
+    </linearGradient>
+    <linearGradient id="asaOuro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF0C2"/>
+      <stop offset=".6" stop-color="#E8BE4E"/>
+      <stop offset="1" stop-color="#B98419"/>
+    </linearGradient>
+    <linearGradient id="asaFundo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E3B23C"/>
+      <stop offset="1" stop-color="#9A6A12"/>
+    </linearGradient>
+    <linearGradient id="painel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C98F22"/>
+      <stop offset="1" stop-color="#8E5F10"/>
+    </linearGradient>
+    <linearGradient id="vara" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B8483A"/>
+      <stop offset=".5" stop-color="#7A2420"/>
+      <stop offset="1" stop-color="#4A1210"/>
+    </linearGradient>
+    <clipPath id="trelica"><rect x="150" y="298" width="212" height="68"/></clipPath>
+    <!-- asas dos querubins: longas, saindo da ponta do propiciatório em direção ao centro (o lado direito é espelhado) -->
+    <g id="querubim" stroke-linejoin="round">
+      <g transform="translate(92 190) rotate(-26) scale(1.5 1.1)">
+        <clipPath id="recorteAsaTras"><path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z"/></clipPath>
+        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="url(#asaFundo)"/>
+        <path d="M6 -4 Q11 4 16 -3 Q21 4 26 -4 Q31 3 36 -5 Q41 2 46 -6 M74 -10 Q64 -13 54 -14 M58 0 Q48 -3 38 -4 M40 8 Q30 5 20 4 M22 14 Q12 11 2 10 M4 16 Q-6 13 -16 12" clip-path="url(#recorteAsaTras)" fill="none" stroke="#8E5F10" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="none" stroke="#6B4E0E" stroke-width="2"/>
+      </g>
+      <g transform="translate(94 194) rotate(-6) scale(1.55 1.12)">
+        <clipPath id="recorteAsaFrente"><path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z"/></clipPath>
+        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="url(#asaOuro)"/>
+        <path d="M6 -4 Q11 4 16 -3 Q21 4 26 -4 Q31 3 36 -5 Q41 2 46 -6 M74 -10 Q64 -13 54 -14 M58 0 Q48 -3 38 -4 M40 8 Q30 5 20 4 M22 14 Q12 11 2 10 M4 16 Q-6 13 -16 12" clip-path="url(#recorteAsaFrente)" fill="none" stroke="#B98419" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="none" stroke="#6B4E0E" stroke-width="2"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- querubins -->
+  <use href="#querubim"/>
+  <use href="#querubim" transform="translate(512 0) scale(-1 1)"/>
+
+  <g stroke="#6B4E0E" stroke-width="2.5" stroke-linejoin="round">
+    <!-- propiciatório (tampa) -->
+    <rect x="80" y="212" width="352" height="20" rx="3" fill="url(#ouroH)"/>
+    <rect x="96" y="232" width="320" height="12" fill="url(#ouro)"/>
+    <!-- corpo -->
+    <rect x="104" y="244" width="304" height="140" fill="url(#ouro)"/>
+    <rect x="140" y="258" width="232" height="114" rx="2" fill="url(#painel)"/>
+    <rect x="146" y="266" width="220" height="18" fill="url(#ouroH)"/>
+  </g>
+  <g fill="#8E5F10"><circle cx="152" cy="275" r="3.2"/><circle cx="178" cy="275" r="3.2"/><circle cx="204" cy="275" r="3.2"/><circle cx="230" cy="275" r="3.2"/><circle cx="256" cy="275" r="3.2"/><circle cx="282" cy="275" r="3.2"/><circle cx="308" cy="275" r="3.2"/><circle cx="334" cy="275" r="3.2"/><circle cx="360" cy="275" r="3.2"/></g>
+  <!-- treliça -->
+  <g clip-path="url(#trelica)">
+    <rect x="150" y="298" width="212" height="68" fill="#7A5210"/>
+    <path d="M138.3 278.0 L148.0 287.0 L138.3 296.0 L128.5 287.0 Z M161.8 278.0 L171.5 287.0 L161.8 296.0 L152.0 287.0 Z M185.3 278.0 L195.0 287.0 L185.3 296.0 L175.5 287.0 Z M208.8 278.0 L218.5 287.0 L208.8 296.0 L199.0 287.0 Z M232.3 278.0 L242.0 287.0 L232.3 296.0 L222.5 287.0 Z M255.8 278.0 L265.5 287.0 L255.8 296.0 L246.0 287.0 Z M279.3 278.0 L289.0 287.0 L279.3 296.0 L269.5 287.0 Z M302.8 278.0 L312.5 287.0 L302.8 296.0 L293.0 287.0 Z M326.3 278.0 L336.0 287.0 L326.3 296.0 L316.5 287.0 Z M349.8 278.0 L359.5 287.0 L349.8 296.0 L340.0 287.0 Z M373.3 278.0 L383.0 287.0 L373.3 296.0 L363.5 287.0 Z M126.5 289.0 L136.3 298.0 L126.5 307.0 L116.8 298.0 Z M150.0 289.0 L159.8 298.0 L150.0 307.0 L140.3 298.0 Z M173.5 289.0 L183.3 298.0 L173.5 307.0 L163.8 298.0 Z M197.0 289.0 L206.8 298.0 L197.0 307.0 L187.3 298.0 Z M220.5 289.0 L230.3 298.0 L220.5 307.0 L210.8 298.0 Z M244.0 289.0 L253.8 298.0 L244.0 307.0 L234.3 298.0 Z M267.5 289.0 L277.3 298.0 L267.5 307.0 L257.8 298.0 Z M291.0 289.0 L300.8 298.0 L291.0 307.0 L281.3 298.0 Z M314.5 289.0 L324.3 298.0 L314.5 307.0 L304.8 298.0 Z M338.0 289.0 L347.8 298.0 L338.0 307.0 L328.3 298.0 Z M361.5 289.0 L371.3 298.0 L361.5 307.0 L351.8 298.0 Z M385.0 289.0 L394.8 298.0 L385.0 307.0 L375.3 298.0 Z M138.3 300.0 L148.0 309.0 L138.3 318.0 L128.5 309.0 Z M161.8 300.0 L171.5 309.0 L161.8 318.0 L152.0 309.0 Z M185.3 300.0 L195.0 309.0 L185.3 318.0 L175.5 309.0 Z M208.8 300.0 L218.5 309.0 L208.8 318.0 L199.0 309.0 Z M232.3 300.0 L242.0 309.0 L232.3 318.0 L222.5 309.0 Z M255.8 300.0 L265.5 309.0 L255.8 318.0 L246.0 309.0 Z M279.3 300.0 L289.0 309.0 L279.3 318.0 L269.5 309.0 Z M302.8 300.0 L312.5 309.0 L302.8 318.0 L293.0 309.0 Z M326.3 300.0 L336.0 309.0 L326.3 318.0 L316.5 309.0 Z M349.8 300.0 L359.5 309.0 L349.8 318.0 L340.0 309.0 Z M373.3 300.0 L383.0 309.0 L373.3 318.0 L363.5 309.0 Z M126.5 311.0 L136.3 320.0 L126.5 329.0 L116.8 320.0 Z M150.0 311.0 L159.8 320.0 L150.0 329.0 L140.3 320.0 Z M173.5 311.0 L183.3 320.0 L173.5 329.0 L163.8 320.0 Z M197.0 311.0 L206.8 320.0 L197.0 329.0 L187.3 320.0 Z M220.5 311.0 L230.3 320.0 L220.5 329.0 L210.8 320.0 Z M244.0 311.0 L253.8 320.0 L244.0 329.0 L234.3 320.0 Z M267.5 311.0 L277.3 320.0 L267.5 329.0 L257.8 320.0 Z M291.0 311.0 L300.8 320.0 L291.0 329.0 L281.3 320.0 Z M314.5 311.0 L324.3 320.0 L314.5 329.0 L304.8 320.0 Z M338.0 311.0 L347.8 320.0 L338.0 329.0 L328.3 320.0 Z M361.5 311.0 L371.3 320.0 L361.5 329.0 L351.8 320.0 Z M385.0 311.0 L394.8 320.0 L385.0 329.0 L375.3 320.0 Z M138.3 322.0 L148.0 331.0 L138.3 340.0 L128.5 331.0 Z M161.8 322.0 L171.5 331.0 L161.8 340.0 L152.0 331.0 Z M185.3 322.0 L195.0 331.0 L185.3 340.0 L175.5 331.0 Z M208.8 322.0 L218.5 331.0 L208.8 340.0 L199.0 331.0 Z M232.3 322.0 L242.0 331.0 L232.3 340.0 L222.5 331.0 Z M255.8 322.0 L265.5 331.0 L255.8 340.0 L246.0 331.0 Z M279.3 322.0 L289.0 331.0 L279.3 340.0 L269.5 331.0 Z M302.8 322.0 L312.5 331.0 L302.8 340.0 L293.0 331.0 Z M326.3 322.0 L336.0 331.0 L326.3 340.0 L316.5 331.0 Z M349.8 322.0 L359.5 331.0 L349.8 340.0 L340.0 331.0 Z M373.3 322.0 L383.0 331.0 L373.3 340.0 L363.5 331.0 Z M126.5 333.0 L136.3 342.0 L126.5 351.0 L116.8 342.0 Z M150.0 333.0 L159.8 342.0 L150.0 351.0 L140.3 342.0 Z M173.5 333.0 L183.3 342.0 L173.5 351.0 L163.8 342.0 Z M197.0 333.0 L206.8 342.0 L197.0 351.0 L187.3 342.0 Z M220.5 333.0 L230.3 342.0 L220.5 351.0 L210.8 342.0 Z M244.0 333.0 L253.8 342.0 L244.0 351.0 L234.3 342.0 Z M267.5 333.0 L277.3 342.0 L267.5 351.0 L257.8 342.0 Z M291.0 333.0 L300.8 342.0 L291.0 351.0 L281.3 342.0 Z M314.5 333.0 L324.3 342.0 L314.5 351.0 L304.8 342.0 Z M338.0 333.0 L347.8 342.0 L338.0 351.0 L328.3 342.0 Z M361.5 333.0 L371.3 342.0 L361.5 351.0 L351.8 342.0 Z M385.0 333.0 L394.8 342.0 L385.0 351.0 L375.3 342.0 Z M138.3 344.0 L148.0 353.0 L138.3 362.0 L128.5 353.0 Z M161.8 344.0 L171.5 353.0 L161.8 362.0 L152.0 353.0 Z M185.3 344.0 L195.0 353.0 L185.3 362.0 L175.5 353.0 Z M208.8 344.0 L218.5 353.0 L208.8 362.0 L199.0 353.0 Z M232.3 344.0 L242.0 353.0 L232.3 362.0 L222.5 353.0 Z M255.8 344.0 L265.5 353.0 L255.8 362.0 L246.0 353.0 Z M279.3 344.0 L289.0 353.0 L279.3 362.0 L269.5 353.0 Z M302.8 344.0 L312.5 353.0 L302.8 362.0 L293.0 353.0 Z M326.3 344.0 L336.0 353.0 L326.3 362.0 L316.5 353.0 Z M349.8 344.0 L359.5 353.0 L349.8 362.0 L340.0 353.0 Z M373.3 344.0 L383.0 353.0 L373.3 362.0 L363.5 353.0 Z M126.5 355.0 L136.3 364.0 L126.5 373.0 L116.8 364.0 Z M150.0 355.0 L159.8 364.0 L150.0 373.0 L140.3 364.0 Z M173.5 355.0 L183.3 364.0 L173.5 373.0 L163.8 364.0 Z M197.0 355.0 L206.8 364.0 L197.0 373.0 L187.3 364.0 Z M220.5 355.0 L230.3 364.0 L220.5 373.0 L210.8 364.0 Z M244.0 355.0 L253.8 364.0 L244.0 373.0 L234.3 364.0 Z M267.5 355.0 L277.3 364.0 L267.5 373.0 L257.8 364.0 Z M291.0 355.0 L300.8 364.0 L291.0 373.0 L281.3 364.0 Z M314.5 355.0 L324.3 364.0 L314.5 373.0 L304.8 364.0 Z M338.0 355.0 L347.8 364.0 L338.0 373.0 L328.3 364.0 Z M361.5 355.0 L371.3 364.0 L361.5 373.0 L351.8 364.0 Z M385.0 355.0 L394.8 364.0 L385.0 373.0 L375.3 364.0 Z M138.3 366.0 L148.0 375.0 L138.3 384.0 L128.5 375.0 Z M161.8 366.0 L171.5 375.0 L161.8 384.0 L152.0 375.0 Z M185.3 366.0 L195.0 375.0 L185.3 384.0 L175.5 375.0 Z M208.8 366.0 L218.5 375.0 L208.8 384.0 L199.0 375.0 Z M232.3 366.0 L242.0 375.0 L232.3 384.0 L222.5 375.0 Z M255.8 366.0 L265.5 375.0 L255.8 384.0 L246.0 375.0 Z M279.3 366.0 L289.0 375.0 L279.3 384.0 L269.5 375.0 Z M302.8 366.0 L312.5 375.0 L302.8 384.0 L293.0 375.0 Z M326.3 366.0 L336.0 375.0 L326.3 384.0 L316.5 375.0 Z M349.8 366.0 L359.5 375.0 L349.8 384.0 L340.0 375.0 Z M373.3 366.0 L383.0 375.0 L373.3 384.0 L363.5 375.0 Z M126.5 377.0 L136.3 386.0 L126.5 395.0 L116.8 386.0 Z M150.0 377.0 L159.8 386.0 L150.0 395.0 L140.3 386.0 Z M173.5 377.0 L183.3 386.0 L173.5 395.0 L163.8 386.0 Z M197.0 377.0 L206.8 386.0 L197.0 395.0 L187.3 386.0 Z M220.5 377.0 L230.3 386.0 L220.5 395.0 L210.8 386.0 Z M244.0 377.0 L253.8 386.0 L244.0 395.0 L234.3 386.0 Z M267.5 377.0 L277.3 386.0 L267.5 395.0 L257.8 386.0 Z M291.0 377.0 L300.8 386.0 L291.0 395.0 L281.3 386.0 Z M314.5 377.0 L324.3 386.0 L314.5 395.0 L304.8 386.0 Z M338.0 377.0 L347.8 386.0 L338.0 395.0 L328.3 386.0 Z M361.5 377.0 L371.3 386.0 L361.5 395.0 L351.8 386.0 Z M385.0 377.0 L394.8 386.0 L385.0 395.0 L375.3 386.0 Z " fill="url(#ouro)" stroke="#8E5F10" stroke-width="1.2"/>
+  </g>
+  <rect x="150" y="298" width="212" height="68" fill="none" stroke="#6B4E0E" stroke-width="2.5"/>
+  <!-- vara (em vinho, como as paredes da igreja) -->
+  <g stroke="#3A0E0C" stroke-width="2">
+    <rect x="22" y="286" width="468" height="11" rx="5.5" fill="url(#vara)"/>
+  </g>
+  <!-- colunas torneadas nas quinas -->
+  <g stroke="#6B4E0E" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="100" y="244" width="36" height="12" rx="3" fill="url(#ouroH)"/>
+    <rect x="106" y="256" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="109" y="264" width="18" height="108" fill="url(#ouroH)"/>
+    <rect x="105" y="310" width="26" height="8" rx="4" fill="url(#ouroH)"/>
+    <rect x="106" y="372" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="100" y="380" width="36" height="14" rx="3" fill="url(#ouroH)"/>
+    <rect x="376" y="244" width="36" height="12" rx="3" fill="url(#ouroH)"/>
+    <rect x="382" y="256" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="385" y="264" width="18" height="108" fill="url(#ouroH)"/>
+    <rect x="381" y="310" width="26" height="8" rx="4" fill="url(#ouroH)"/>
+    <rect x="382" y="372" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="376" y="380" width="36" height="14" rx="3" fill="url(#ouroH)"/>
+    <!-- base -->
+    <rect x="92" y="394" width="328" height="12" rx="3" fill="url(#ouroH)"/>
+  </g>
+</g>
+  <text x="250" y="309" font-family="Cinzel, 'Trajan Pro', Georgia, serif" font-size="35" font-weight="700" letter-spacing="1" text-anchor="middle" fill="url(#eOuro)">ARCA SAGRADA</text>
+  <g stroke="url(#eOuro)" stroke-width="1.5">
+    <path d="M170 326 H238 M262 326 H330"/>
+  </g>
+  <path d="M250 320 l6 6 -6 6 -6 -6z" fill="url(#eOuro)"/>
+</svg>

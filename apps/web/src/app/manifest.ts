@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { cores, igreja } from "@arca/shared";
+import { igreja } from "@arca/shared";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: cores.fundo,
-    theme_color: cores.primaria,
+    background_color: "#170605",
+    theme_color: "#170605",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

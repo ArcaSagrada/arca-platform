@@ -38,8 +38,11 @@ Os valores marcados com `TODO` são provisórios.
 ## Identidade visual
 
 - Cores: [`packages/shared/src/theme.ts`](packages/shared/src/theme.ts) (espelhadas em `apps/web/src/app/globals.css`).
-- Logo: `assets/brand/logo.svg`. Depois de alterar, rode `node scripts/gerar-icones.mjs`
-  para gerar os ícones do PWA e do app.
+- Símbolo (Arca da Aliança com os querubins): `assets/brand/arca-simbolo.svg`, gerado por `node scripts/gerar-arca.mjs`.
+- Emblema circular dourado (logotipo principal): `assets/brand/emblema.svg` e `emblema.png`, montados pelo script
+  a partir do símbolo; os textos em arco ficam em `scripts/gerar-icones.mjs`.
+- Depois de alterar o símbolo ou o emblema, rode `node scripts/gerar-icones.mjs` para gerar o emblema, o ícone com fundo
+  (`logo.svg`), os ícones do PWA e do app e `apps/web/src/lib/arca-svg.ts` (usado na página e na imagem de compartilhamento).
 
 ## PWA
 
@@ -53,3 +56,14 @@ Os valores marcados com `TODO` são provisórios.
 - Testar no celular: `npm run dev:mobile` e leia o QR code com o Expo Go.
 - Builds para as lojas: `npx eas-cli@latest build` dentro de `apps/mobile`.
 - Identificadores: `br.com.arcasagrada.app` (em `apps/mobile/app.json`), ajuste se necessário.
+
+## Página "Em construção"
+
+Enquanto o conteúdo real não está pronto, a página inicial (`apps/web/src/app/page.tsx`)
+mostra "Em construção" e o site completo fica em **/previa** (oculto do Google).
+
+Para lançar o site completo:
+1. Mova `apps/web/src/app/(site)/previa/page.tsx` para `apps/web/src/app/(site)/page.tsx`
+   e remova dele o bloco `robots: { index: false ... }`.
+2. Apague `apps/web/src/app/page.tsx`.
+3. Em `apps/web/src/components/navegacao.ts`, troque `INICIO` para `"/"`.

@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { linksNavegacao } from "./navegacao";
+import { INICIO, linksNavegacao } from "./navegacao";
 
 export function Cabecalho() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-arca-azul/95 text-white backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
+        <Link href={INICIO} className="flex items-center gap-2">
           <Image src="/logo.svg" alt="" width={36} height={36} priority />
           <span className="font-serif text-lg font-semibold tracking-wide">Arca Sagrada</span>
         </Link>

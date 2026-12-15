@@ -32,6 +32,8 @@ export interface Evento {
 
 export interface Igreja {
   nome: string;
+  /** Denominação, exibida acima do nome (ex.: no logotipo) */
+  denominacao: string;
   slogan: string;
   sobre: string;
   versiculo: { texto: string; referencia: string };
