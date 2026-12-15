@@ -99,8 +99,10 @@ await sharp(Buffer.from(emblema), { density: 400 }).resize(1500, 1500).png().toF
 console.log("✓ assets/brand/emblema.svg / emblema.png");
 
 /* ---------------- Ícone quadrado (favicon) ---------------- */
-const escala = 0.86;
-const desloc = (256 * (1 - escala)).toFixed(1);
+// A arca ocupa y≈160–406 no símbolo: amplia e centraliza para ficar legível em 16–32px
+const escala = 1.05;
+const deslocX = (256 - 256 * escala).toFixed(1);
+const deslocY = (256 - 283 * escala).toFixed(1);
 const icone = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <radialGradient id="fundo" cx=".5" cy=".4" r=".75">
@@ -110,7 +112,7 @@ const icone = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
     </radialGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#fundo)"/>
-  <g transform="translate(${desloc} ${desloc}) scale(${escala})">${interno}</g>
+  <g transform="translate(${deslocX} ${deslocY}) scale(${escala})">${interno}</g>
 </svg>
 `;
 writeFileSync(caminho("assets/brand/logo.svg"), icone);
@@ -138,8 +140,7 @@ const emblemaQuadrado = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50
 const alvos = [
   ["apps/web/public/icons/icon-192.png", 192, emblemaQuadrado],
   ["apps/web/public/icons/icon-512.png", 512, emblemaQuadrado],
-  ["apps/web/public/icons/apple-touch-icon.png", 180, emblemaQuadrado],
-  ["apps/web/src/app/icon.png", 64, icone],
+  ["apps/web/src/app/apple-icon.png", 180, emblemaQuadrado],
   ["apps/mobile/assets/icon.png", 1024, emblemaQuadrado],
   ["apps/mobile/assets/splash-icon.png", 1024, emblema],
   ["apps/mobile/assets/favicon.png", 48, icone],
@@ -148,3 +149,30 @@ for (const [destino, tamanho, svg] of alvos) {
   await sharp(Buffer.from(svg), { density: 300 }).resize(tamanho, tamanho).png().toFile(caminho(destino));
   console.log("✓", destino);
 }
+
+/* ---------------- Ícone da aba do navegador ---------------- */
+// icon.svg: a arca, nítida em qualquer tamanho (navegadores modernos)
+copyFileSync(caminho("assets/brand/logo.svg"), caminho("apps/web/src/app/icon.svg"));
+console.log("✓ apps/web/src/app/icon.svg");
+// favicon.ico (16, 32 e 48 px, com PNG embutido): navegadores antigos e buscadores
+const tamanhosIco = [16, 32, 48];
+const pngsIco = await Promise.all(
+  tamanhosIco.map((t) => sharp(Buffer.from(icone), { density: 300 }).resize(t, t).png().toBuffer()),
+);
+const cabecalho = Buffer.alloc(6 + 16 * pngsIco.length);
+cabecalho.writeUInt16LE(0, 0); // reservado
+cabecalho.writeUInt16LE(1, 2); // tipo: ícone
+cabecalho.writeUInt16LE(pngsIco.length, 4);
+let deslocamento = cabecalho.length;
+pngsIco.forEach((png, i) => {
+  const e = 6 + 16 * i;
+  cabecalho.writeUInt8(tamanhosIco[i], e); // largura
+  cabecalho.writeUInt8(tamanhosIco[i], e + 1); // altura
+  cabecalho.writeUInt16LE(1, e + 4); // planos
+  cabecalho.writeUInt16LE(32, e + 6); // bits por pixel
+  cabecalho.writeUInt32LE(png.length, e + 8);
+  cabecalho.writeUInt32LE(deslocamento, e + 12);
+  deslocamento += png.length;
+});
+writeFileSync(caminho("apps/web/src/app/favicon.ico"), Buffer.concat([cabecalho, ...pngsIco]));
+console.log("✓ apps/web/src/app/favicon.ico");

@@ -37,7 +37,6 @@ export const metadata: Metadata = {
     title: "Arca Sagrada",
     statusBarStyle: "default",
   },
-  icons: { apple: "/icons/apple-touch-icon.png" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
