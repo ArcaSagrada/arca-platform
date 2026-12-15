@@ -31,12 +31,6 @@
     <clipPath id="trelica"><rect x="150" y="298" width="212" height="68"/></clipPath>
     <!-- asas dos querubins: longas, saindo da ponta do propiciatório em direção ao centro (o lado direito é espelhado) -->
     <g id="querubim" stroke-linejoin="round">
-      <g transform="translate(92 190) rotate(-26) scale(1.5 1.1)">
-        <clipPath id="recorteAsaTras"><path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z"/></clipPath>
-        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="url(#asaFundo)"/>
-        <path d="M6 -4 Q11 4 16 -3 Q21 4 26 -4 Q31 3 36 -5 Q41 2 46 -6 M74 -10 Q64 -13 54 -14 M58 0 Q48 -3 38 -4 M40 8 Q30 5 20 4 M22 14 Q12 11 2 10 M4 16 Q-6 13 -16 12" clip-path="url(#recorteAsaTras)" fill="none" stroke="#8E5F10" stroke-width="1.3" stroke-linecap="round"/>
-        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="none" stroke="#6B4E0E" stroke-width="2"/>
-      </g>
       <g transform="translate(94 194) rotate(-6) scale(1.55 1.12)">
         <clipPath id="recorteAsaFrente"><path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z"/></clipPath>
         <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="url(#asaOuro)"/>

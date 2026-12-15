@@ -85,7 +85,6 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
     <clipPath id="trelica"><rect x="${lx0}" y="${ly0}" width="${lx1 - lx0}" height="${ly1 - ly0}"/></clipPath>
     <!-- asas dos querubins: longas, saindo da ponta do propiciatório em direção ao centro (o lado direito é espelhado) -->
     <g id="querubim" stroke-linejoin="round">
-      ${asa([92, 190], -26, [1.5, 1.1], "url(#asaFundo)", "#8E5F10", "recorteAsaTras")}
       ${asa([94, 194], -6, [1.55, 1.12], "url(#asaOuro)", "#B98419", "recorteAsaFrente")}
     </g>
   </defs>
