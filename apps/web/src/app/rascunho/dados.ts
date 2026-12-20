@@ -1,0 +1,57 @@
+/**
+ * Dados do rascunho do site completo.
+ * Por enquanto ficam aqui; depois vão para um banco de dados (decisão do dono em 20/12/2026).
+ * Endereço e horários confirmados pelo dono em 20/12/2026.
+ */
+
+export const WHATSAPP_URL = "https://wa.me/5511940649581";
+export const RADIO_URL = "https://sua-radio.base44.app/radio/arca-sagrada";
+
+export const endereco = {
+  linha1: "Rua Vinte e Cinco de Dezembro, 96",
+  linha2: "Jardim Canhema, Diadema - SP",
+};
+
+export const MAPA_URL =
+  "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent(`${endereco.linha1}, ${endereco.linha2}`);
+
+/** dia: 0 = domingo ... 6 = sábado */
+export type Culto = {
+  dia: number;
+  inicio: string;
+  fim: string;
+  nome: string;
+  detalhe?: string;
+};
+
+export const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+export const cultos: Culto[] = [
+  { dia: 0, inicio: "08:00", fim: "10:00", nome: "Escola Dominical" },
+  { dia: 0, inicio: "18:00", fim: "20:00", nome: "Culto de Adoração a Deus" },
+  { dia: 2, inicio: "08:30", fim: "10:00", nome: "Manhã com Deus com Propósito", detalhe: "Campanha de Oração" },
+  { dia: 2, inicio: "19:30", fim: "21:00", nome: "Noite com Deus com Propósito", detalhe: "Campanha de Oração" },
+  { dia: 3, inicio: "14:30", fim: "16:00", nome: "Tarde com Deus com Propósito", detalhe: "Campanha de Oração" },
+  { dia: 4, inicio: "19:30", fim: "21:00", nome: "Culto de Ensino" },
+];
+
+export const SANTA_CEIA = {
+  nome: "Celebração da Santa Ceia do Senhor",
+  quando: "2º domingo do mês",
+  inicio: "18:00",
+  fim: "20:00",
+};
+
+/** Exemplos provisórios: o dono ainda vai mandar os ministérios reais. */
+export const ministerios = [
+  { nome: "Louvor", texto: "Conduz a igreja em adoração através da música." },
+  { nome: "Crianças", texto: "Ensino bíblico para os pequenos." },
+  { nome: "Jovens", texto: "Comunhão e discipulado para a nova geração." },
+  { nome: "Intercessão", texto: "Sustenta a igreja e a cidade em oração." },
+];
+
+export function hora(h: string) {
+  const [hh, mm] = h.split(":");
+  return mm === "00" ? `${Number(hh)}h` : `${Number(hh)}h${mm}`;
+}
