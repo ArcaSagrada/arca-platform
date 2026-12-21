@@ -20,6 +20,8 @@ type Faixa = {
   fundo: string;
   texto: string;
   suave: string;
+  /** faixa da Santa Ceia (2º domingo do mês) */
+  ceia?: boolean;
 };
 
 const FAIXAS: Faixa[] = [
@@ -54,6 +56,15 @@ const FAIXAS: Faixa[] = [
     fundo: "from-[#eadcc0] via-[#eadcc0] via-75% to-[#e6cf9f]",
     texto: "text-[#541a15]",
     suave: "text-[#8f5f10]",
+  },
+  {
+    dia: 0,
+    rotulo: "Domingo · Santa Ceia do Senhor",
+    titulo: ["À mesa", "do Senhor."],
+    fundo: "from-[#eadcc0] via-[#eadcc0] via-75% to-[#e6cf9f]",
+    texto: "text-[#541a15]",
+    suave: "text-[#8f5f10]",
+    ceia: true,
   },
 ];
 
@@ -108,7 +119,57 @@ function proximaData(agora: string, dia: number, fimMin: number) {
   let dif = (dia - hoje.getUTCDay() + 7) % 7;
   if (dif === 0 && min >= fimMin) dif = 7;
   const data = new Date(hoje.getTime() + dif * 86400000);
-  return `${data.getUTCDate()} ${MESES[data.getUTCMonth()]}`;
+  return data;
+}
+
+/** próxima Santa Ceia (2º domingo do mês): a deste mês, se ainda não acabou; senão, a do mês seguinte */
+function proximaCeia(agora: string) {
+  const [a, m, d, min] = agora.split("-").map(Number);
+  const hoje = new Date(Date.UTC(a, m - 1, d));
+  const segundoDomingo = (ano: number, mes: number) => {
+    const primeiro = new Date(Date.UTC(ano, mes, 1)).getUTCDay();
+    return new Date(Date.UTC(ano, mes, 1 + ((7 - primeiro) % 7) + 7));
+  };
+  let ceia = segundoDomingo(a, m - 1);
+  if (
+    ceia.getTime() < hoje.getTime() ||
+    (ceia.getTime() === hoje.getTime() && min >= minutos(SANTA_CEIA.fim))
+  )
+    ceia = segundoDomingo(a, m);
+  return ceia;
+}
+
+/** horários da faixa: os cultos daquele dia, ou a Santa Ceia */
+function horariosDa(f: Faixa) {
+  return f.ceia
+    ? [{ ...SANTA_CEIA, nome: SANTA_CEIA.quando }]
+    : cultos
+        .filter((c) => c.dia === f.dia)
+        .sort((a, b) => minutos(a.inicio) - minutos(b.inicio));
+}
+
+/** data da próxima vez da faixa */
+function proximaVez(agora: string, f: Faixa) {
+  if (f.ceia) return proximaCeia(agora);
+  const h = horariosDa(f);
+  return proximaData(agora, f.dia, h.length ? minutos(h[h.length - 1].fim) : 0);
+}
+
+/** faixas na ordem da próxima vez (data e, no mesmo dia, o horário do primeiro culto) */
+function ordenarPorData(agora: string) {
+  const chave = (f: Faixa) => {
+    const h = horariosDa(f);
+    return (
+      proximaVez(agora, f).getTime() +
+      (h.length ? minutos(h[0].inicio) : 0) * 60000
+    );
+  };
+  return [...FAIXAS].sort((a, b) => chave(a) - chave(b));
+}
+
+function hojeUTC(agora: string) {
+  const [a, m, d] = agora.split("-").map(Number);
+  return new Date(Date.UTC(a, m - 1, d));
 }
 
 export function SecaoFaixas() {
@@ -118,36 +179,48 @@ export function SecaoFaixas() {
     () => null,
   );
   const proximo = useProximoCulto();
-  const diaProximo = proximo
-    ? cultos.find(
-        (c) =>
-          c.nome === proximo.nome ||
-          (proximo.nome === SANTA_CEIA.nome && c.dia === 0),
-      )?.dia
-    : undefined;
+  const ceiaEhProxima = proximo?.nome === SANTA_CEIA.nome;
+  const diaProximo =
+    proximo && !ceiaEhProxima
+      ? cultos.find((c) => c.nome === proximo.nome)?.dia
+      : undefined;
+
+  const lista = agora ? ordenarPorData(agora) : FAIXAS;
+  // a Santa Ceia fora da programação da semana (faltam 7 dias ou mais): o trecho da linha até ela fica pontilhado
+  const ceiaForaDaSemana =
+    !!agora &&
+    proximaCeia(agora).getTime() - hojeUTC(agora).getTime() >= 7 * 86400000;
+  const iCeia = lista.findIndex((f) => f.ceia);
 
   return (
     <section id="cultos-faixas" aria-label="Cultos da Arca Sagrada">
-      {FAIXAS.map((f, i) => {
+      {/* ordem por data: a faixa do próximo culto vem primeiro, e a Santa Ceia sobe quando chega a semana dela
+          (no servidor, sem a data de hoje, fica a ordem fixa da semana) */}
+      {lista.map((f, i) => {
         // alterna: texto à esquerda (a primeira), depois texto à direita
         const invertida = i % 2 === 1;
-        const doDia = cultos
-          .filter((c) => c.dia === f.dia)
-          .sort((a, b) => minutos(a.inicio) - minutos(b.inicio));
-        const ehProximo = diaProximo === f.dia;
+        const doDia = horariosDa(f);
+        const ehProximo = f.ceia ? ceiaEhProxima : diaProximo === f.dia;
         const direcao = invertida ? "bg-gradient-to-r" : "bg-gradient-to-l";
         // a primeira faixa nasce do cabeçalho: em cima, o fundo do cabeçalho; embaixo, o degradê das faixas
         const primeira = i === 0;
         const ultima = i === FAIXAS.length - 1;
-        const fimDoDia = doDia.length
-          ? minutos(doDia[doDia.length - 1].fim)
-          : 0;
-        const data = agora ? proximaData(agora, f.dia, fimDoDia) : null;
+        const dataProx = agora ? proximaVez(agora, f) : null;
+        const data = dataProx
+          ? `${dataProx.getUTCDate()} ${MESES[dataProx.getUTCMonth()]}`
+          : null;
         return (
           <article
-            key={f.dia}
-            className={`group relative isolate overflow-hidden ${primeira ? "" : `${f.fundo} ${direcao}`} ${f.texto}`}
+            key={f.ceia ? "ceia" : f.dia}
+            className={`group relative isolate overflow-hidden ${primeira ? "" : "bg-[#eadcc0]"} ${f.texto}`}
           >
+            {/* da segunda faixa em diante: o dourado só numa faixa fixa no meio da altura (56%), com bordas retas, sem degradê para cima e para baixo, e uma margem creme antes da borda da tela, no lado do dourado */}
+            {!primeira && (
+              <div
+                aria-hidden
+                className={`absolute ${invertida ? "right-3 left-0 md:right-8" : "right-0 left-3 md:left-8"} top-[22%] bottom-[22%] -z-10 ${f.fundo} ${direcao}`}
+              />
+            )}
             {primeira && (
               <div
                 aria-hidden
@@ -159,9 +232,17 @@ export function SecaoFaixas() {
               aria-hidden
               className="pointer-events-none absolute inset-0 hidden md:block"
             >
-              <span
-                className={`absolute left-1/2 w-px -translate-x-1/2 bg-[#b47f1a]/40 ${primeira ? "top-1/2" : "top-0"} ${ultima ? "bottom-1/2" : "bottom-0"}`}
-              />
+              {/* linha em duas metades (acima e abaixo do ponto); pontilhada no trecho que chega à Santa Ceia fora da semana */}
+              {!primeira && (
+                <span
+                  className={`absolute top-0 bottom-1/2 left-1/2 -translate-x-1/2 ${ceiaForaDaSemana && i === iCeia ? "border-l-[3px] border-dotted border-[#8f5f10]" : "w-px bg-[#b47f1a]/40"}`}
+                />
+              )}
+              {!ultima && (
+                <span
+                  className={`absolute top-1/2 bottom-0 left-1/2 -translate-x-1/2 ${ceiaForaDaSemana && i === iCeia - 1 ? "border-l-[3px] border-dotted border-[#8f5f10]" : "w-px bg-[#b47f1a]/40"}`}
+                />
+              )}
               <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                 {ehProximo ? (
                   // culto da vez: o mesmo ponto da linha do tempo de baixo (dourado, anel claro, miolo creme), pulsando
@@ -199,7 +280,7 @@ export function SecaoFaixas() {
               </span>
             </div>
             <div
-              className={`mx-auto flex min-h-[8rem] max-w-5xl flex-col justify-center px-6 py-5 md:min-h-[9rem] md:px-10 ${invertida ? "items-end text-right" : ""}`}
+              className={`mx-auto flex max-w-5xl flex-col justify-center px-6 md:px-10 ${primeira ? "min-h-[8rem] py-5 md:min-h-[9rem]" : "min-h-[6.5rem] py-4 md:min-h-[7rem]"} ${invertida ? "items-end text-right" : ""}`}
             >
               <div className="md:w-[calc(50%-3rem)]">
                 <p
