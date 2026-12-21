@@ -88,16 +88,9 @@ body {
   mask-image: radial-gradient(circle, #000 0%, rgb(0 0 0 / 0.6) 25%, transparent 62%);
 }
 
-/* Texto dourado com brilho passando */
+/* Texto dourado: mostarda da paleta, cor sólida (o dono pediu sem degradê em 20/12/2026) */
 .texto-ouro {
-  background: linear-gradient(100deg, #b47f1a 0%, #f3d27e 20%, #e3b23c 40%, #fff0c2 50%, #e3b23c 60%, #f3d27e 80%, #b47f1a 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* espaço para a perna do g e do p (Playfair): o dourado é recortado pela caixa do texto */
-  padding-bottom: 0.15em;
-  margin-bottom: -0.15em;
+  color: var(--color-arca-mostarda);
 }
 
 @media (prefers-reduced-motion: reduce) {

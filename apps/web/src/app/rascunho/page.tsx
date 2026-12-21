@@ -3,23 +3,16 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { igreja } from "@arca/shared";
 import { EMBLEMA_SVG } from "@/lib/arca-svg";
-import {
-  cultos,
-  DIAS,
-  endereco,
-  hora,
-  MAPA_URL,
-  ministerios,
-  RADIO_URL,
-  SANTA_CEIA,
-  WHATSAPP_URL,
-} from "./dados";
+import { endereco, ministerios, RADIO_URL, WHATSAPP_URL } from "./dados";
 import {
   DescricaoCultoAnimada,
   TituloDeslocadoNoCulto,
   TituloQueDesce,
 } from "./descricao-culto";
+import { BarraTopo } from "./barra-topo";
 import { RadioFlutuante } from "./radio-flutuante";
+import { SecaoCultos } from "./secao-cultos";
+import { SecaoFaixas } from "./secao-faixas";
 import {
   BarraDoCulto,
   ConteudoForaDoCulto,
@@ -44,10 +37,6 @@ const menu = [
   { href: "#ministerios", rotulo: "Ministérios" },
   { href: "#contato", rotulo: "Contato" },
 ];
-
-/** Ordem de exibição: domingo por último, como na semana da igreja (terça a domingo). */
-const ordemDias = [2, 3, 4, 5, 6, 0, 1];
-const diasComCulto = ordemDias.filter((d) => cultos.some((c) => c.dia === d));
 
 function IconeWhatsApp({ className }: { className?: string }) {
   return (
@@ -106,7 +95,8 @@ export default function Rascunho() {
   return (
     <div className="min-h-dvh bg-[#2b0c0a] text-arca-creme">
       {/* ======================= TOPO ======================= */}
-      <header className="sticky top-0 z-30 border-b border-arca-mostarda/20 bg-[#2b0c0a]/90 backdrop-blur">
+      {/* Barra do topo com o efeito do Orai por Nós (vidro sobre a foto, mais escuro ao rolar) */}
+      <BarraTopo>
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
           <a href="#inicio" className="flex items-center gap-2">
             {/* Logotipo: só a Arca (o brasão fica na abertura) */}
@@ -118,8 +108,17 @@ export default function Rascunho() {
               unoptimized
               className="-my-2 size-14 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
             />
-            <span className="font-display text-sm font-bold tracking-wider text-arca-mostarda">
-              Arca Sagrada
+            {/* Nome em três linhas: Igreja / Arca Sagrada / Diadema */}
+            <span className="flex flex-col items-center leading-none">
+              <span className="text-[8px] font-semibold tracking-[0.35em] text-arca-creme/75 uppercase">
+                Igreja
+              </span>
+              <span className="mt-0.5 font-display text-sm font-bold tracking-wider text-arca-mostarda">
+                Arca Sagrada
+              </span>
+              <span className="mt-0.5 -mr-[0.35em] self-end text-[6.5px] font-semibold tracking-[0.35em] text-arca-creme/75 uppercase">
+                Diadema
+              </span>
             </span>
           </a>
 
@@ -167,7 +166,7 @@ export default function Rascunho() {
             </ul>
           </details>
         </div>
-      </header>
+      </BarraTopo>
 
       <main>
         {/* ======================= ABERTURA ======================= */}
@@ -183,7 +182,7 @@ export default function Rascunho() {
           <FundoCulto />
           {/* Na hora do culto, o título fica no topo da seção */}
           {/* Título: desce do alto quando a frase do culto termina de se montar no canto */}
-          <TituloQueDesce className="absolute inset-x-0 top-14 z-10 px-5 md:top-20">
+          <TituloQueDesce className="absolute inset-x-0 top-[7.5rem] z-10 px-5 md:top-[9rem]">
             <TituloDeslocadoNoCulto>
               <p className="font-display leading-tight font-bold">
                 <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
@@ -235,77 +234,8 @@ export default function Rascunho() {
           <DescricaoCultoAnimada />
         </section>
 
-        {/* ======================= QUERO VISITAR ======================= */}
-        <Secao
-          id="visitar"
-          titulo="Quero visitar"
-          subtitulo="Você é muito bem-vindo. Veja onde estamos e os horários dos cultos."
-          clara
-        >
-          <div className="grid gap-6 md:grid-cols-[1fr_1.4fr]">
-            <div className="rounded-2xl bg-white/60 p-6 shadow-sm">
-              <h3 className="font-display text-sm font-bold tracking-widest text-[#95352c] uppercase">
-                Endereço
-              </h3>
-              <p className="mt-3 text-lg font-semibold">{endereco.linha1}</p>
-              <p className="text-[#7c2a22]/80">{endereco.linha2}</p>
-              <a
-                href={MAPA_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#95352c] px-5 py-2.5 text-sm font-semibold text-arca-creme transition hover:bg-[#7c2a22]"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden
-                >
-                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" />
-                  <circle cx="12" cy="9.5" r="2.5" />
-                </svg>
-                Como chegar
-              </a>
-            </div>
-
-            <div className="rounded-2xl bg-white/60 p-6 shadow-sm">
-              <h3 className="font-display text-sm font-bold tracking-widest text-[#95352c] uppercase">
-                Cultos
-              </h3>
-              <dl className="mt-3 divide-y divide-[#95352c]/15">
-                {diasComCulto.map((d) => (
-                  <div key={d} className="grid grid-cols-[6rem_1fr] gap-3 py-3">
-                    <dt className="font-semibold text-[#95352c]">{DIAS[d]}</dt>
-                    <dd className="space-y-1.5">
-                      {cultos
-                        .filter((c) => c.dia === d)
-                        .map((c) => (
-                          <p key={c.inicio}>
-                            <span className="font-semibold">
-                              {hora(c.inicio)} às {hora(c.fim)}
-                            </span>{" "}
-                            · {c.nome}
-                            {c.detalhe && (
-                              <span className="block text-sm text-[#7c2a22]/70">
-                                {c.detalhe}
-                              </span>
-                            )}
-                          </p>
-                        ))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 rounded-xl bg-arca-mostarda/25 px-4 py-3 text-sm">
-                <span className="font-semibold">{SANTA_CEIA.nome}:</span>{" "}
-                {SANTA_CEIA.quando}, das {hora(SANTA_CEIA.inicio)} às{" "}
-                {hora(SANTA_CEIA.fim)}.
-              </p>
-            </div>
-          </div>
-        </Secao>
+        {/* ======================= CULTOS (QUERO VISITAR) ======================= */}
+        <SecaoCultos faixas={<SecaoFaixas />} />
 
         {/* ======================= ASSISTIR E OUVIR ======================= */}
         <Secao

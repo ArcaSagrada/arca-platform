@@ -63,7 +63,7 @@ export function TituloQueDesce({
   return (
     <div
       aria-hidden={!visivel || undefined}
-      className={`${className} ${estatico ? "" : "transition-transform duration-[4000ms] ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none"} ${visivel ? "translate-y-0" : "-translate-y-[220%]"}`}
+      className={`${className} ${estatico ? "" : "transition-transform duration-[4000ms] ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none"} ${visivel ? "translate-y-0" : "-translate-y-[calc(100%+10rem)]"}`}
     >
       {children}
     </div>
@@ -341,7 +341,7 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
       <div
         ref={caixa}
         className={`absolute z-10 [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] ${t(
-          `descricao-culto-entrada left-[6.5%] max-w-[min(87vw,46rem)] text-left ${culto.agora ? "top-[42%]" : "top-[12%]"}`,
+          `descricao-culto-entrada left-[6.5%] max-w-[min(87vw,46rem)] text-left ${culto.agora ? "top-[42%]" : "top-[20%]"}`,
           "right-4 bottom-[4.5rem] max-w-md pr-2 text-right md:right-6 md:bottom-[5.25rem]",
         )} ${fase === "viagem" ? "opacity-0" : ""}`}
       >

@@ -184,14 +184,34 @@ export function FundoForaDoCulto() {
       aria-hidden
       className={`absolute inset-0 -z-10 transition-opacity duration-1000 ${emCulto ? "opacity-0" : "opacity-100"}`}
     >
-      <Image
-        src="/fotos/coral-igreja.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-[50%_35%]"
-      />
+      {/* "Foto viva": a foto aproxima e passeia bem devagar, e uma luz quente respira por cima */}
+      <style>{`
+        @keyframes foto-viva {
+          0% { transform: scale(1.04) translate(0, 0); }
+          50% { transform: scale(1.14) translate(-2%, -1.5%); }
+          100% { transform: scale(1.07) translate(1.5%, 1%); }
+        }
+        @keyframes luz-viva {
+          0%, 100% { opacity: 0.25; transform: translate(-6%, -4%) scale(1); }
+          50% { opacity: 0.55; transform: translate(6%, 3%) scale(1.15); }
+        }
+        .foto-viva { animation: foto-viva 28s ease-in-out infinite alternate; will-change: transform; }
+        .luz-viva { animation: luz-viva 14s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .foto-viva, .luz-viva { animation: none; }
+        }
+      `}</style>
+      <div className="foto-viva absolute inset-0">
+        <Image
+          src="/fotos/coral-igreja.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[50%_35%]"
+        />
+      </div>
+      <div className="luz-viva pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_35%_30%,rgba(255,214,150,0.55)_0%,transparent_55%)] mix-blend-soft-light" />
       {/* mesmo degradê da hora do culto: transparente à esquerda, bordô à direita, e escuro embaixo */}
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#541a15]/50 to-[#2b0c0a]/95" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
