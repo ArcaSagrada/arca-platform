@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // em desenvolvimento, deixa abrir o rascunho pelo celular na mesma rede Wi-Fi (só vale no npm run dev)
+  allowedDevOrigins: ["192.168.*.*"],
   cacheComponents: true,
   partialPrefetching: true,
   // Pacote do monorepo distribuído como TypeScript puro

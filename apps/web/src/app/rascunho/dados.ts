@@ -20,7 +20,14 @@ export const RADIO_LISTA_URL =
 export const endereco = {
   linha1: "Rua Vinte e Cinco de Dezembro, 96",
   linha2: "Jardim Canhema, Diadema - SP",
+  cep: "09941-370, Brasil",
 };
+
+/** Mapinha do Google com o endereço (incorporação gratuita, sem chave). */
+export const MAPA_EMBED =
+  "https://maps.google.com/maps?q=" +
+  encodeURIComponent(`${endereco.linha1}, ${endereco.linha2}`) +
+  "&z=16&output=embed";
 
 export const MAPA_URL =
   "https://www.google.com/maps/search/?api=1&query=" +

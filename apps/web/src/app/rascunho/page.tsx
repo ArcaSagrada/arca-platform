@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import type { ReactNode } from "react";
 import { igreja } from "@arca/shared";
 import { EMBLEMA_SVG } from "@/lib/arca-svg";
-import { endereco, ministerios, RADIO_URL, WHATSAPP_URL } from "./dados";
+import { endereco } from "./dados";
 import {
   DescricaoCultoAnimada,
   TituloDeslocadoNoCulto,
@@ -12,6 +11,8 @@ import {
 import { BarraTopo } from "./barra-topo";
 import { RadioFlutuante } from "./radio-flutuante";
 import { SecaoCultos } from "./secao-cultos";
+import { SecaoEnsino } from "./secao-ensino";
+import { SecaoMinisterios } from "./secao-ministerios";
 import { SecaoFaixas } from "./secao-faixas";
 import {
   BarraDoCulto,
@@ -32,64 +33,9 @@ const NOME_COMPLETO = "Igreja Evangélica Movimento Pentecostal Arca Sagrada";
 
 const menu = [
   { href: "#visitar", rotulo: "Visitar" },
-  { href: "#assistir", rotulo: "Assistir e ouvir" },
-  { href: "#contribua", rotulo: "Contribua" },
   { href: "#ministerios", rotulo: "Ministérios" },
-  { href: "#contato", rotulo: "Contato" },
+  { href: "#ensino", rotulo: "Ensino" },
 ];
-
-function IconeWhatsApp({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="currentColor"
-      aria-hidden
-    >
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.83 9.83 0 0 0 12.04 2Zm5.8 14.08c-.24.68-1.42 1.3-1.96 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.28.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.79 1.93.86 2.07.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.65-.17 1.33Z" />
-    </svg>
-  );
-}
-
-function Secao({
-  id,
-  titulo,
-  subtitulo,
-  children,
-  clara = false,
-}: {
-  id: string;
-  titulo: string;
-  subtitulo?: string;
-  children: ReactNode;
-  clara?: boolean;
-}) {
-  return (
-    <section
-      id={id}
-      className={`scroll-mt-20 px-5 py-14 md:py-20 ${clara ? "bg-arca-creme text-[#541a15]" : "text-arca-creme"}`}
-    >
-      <div className="mx-auto max-w-5xl">
-        <h2
-          className={`text-center font-display text-2xl font-bold tracking-wide md:text-3xl ${clara ? "text-[#95352c]" : "texto-ouro"}`}
-        >
-          {titulo}
-        </h2>
-        {subtitulo && (
-          <p
-            className={`mx-auto mt-2 max-w-xl text-center font-elegante text-xl ${clara ? "text-[#7c2a22]/80" : "text-arca-creme/80"}`}
-          >
-            {subtitulo}
-          </p>
-        )}
-        <div className="mt-8">{children}</div>
-      </div>
-    </section>
-  );
-}
-
-const botaoOuro =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#fff0c2] via-[#e3b23c] to-[#b47f1a] px-6 py-3 font-semibold text-[#541a15] shadow-lg shadow-black/30 transition hover:brightness-110";
 
 export default function Rascunho() {
   return (
@@ -172,7 +118,7 @@ export default function Rascunho() {
         {/* ======================= ABERTURA ======================= */}
         <section
           id="inicio"
-          className="relative isolate overflow-hidden px-5 pt-12 pb-28 text-center md:pt-16 md:pb-24"
+          className="relative isolate max-h-[max(100svh,32rem)] overflow-hidden px-5 pt-12 pb-28 text-center md:pt-16 md:pb-24"
         >
           <div
             aria-hidden
@@ -182,7 +128,7 @@ export default function Rascunho() {
           <FundoCulto />
           {/* Na hora do culto, o título fica no topo da seção */}
           {/* Título: desce do alto quando a frase do culto termina de se montar no canto */}
-          <TituloQueDesce className="absolute inset-x-0 top-[7.5rem] z-10 px-5 md:top-[9rem]">
+          <TituloQueDesce className="absolute inset-x-0 top-[4.25rem] z-10 px-5 md:top-[4.5rem]">
             <TituloDeslocadoNoCulto>
               <p className="font-display leading-tight font-bold">
                 <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
@@ -237,113 +183,11 @@ export default function Rascunho() {
         {/* ======================= CULTOS (QUERO VISITAR) ======================= */}
         <SecaoCultos faixas={<SecaoFaixas />} />
 
-        {/* ======================= ASSISTIR E OUVIR ======================= */}
-        <Secao
-          id="assistir"
-          titulo="Assistir e ouvir"
-          subtitulo="Acompanhe a igreja de onde você estiver."
-        >
-          <div className="grid gap-5 md:grid-cols-2">
-            <div className="flex flex-col items-center rounded-2xl border border-arca-mostarda/25 bg-[#95352c]/25 p-6 text-center">
-              <svg
-                viewBox="0 0 24 24"
-                className="size-10 text-arca-mostarda"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden
-              >
-                <path d="M4 10h16v10H4zM8 10l9-6M8 15h.01M12 13h4M12 17h4" />
-              </svg>
-              <h3 className="mt-3 font-elegante text-2xl font-semibold">
-                Rádio da igreja
-              </h3>
-              <p className="mt-1 text-sm text-arca-creme/75">
-                Louvores e programação ao vivo.
-              </p>
-              <a
-                href={RADIO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${botaoOuro} mt-5`}
-              >
-                Ouvir a rádio
-              </a>
-            </div>
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-arca-mostarda/30 p-6 text-center">
-              <svg
-                viewBox="0 0 24 24"
-                className="size-10 text-arca-mostarda/70"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden
-              >
-                <path d="M4 6h16v12H4zM10 9.5v5l4.5-2.5z" />
-              </svg>
-              <h3 className="mt-3 font-elegante text-2xl font-semibold">
-                Culto ao vivo no YouTube
-              </h3>
-              <p className="mt-1 text-sm text-arca-creme/75">Em breve.</p>
-            </div>
-          </div>
-        </Secao>
-
-        {/* ======================= CONTRIBUA ======================= */}
-        <Secao id="contribua" titulo="Contribua" clara>
-          <div className="mx-auto max-w-md rounded-2xl bg-white/60 p-6 text-center shadow-sm">
-            <p className="font-elegante text-2xl font-semibold text-[#95352c]">
-              PIX em breve
-            </p>
-            <p className="mt-2 text-sm text-[#7c2a22]/80">
-              Logo você poderá contribuir com dízimos e ofertas por aqui.
-            </p>
-          </div>
-        </Secao>
-
         {/* ======================= MINISTÉRIOS ======================= */}
-        <Secao id="ministerios" titulo="Ministérios">
-          <p className="mx-auto mb-6 w-fit rounded-full border border-arca-mostarda/50 bg-arca-mostarda/15 px-4 py-1 text-xs font-semibold tracking-wider text-arca-mostarda uppercase">
-            Provisório: exemplos
-          </p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ministerios.map((m) => (
-              <li
-                key={m.nome}
-                className="rounded-2xl border border-arca-mostarda/20 bg-[#95352c]/25 p-5"
-              >
-                <h3 className="font-elegante text-xl font-semibold">
-                  {m.nome}
-                </h3>
-                <p className="mt-1 text-sm text-arca-creme/75">{m.texto}</p>
-              </li>
-            ))}
-          </ul>
-        </Secao>
+        <SecaoMinisterios />
 
-        {/* ======================= CONTATO ======================= */}
-        <Secao id="contato" titulo="Contato" clara>
-          <div className="flex flex-col items-center text-center">
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#1f8f4e] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#187340]"
-            >
-              <IconeWhatsApp className="size-5" />
-              Falar no WhatsApp
-            </a>
-
-            <figure className="mt-10 max-w-2xl">
-              <blockquote className="font-serif text-lg leading-relaxed text-[#541a15] italic">
-                “{igreja.versiculo.texto}”
-              </blockquote>
-              <figcaption className="mt-2 font-display text-xs font-bold tracking-[0.25em] text-[#95352c] uppercase">
-                {igreja.versiculo.referencia}
-              </figcaption>
-            </figure>
-          </div>
-        </Secao>
+        {/* ======================= MINISTÉRIOS DE ENSINO ======================= */}
+        <SecaoEnsino />
       </main>
 
       <footer className="border-t border-arca-mostarda/20 px-5 py-8 text-center text-xs text-arca-creme/60">

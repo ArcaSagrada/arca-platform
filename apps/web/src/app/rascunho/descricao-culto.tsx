@@ -5,10 +5,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { useProximoCulto } from "./proximo-culto";
+import { avisarFraseMontada, useFraseMontada } from "./frase-montada";
 
 type Culto = NonNullable<ReturnType<typeof useProximoCulto>>;
 type Fase = "grande" | "viagem" | "pequeno";
@@ -23,26 +23,6 @@ const VIAJAR_INICIO = 800; // a esfera começa a andar
 const VIAJAR_FIM = 2500; // a esfera chega ao canto inferior direito
 const ENCAIXAR = 1000; // as letras saem da esfera e se encaixam na frase
 const TOTAL = VIAJAR_FIM + ENCAIXAR + ATRASO;
-
-/* Aviso de "frase montada": quando as letras terminam de se encaixar no canto,
-   o título da Arca Sagrada desce. */
-let fraseMontada = false;
-const avisos = new Set<() => void>();
-function avisarFraseMontada() {
-  if (fraseMontada) return;
-  fraseMontada = true;
-  avisos.forEach((a) => a());
-}
-function ouvirFrase(aviso: () => void) {
-  avisos.add(aviso);
-  return () => avisos.delete(aviso);
-}
-const useFraseMontada = () =>
-  useSyncExternalStore(
-    ouvirFrase,
-    () => fraseMontada,
-    () => false,
-  );
 
 /**
  * Título que desce de baixo da barra do menu (a seção corta o que está acima dela)

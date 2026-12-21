@@ -6,10 +6,11 @@ import {
   DIAS,
   endereco,
   hora,
-  MAPA_URL,
+  MAPA_EMBED,
   SANTA_CEIA,
   type Culto,
 } from "./dados";
+import { Paralaxe } from "./efeito-surgir";
 import { useProximoCulto } from "./proximo-culto";
 
 /**
@@ -112,12 +113,12 @@ export function SecaoCultos({ faixas }: { faixas?: ReactNode }) {
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_0%,#fff7e3_0%,transparent_55%),radial-gradient(ellipse_at_90%_100%,rgba(217,167,58,0.28)_0%,transparent_55%)]"
       />
-      <p
-        aria-hidden
-        className="pointer-events-none absolute -top-6 right-[-2%] -z-10 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.06] italic select-none"
-      >
-        Cultos
-      </p>
+      {/* palavra "Cultos" ao fundo em parallax (pedido do dono em 21/12/2026) */}
+      <Paralaxe fator={0.3} className="absolute inset-0 -z-10">
+        <p className="absolute top-28 right-[-2%] md:top-16 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
+          Cultos
+        </p>
+      </Paralaxe>
 
       <div ref={ref} className="mx-auto max-w-6xl">
         {/* ---------- cabeçalho ---------- */}
@@ -139,40 +140,78 @@ export function SecaoCultos({ faixas }: { faixas?: ReactNode }) {
       </div>
 
       {/* faixas dos cultos logo abaixo do cabeçalho, de ponta a ponta (pedido do dono em 21/12/2026) */}
-      {faixas && <div className="-mx-5 mt-2 mb-12">{faixas}</div>}
+      {faixas && <div className="relative z-10 -mx-5 mt-2">{faixas}</div>}
 
-      <div className="mx-auto max-w-6xl">
-        <LinhaDoTempo proxDia={proxDia} proximo={proximo} hoje={hoje} />
+      {/* parte "Venha nos visitar", com o fundo do topo da seção dos cultos (pedido do dono em 21/12/2026) */}
+      <div className="relative isolate -mx-5 -mt-24 -mb-12 overflow-hidden px-5 pt-30 pb-12 md:-mb-16 md:pb-16">
+        {/* mesmo fundo do topo da seção dos cultos, recomeçando aqui (pedido do dono em 21/12/2026).
+            Ele começa 6rem acima, por trás da última faixa, e aparece aos poucos: assim a faixa some nele sem linha na emenda. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent_0,black_9rem)]"
+        >
+          <div className="absolute inset-0 bg-arca-creme" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_15%_0%,#fff7e3_0%,transparent_55%),radial-gradient(ellipse_at_90%_100%,rgba(217,167,58,0.28)_0%,transparent_55%)]" />
+        </div>
+        {/* palavra "Visitas" ao fundo em parallax, nos moldes de "Cultos" (pedido do dono em 21/12/2026) */}
+        <Paralaxe fator={0.3} className="absolute inset-0 -z-10">
+          <p className="absolute top-40 right-[-2%] md:top-44  font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
+            Visitas
+          </p>
+        </Paralaxe>
+        {/* título da parte do endereço e da linha do tempo (pedido do dono em 21/12/2026), no estilo das outras seções */}
+        <div className="mb-8 md:mb-10">
+          <p className="mx-auto max-w-xl text-center font-display text-lg text-[#7c2a22]/75 italic">
+            Estamos de portas abertas para você e sua família.{" "}
+            <span className="md:block">Traga quem você ama!</span>
+          </p>
+        </div>
 
-        {/* ---------- endereço ---------- */}
-        <div {...entrada(DIAS_COM_CULTO.length + 3)}>
-          <div className="mt-6 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-5">
-            <p className="flex items-center gap-2 text-[#541a15]">
-              <svg
-                viewBox="0 0 24 24"
-                className="size-5 shrink-0 text-[#b47f1a]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden
-              >
-                <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" />
-                <circle cx="12" cy="9.5" r="2.5" />
-              </svg>
-              <span>
-                <span className="font-semibold">{endereco.linha1}</span>
-                <span className="text-[#7c2a22]/70"> · {endereco.linha2}</span>
-              </span>
-            </p>
-            <a
-              href={MAPA_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#7a2420] px-5 py-2.5 text-sm font-semibold text-[#f3d27e] shadow-md shadow-[#7a2420]/30 transition hover:bg-[#541a15]"
-            >
-              Como chegar
-              <span aria-hidden>→</span>
-            </a>
+        {/* no computador: endereço agrupado à esquerda e a linha do tempo à direita (pedido do dono em 21/12/2026) */}
+        <div className="mx-auto max-w-6xl lg:flex lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-12">
+          <div className="lg:min-w-0 lg:flex-1 lg:-translate-y-6">
+            <LinhaDoTempo proxDia={proxDia} proximo={proximo} hoje={hoje} />
+          </div>
+
+          {/* ---------- endereço ---------- */}
+          <div {...entrada(DIAS_COM_CULTO.length + 3)}>
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:flex-wrap sm:gap-5 lg:mt-0 lg:w-96 lg:flex-col lg:flex-nowrap lg:items-start lg:text-left">
+              {/* mapinha do endereço (pedido do dono em 21/12/2026) */}
+              <div className="relative aspect-[96/50] w-full max-w-md sm:basis-full lg:max-w-none">
+                <iframe
+                  src={MAPA_EMBED}
+                  title="Mapa com o endereço da igreja"
+                  width="100%"
+                  height="100%"
+                  className="absolute inset-0 size-full border-0 [filter:sepia(0.3)_saturate(0.85)]"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+              <p className="flex flex-col items-center gap-1.5 text-[#541a15] lg:flex-row lg:items-start lg:gap-2">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-5 shrink-0 text-[#b47f1a]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden
+                >
+                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" />
+                  <circle cx="12" cy="9.5" r="2.5" />
+                </svg>
+                <span>
+                  <span className="font-semibold lg:block">
+                    {endereco.linha1}
+                  </span>
+                  <span className="text-[#7c2a22]/70">
+                    <span className="lg:hidden"> · </span>
+                    <span className="lg:block">{endereco.linha2}</span>
+                    <span className="lg:hidden">, </span>
+                    <span className="lg:block">CEP {endereco.cep}</span>
+                  </span>
+                </span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -198,7 +237,8 @@ const ehProximo = (c: Culto, proxDia?: Culto) =>
  * Linha do tempo na horizontal (escolhida pelo dono em 21/12/2026):
  * uma linha dourada atravessa a seção, com um ponto por culto, de terça a domingo.
  * Os cultos alternam: um em cima da linha, o seguinte embaixo (pedido do dono em 21/12/2026).
- * No computador, os 6 cultos ficam lado a lado; no celular, a linha desliza para o lado com o dedo.
+ * No computador, os 6 cultos ficam lado a lado; no celular, a linha gira como uma roleta na horizontal:
+ * o culto do centro fica de frente e os dos lados se inclinam e somem aos poucos (pedido do dono em 21/12/2026).
  */
 function ItemLinha({
   c,
@@ -221,12 +261,12 @@ function ItemLinha({
   // só o dia da semana e o horário (pedido do dono em 21/12/2026)
   const conteudo = (
     <div className={`-mx-[30%] ${emCima ? "pb-0.5" : "pt-0.5"}`}>
-      <p className="text-[9px] leading-tight font-semibold tracking-[0.3em] text-[#b47f1a] uppercase">
+      <p className="text-[7px] leading-tight font-semibold tracking-[0.18em] lg:text-[9px] lg:tracking-[0.3em] text-[#b47f1a] uppercase">
         {DIA_LONGO(c.dia)}
       </p>
-      <p className="mt-0.5 font-numero text-xl font-semibold tracking-tight text-[#7a2420]">
+      <p className="mt-0.5 font-numero text-sm font-semibold lg:text-xl tracking-tight text-[#7a2420]">
         {hora(c.inicio)}
-        <span className="ml-1 text-xs font-medium text-[#7a2420]/45">
+        <span className="ml-0.5 text-[9px] font-medium text-[#7a2420]/45 lg:text-xs">
           às {hora(c.fim)}
         </span>
       </p>
@@ -234,8 +274,9 @@ function ItemLinha({
   );
   return (
     <li
+      data-destaque={destaque || undefined}
       style={{ transitionDelay: `${indice * 120}ms` }}
-      className={`relative row-span-3 grid snap-start grid-rows-subgrid px-3 text-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+      className={`relative row-span-3 grid snap-center grid-rows-subgrid px-3 text-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
         visivel
           ? "translate-y-0 opacity-100"
           : `${emCima ? "-translate-y-6" : "translate-y-6"} opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100`
@@ -255,7 +296,7 @@ function ItemLinha({
           className={`absolute left-1/2 h-2 w-px -translate-x-1/2 bg-[#b47f1a]/50 ${emCima ? "-top-2" : "-bottom-2"}`}
         />
         <span
-          className={`relative z-10 grid size-6 place-items-center rounded-full ${
+          className={`relative z-10 grid size-5 place-items-center rounded-full lg:size-6 ${
             destaque
               ? "bg-[#e3b23c] ring-[3px] ring-[#e3b23c]/30"
               : "bg-[#7a2420] ring-[3px] ring-arca-creme"
@@ -277,11 +318,76 @@ function ItemLinha({
 function LinhaDoTempo(marcas: Marcas) {
   const todos = DIAS_COM_CULTO.flatMap((d) => doDia(d));
   const [ref, visivel] = useAparecer<HTMLOListElement>();
+
+  // roleta no celular: cada culto gira conforme a distância do centro da linha
+  useEffect(() => {
+    const ol = ref.current;
+    if (!ol) return;
+    const computador = window.matchMedia("(min-width: 1024px)");
+    const semMovimento = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const itens = [...ol.children] as HTMLElement[];
+    let quadro = 0;
+    const girar = () => {
+      quadro = 0;
+      if (computador.matches || semMovimento) {
+        itens.forEach((li) => {
+          li.style.transform = "";
+          li.style.filter = "";
+          li.style.transitionProperty = "";
+        });
+        return;
+      }
+      const caixa = ol.getBoundingClientRect();
+      const centro = caixa.left + caixa.width / 2;
+      itens.forEach((li) => {
+        const r = li.getBoundingClientRect();
+        // -1 (esquerda) a 1 (direita), em larguras de meia tela
+        const d = Math.max(
+          -1.6,
+          Math.min(1.6, (r.left + r.width / 2 - centro) / (caixa.width / 2)),
+        );
+        li.style.transitionProperty = "translate, opacity";
+        li.style.transform = `perspective(700px) rotateY(${-d * 34}deg) scale(${1 - Math.abs(d) * 0.12})`;
+        li.style.filter = `opacity(${Math.max(0.15, 1 - Math.abs(d) * 0.6)})`;
+      });
+    };
+    const pedir = () => {
+      if (!quadro) quadro = requestAnimationFrame(girar);
+    };
+    girar();
+    ol.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => {
+      cancelAnimationFrame(quadro);
+      ol.removeEventListener("scroll", pedir);
+      window.removeEventListener("resize", pedir);
+    };
+  }, [ref]);
+
+  // sempre começa com o próximo culto no centro (pedido do dono em 21/12/2026);
+  // o próximo culto só é conhecido depois que a página abre, então centraliza quando ele chega
+  const chaveProximo = marcas.proxDia
+    ? `${marcas.proxDia.dia}-${marcas.proxDia.inicio}`
+    : "";
+  useEffect(() => {
+    const ol = ref.current;
+    if (!ol || !chaveProximo) return;
+    if (window.matchMedia("(min-width: 1024px)").matches) return;
+    const alvo = ol.querySelector<HTMLElement>("[data-destaque]");
+    if (!alvo) return;
+    ol.scrollTo({
+      left: alvo.offsetLeft + alvo.offsetWidth / 2 - ol.clientWidth / 2,
+      behavior: "instant",
+    });
+  }, [ref, chaveProximo]);
+
   return (
-    <div className="mt-7">
+    <div className="mt-5 lg:mt-7">
       <ol
         ref={ref}
-        className="-mx-5 grid snap-x snap-mandatory auto-cols-[7.5rem] grid-flow-col grid-rows-[auto_auto_auto] scroll-px-14 overflow-x-auto px-14 pb-2 [scrollbar-width:none] lg:mx-auto lg:max-w-lg lg:auto-cols-fr lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-5 grid snap-x snap-mandatory auto-cols-[4.5rem] grid-flow-col grid-rows-[auto_auto_auto] overflow-x-auto px-[calc(50vw-2.25rem)] pb-2 [scrollbar-width:none] lg:mx-auto lg:max-w-lg lg:auto-cols-fr lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {todos.map((c, i) => (
           <ItemLinha
@@ -295,8 +401,8 @@ function LinhaDoTempo(marcas: Marcas) {
           />
         ))}
       </ol>
-      <p className="mt-2 text-center text-[11px] text-[#7c2a22]/50 lg:hidden">
-        Deslize para o lado para ver todos →
+      <p className="mt-1 text-center text-[10px] text-[#7c2a22]/50 lg:hidden">
+        ← Gire para ver todos os horários →
       </p>
     </div>
   );

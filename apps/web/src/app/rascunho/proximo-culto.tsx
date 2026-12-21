@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import { cultos, DIAS, hora, SANTA_CEIA } from "./dados";
+import { useFraseMontada } from "./frase-montada";
 
 type Proximo = {
   quando: string;
@@ -163,7 +164,7 @@ export function FundoCulto() {
           className="object-cover"
         />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#541a15]/50 to-[#2b0c0a]/95" />
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
     </div>
   );
@@ -179,6 +180,8 @@ export function FundoCulto() {
  */
 export function FundoForaDoCulto() {
   const emCulto = useProximoCulto()?.agora ?? false;
+  // depois das animações da abertura, o véu vinho recua e a foto fica quase toda à mostra
+  const montada = useFraseMontada();
   return (
     <div
       aria-hidden
@@ -212,9 +215,24 @@ export function FundoForaDoCulto() {
         />
       </div>
       <div className="luz-viva pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_35%_30%,rgba(255,214,150,0.55)_0%,transparent_55%)] mix-blend-soft-light" />
-      {/* mesmo degradê da hora do culto: transparente à esquerda, bordô à direita, e escuro embaixo */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#541a15]/50 to-[#2b0c0a]/95" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
+      {/* durante as animações: transparente à esquerda, o vinho da seção Ministérios à direita (pedido do dono em 21/12/2026) */}
+      <div
+        className={`absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
+      />
+      {/* depois das animações: a maior parte transparente, o vinho só na faixa da direita, atrás da frase do culto e da rádio */}
+      <div
+        className={`absolute inset-0 bg-[linear-gradient(to_right,transparent_0%,transparent_50%,rgba(110,33,28,0.55)_78%,rgba(110,33,28,0.9)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
+      />
+      {/* vinho no alto indo para o transparente, atrás do título (pedido do dono em 21/12/2026) */}
+      <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-[#6e211c]/90 via-[#6e211c]/45 to-transparent" />
+      {/* durante as animações: escuro embaixo e um pouco no alto */}
+      <div
+        className={`absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
+      />
+      {/* depois das animações: só uma faixa curta de vinho embaixo e uma sombra leve no alto, atrás do menu */}
+      <div
+        className={`absolute inset-0 bg-[linear-gradient(to_top,rgba(110,33,28,0.85)_0%,transparent_22%,transparent_82%,rgba(43,12,10,0.3)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
+      />
     </div>
   );
 }

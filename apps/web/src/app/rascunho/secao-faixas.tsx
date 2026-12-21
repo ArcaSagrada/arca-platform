@@ -60,7 +60,7 @@ const FAIXAS: Faixa[] = [
   {
     dia: 0,
     rotulo: "Domingo · Santa Ceia do Senhor",
-    titulo: ["À mesa", "do Senhor."],
+    titulo: ["À mesa", "com o Senhor."],
     // mesmo degradê dos outros cards; só a cor da ponta muda de dourado para um vinho claro (pedido do dono em 21/12/2026)
     fundo: "from-[#eadcc0] via-[#eadcc0] via-75% to-[#cf9f94]",
     texto: "text-[#541a15]",
@@ -219,7 +219,7 @@ export function SecaoFaixas() {
             {!primeira && (
               <div
                 aria-hidden
-                className={`absolute ${invertida ? "right-3 left-0 md:right-8" : "right-0 left-3 md:left-8"} top-[22%] bottom-[22%] -z-10 ${f.fundo} ${direcao}`}
+                className={`absolute ${invertida ? "right-0 left-3 md:right-8 md:left-0" : "right-0 left-3 md:left-8"} top-[22%] bottom-[22%] -z-10 ${f.fundo} ${invertida ? "bg-gradient-to-l md:bg-gradient-to-r" : direcao}`}
               />
             )}
             {primeira && (
@@ -228,23 +228,22 @@ export function SecaoFaixas() {
                 className={`absolute inset-0 -z-10 ${f.fundo} ${direcao} [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.04)_20%,rgba(0,0,0,0.15)_38%,rgba(0,0,0,0.35)_55%,rgba(0,0,0,0.6)_72%,rgba(0,0,0,0.85)_88%,black_100%)]`}
               />
             )}
-            {/* linha do tempo vertical no centro (só no computador): ponto em cada faixa, com o dia da semana e a data do lado vazio */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 hidden md:block"
-            >
+            {/* no celular a faixa dourada é a mesma do computador, sempre do lado do texto (esquerda) (pedido do dono em 21/12/2026) */}
+            {/* linha do tempo vertical: no computador fica no centro, com o dia e a data do lado vazio;
+                no celular fica no lado direito, com o dia e a data à esquerda do ponto (pedido do dono em 21/12/2026) */}
+            <div aria-hidden className="pointer-events-none absolute inset-0">
               {/* linha em duas metades (acima e abaixo do ponto); pontilhada no trecho que chega à Santa Ceia fora da semana */}
               {!primeira && (
                 <span
-                  className={`absolute top-0 bottom-1/2 left-1/2 -translate-x-1/2 ${ceiaForaDaSemana && i === iCeia ? "border-l-[3px] border-dotted border-[#8f5f10]" : "w-px bg-[#b47f1a]/40"}`}
+                  className={`absolute top-0 bottom-1/2 right-7 translate-x-1/2 md:right-auto md:left-1/2 md:-translate-x-1/2 ${ceiaForaDaSemana && i === iCeia ? "border-l-[3px] border-dotted border-[#8f5f10]" : "w-px bg-[#b47f1a]/40"}`}
                 />
               )}
               {!ultima && (
                 <span
-                  className={`absolute top-1/2 bottom-0 left-1/2 -translate-x-1/2 ${ceiaForaDaSemana && i === iCeia - 1 ? "border-l-[3px] border-dotted border-[#8f5f10]" : "w-px bg-[#b47f1a]/40"}`}
+                  className={`absolute top-1/2 bottom-0 right-7 translate-x-1/2 md:right-auto md:left-1/2 md:-translate-x-1/2 ${ceiaForaDaSemana && i === iCeia - 1 ? "border-l-[3px] border-dotted border-[#8f5f10]" : "w-px bg-[#b47f1a]/40"}`}
                 />
               )}
-              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <span className="absolute top-1/2 right-7 translate-x-1/2 -translate-y-1/2 md:right-auto md:left-1/2 md:-translate-x-1/2">
                 {ehProximo ? (
                   // culto da vez: o mesmo ponto da linha do tempo de baixo (dourado, anel claro, miolo creme), pulsando
                   <span className="relative grid size-6 place-items-center rounded-full bg-[#e3b23c] ring-[3px] ring-[#e3b23c]/30">
@@ -256,20 +255,20 @@ export function SecaoFaixas() {
                 )}
               </span>
               <span
-                className={`absolute top-1/2 -translate-y-1/2 ${invertida ? "right-[calc(50%+1.5rem)] text-right" : "left-[calc(50%+1.5rem)]"}`}
+                className={`absolute top-1/2 right-11 -translate-y-1/2 text-right ${invertida ? "md:right-[calc(50%+1.5rem)]" : "md:right-auto md:left-[calc(50%+1.5rem)] md:text-left"}`}
               >
-                <span className="block text-[10px] font-bold tracking-[0.26em] text-[#8f5f10] uppercase">
+                <span className="block text-[8px] font-bold tracking-[0.2em] text-[#8f5f10] uppercase md:text-[10px] md:tracking-[0.26em]">
                   {SEMANA[f.dia]}
                 </span>
                 {data && (
-                  <span className="block font-display text-xl font-semibold text-[#541a15]">
+                  <span className="block font-display text-base font-semibold whitespace-nowrap text-[#541a15] md:text-xl">
                     {data}
                   </span>
                 )}
-                {/* no computador, o selo Próximo/Ao vivo fica junto da data */}
+                {/* o selo Próximo/Ao vivo fica junto da data */}
                 {ehProximo && (
                   <span
-                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[9px] font-bold tracking-[0.15em] uppercase ${
+                    className={`mt-1 inline-block rounded-full px-1.5 py-0.5 text-[7.5px] font-bold md:px-2 md:text-[9px] tracking-[0.15em] uppercase ${
                       proximo?.agora
                         ? "bg-red-600 text-white"
                         : "bg-[#e3b23c] text-[#541a15]"
@@ -281,51 +280,40 @@ export function SecaoFaixas() {
               </span>
             </div>
             <div
-              className={`mx-auto flex max-w-5xl flex-col justify-center px-6 md:px-10 ${primeira ? "min-h-[7rem] py-4 md:min-h-[8rem]" : "min-h-[6rem] py-3 md:min-h-[6.25rem]"} ${invertida ? "items-end text-right" : ""}`}
+              className={`mx-auto flex max-w-5xl flex-col justify-center pr-28 pl-6 md:px-10 ${primeira ? "min-h-[7rem] py-4 md:min-h-[8rem]" : "min-h-[6rem] py-3 md:min-h-[6.25rem]"} ${invertida ? "md:items-end md:text-right" : ""}`}
             >
               <div className="md:w-[calc(50%-3rem)]">
                 <p
-                  className={`flex items-center gap-2 ${invertida ? "justify-end" : ""} text-[11px] font-bold tracking-[0.26em] uppercase ${f.suave}`}
+                  className={`flex items-center gap-2 ${invertida ? "md:justify-end" : ""} text-[11px] font-bold tracking-[0.26em] uppercase ${f.suave}`}
                 >
                   {/* fio dourado antes do rótulo (dá destaque sem pesar) */}
                   {!invertida && (
                     <span
                       aria-hidden
-                      className="h-px w-8 shrink-0 bg-[#b47f1a]"
+                      className="hidden h-px w-8 shrink-0 bg-[#b47f1a] md:block"
                     />
                   )}
                   {/* o dia da semana já está na linha do tempo; no celular (sem linha) ele continua no rótulo */}
                   <span>
-                    <span className="md:hidden">
-                      {f.rotulo.split(" · ")[0]} ·{" "}
+                    {/* no celular, só o tipo de culto (o dia fica na linha do tempo da direita) */}
+                    <span className="block text-[9px] tracking-[0.18em] md:inline md:text-[11px] md:tracking-[0.26em]">
+                      {f.rotulo.split(" · ").slice(1).join(" · ")}
                     </span>
-                    {f.rotulo.split(" · ").slice(1).join(" · ")}
                   </span>
                   {invertida && (
                     <span
                       aria-hidden
-                      className="h-px w-8 shrink-0 bg-[#b47f1a]"
+                      className="hidden h-px w-8 shrink-0 bg-[#b47f1a] md:block"
                     />
                   )}
-                  {ehProximo && (
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] md:hidden tracking-[0.15em] ${
-                        proximo?.agora
-                          ? "bg-red-600 text-white"
-                          : "bg-[#e3b23c] text-[#541a15]"
-                      }`}
-                    >
-                      {proximo?.agora ? "Ao vivo" : "Próximo"}
-                    </span>
-                  )}
                 </p>
-                <h3 className="mt-2 font-display text-[clamp(1.25rem,2.3vw,1.75rem)] leading-[1.02] font-semibold tracking-tight uppercase">
-                  {/* a primeira faixa em duas linhas; da segunda em diante, numa linha só */}
+                <h3 className="mt-1.5 font-display text-[1.05rem] md:mt-2 md:text-[clamp(1.25rem,2.3vw,1.75rem)] leading-[1.02] font-semibold tracking-tight uppercase">
+                  {/* a primeira faixa e a da Santa Ceia em duas linhas; as outras numa linha só (pedido do dono em 21/12/2026) */}
                   {f.titulo[0]}
-                  {primeira ? <br /> : " "}
+                  {primeira || f.ceia ? <br /> : " "}
                   {f.titulo[1]}
                 </h3>
-                <ul className="mt-2.5 space-y-0.5 text-[13px] opacity-80">
+                <ul className="mt-2 space-y-0.5 text-[11.5px] opacity-80 md:mt-2.5 md:text-[13px]">
                   {doDia.map((c) => (
                     <li key={c.inicio}>
                       <span className="font-numero font-semibold">
