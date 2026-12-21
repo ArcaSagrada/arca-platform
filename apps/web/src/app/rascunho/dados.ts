@@ -6,6 +6,16 @@
 
 export const WHATSAPP_URL = "https://wa.me/5511940649581";
 export const RADIO_URL = "https://sua-radio.base44.app/radio/arca-sagrada";
+/**
+ * Link de transmissão ao vivo (stream) da rádio: o endereço do som, que termina por exemplo em .mp3, /stream ou /live.
+ * Ainda não temos: a página da rádio não pode ser colocada dentro de outro site. Enquanto estiver vazio,
+ * o controle do canto abre a página da rádio numa janela separada. Quando o dono conseguir o link, é só colar aqui.
+ */
+export const RADIO_STREAM_URL: string = "";
+
+/** Lista pública de músicas da rádio (a mesma que a página da rádio usa para tocar). */
+export const RADIO_LISTA_URL =
+  "https://radio-arquivos.suaradio.workers.dev/radio/arca-sagrada";
 
 export const endereco = {
   linha1: "Rua Vinte e Cinco de Dezembro, 96",
@@ -25,14 +35,40 @@ export type Culto = {
   detalhe?: string;
 };
 
-export const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+export const DIAS = [
+  "Domingo",
+  "Segunda",
+  "Terça",
+  "Quarta",
+  "Quinta",
+  "Sexta",
+  "Sábado",
+];
 
 export const cultos: Culto[] = [
   { dia: 0, inicio: "08:00", fim: "10:00", nome: "Escola Dominical" },
   { dia: 0, inicio: "18:00", fim: "20:00", nome: "Culto de Adoração a Deus" },
-  { dia: 2, inicio: "08:30", fim: "10:00", nome: "Manhã com Deus com Propósito", detalhe: "Campanha de Oração" },
-  { dia: 2, inicio: "19:30", fim: "21:00", nome: "Noite com Deus com Propósito", detalhe: "Campanha de Oração" },
-  { dia: 3, inicio: "14:30", fim: "16:00", nome: "Tarde com Deus com Propósito", detalhe: "Campanha de Oração" },
+  {
+    dia: 2,
+    inicio: "08:30",
+    fim: "10:00",
+    nome: "Manhã com Deus com Propósito",
+    detalhe: "Campanha de Oração",
+  },
+  {
+    dia: 2,
+    inicio: "19:30",
+    fim: "21:00",
+    nome: "Noite com Deus com Propósito",
+    detalhe: "Campanha de Oração",
+  },
+  {
+    dia: 3,
+    inicio: "14:30",
+    fim: "16:00",
+    nome: "Tarde com Deus com Propósito",
+    detalhe: "Campanha de Oração",
+  },
   { dia: 4, inicio: "19:30", fim: "21:00", nome: "Culto de Ensino" },
 ];
 

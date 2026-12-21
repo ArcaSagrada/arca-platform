@@ -14,10 +14,12 @@
   --color-arca-suave: #5b6472;
   --color-arca-borda: #e7e1d6;
 
-  --font-sans: var(--font-inter);
+  /* Fontes iguais às do Orai por Nós: DM Sans (texto), Playfair Display (títulos e frases), Space Grotesk (números) */
+  --font-sans: var(--font-dm-sans);
   --font-serif: var(--font-playfair);
-  --font-display: var(--font-cinzel);
-  --font-elegante: var(--font-cormorant);
+  --font-display: var(--font-playfair);
+  --font-elegante: var(--font-playfair);
+  --font-numero: var(--font-space);
 }
 
 html {

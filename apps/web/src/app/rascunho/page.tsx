@@ -14,7 +14,14 @@ import {
   SANTA_CEIA,
   WHATSAPP_URL,
 } from "./dados";
-import { FundoCulto, ProximoCulto } from "./proximo-culto";
+import { RadioFlutuante } from "./radio-flutuante";
+import {
+  BarraDoCulto,
+  ConteudoForaDoCulto,
+  FundoCulto,
+  ProximoCulto,
+  SoNoCulto,
+} from "./proximo-culto";
 
 /** Rascunho do site completo: só para ver no computador; fora das buscas. */
 export const metadata: Metadata = {
@@ -38,7 +45,12 @@ const diasComCulto = ordemDias.filter((d) => cultos.some((c) => c.dia === d));
 
 function IconeWhatsApp({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="currentColor"
+      aria-hidden
+    >
       <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.83 9.83 0 0 0 12.04 2Zm5.8 14.08c-.24.68-1.42 1.3-1.96 1.35-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.28.25-.27.54-.34.72-.34h.52c.17 0 .39-.06.61.47.24.56.79 1.93.86 2.07.07.14.11.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.11.59-.07.16-.18.68-.79.86-1.07.18-.27.36-.23.61-.14.25.09 1.59.75 1.86.89.27.14.45.2.52.32.07.11.07.65-.17 1.33Z" />
     </svg>
   );
@@ -111,7 +123,10 @@ export default function Rascunho() {
             <ul className="flex gap-6 text-sm text-arca-creme/85">
               {menu.map((m) => (
                 <li key={m.href}>
-                  <a href={m.href} className="transition hover:text-arca-mostarda">
+                  <a
+                    href={m.href}
+                    className="transition hover:text-arca-mostarda"
+                  >
                     {m.rotulo}
                   </a>
                 </li>
@@ -123,14 +138,24 @@ export default function Rascunho() {
           <details className="group relative md:hidden">
             <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-arca-mostarda/40 px-4 py-2 text-sm [&::-webkit-details-marker]:hidden">
               Menu
-              <svg viewBox="0 0 24 24" className="size-4 transition group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4 transition group-open:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden
+              >
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </summary>
             <ul className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-arca-mostarda/30 bg-[#3a110e] py-2 shadow-xl shadow-black/50">
               {menu.map((m) => (
                 <li key={m.href}>
-                  <a href={m.href} className="block px-4 py-2.5 text-sm hover:bg-[#95352c]/50">
+                  <a
+                    href={m.href}
+                    className="block px-4 py-2.5 text-sm hover:bg-[#95352c]/50"
+                  >
                     {m.rotulo}
                   </a>
                 </li>
@@ -144,42 +169,73 @@ export default function Rascunho() {
         {/* ======================= ABERTURA ======================= */}
         <section
           id="inicio"
-          className="relative isolate overflow-hidden px-5 pt-12 pb-16 text-center md:pt-16 md:pb-20"
+          className="relative isolate overflow-hidden px-5 pt-12 pb-28 text-center md:pt-16 md:pb-24"
         >
           <div
             aria-hidden
             className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_25%,#7c2a22_0%,#541a15_35%,#3a110e_65%,#2b0c0a_100%)]"
           />
           <FundoCulto />
-          <div
-            role="img"
-            aria-label="Emblema da Arca Sagrada"
-            className="mx-auto w-[min(60vw,14rem)] drop-shadow-[0_16px_40px_rgba(0,0,0,0.55)] [&>svg]:h-auto [&>svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: EMBLEMA_SVG }}
-          />
-          <h1 className="mt-6 font-display leading-tight font-bold">
-            <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
-              Igreja Evangélica Movimento Pentecostal
-            </span>
-            <span className="texto-ouro mt-1 block text-4xl md:text-6xl">Arca Sagrada</span>
-          </h1>
-          <p className="mt-2 font-elegante text-xl text-arca-creme/90 italic md:text-2xl">
-            {igreja.slogan}
-          </p>
+          {/* Na hora do culto, o título fica no topo da seção */}
+          <SoNoCulto className="absolute inset-x-0 top-8 translate-x-5 px-5 md:top-12 md:translate-x-32">
+            <p className="font-display leading-tight font-bold">
+              <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
+                Igreja Evangélica Movimento Pentecostal
+              </span>
+              <span className="texto-ouro mt-1 block text-4xl md:text-6xl">
+                Arca Sagrada
+              </span>
+            </p>
+            {/* Selo de "ao vivo": bolinha vermelha pulsando, como sinal de gravação */}
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-red-400/40 bg-black/45 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-arca-creme uppercase backdrop-blur-sm md:text-sm">
+              <span className="relative flex size-3">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
+                <span className="relative inline-flex size-3 rounded-full bg-red-600 shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
+              </span>
+              Culto ao vivo
+            </p>
+            <BarraDoCulto />
+          </SoNoCulto>
+          <ConteudoForaDoCulto>
+            <div
+              role="img"
+              aria-label="Emblema da Arca Sagrada"
+              className="mx-auto w-[min(60vw,14rem)] drop-shadow-[0_16px_40px_rgba(0,0,0,0.55)] [&>svg]:h-auto [&>svg]:w-full"
+              dangerouslySetInnerHTML={{ __html: EMBLEMA_SVG }}
+            />
+            <h1 className="mt-6 font-display leading-tight font-bold">
+              <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
+                Igreja Evangélica Movimento Pentecostal
+              </span>
+              <span className="texto-ouro mt-1 block text-4xl md:text-6xl">
+                Arca Sagrada
+              </span>
+            </h1>
+            <p className="mt-2 font-elegante text-xl text-arca-creme/90 italic md:text-2xl">
+              {igreja.slogan}
+            </p>
 
-          <div className="mt-8">
-            <ProximoCulto />
-          </div>
+            <div className="mt-8">
+              <ProximoCulto />
+            </div>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a href="#visitar" className={botaoOuro}>
-              Quero visitar
-            </a>
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={botaoContorno}>
-              <IconeWhatsApp className="size-5" />
-              Falar no WhatsApp
-            </a>
-          </div>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a href="#visitar" className={botaoOuro}>
+                Quero visitar
+              </a>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={botaoContorno}
+              >
+                <IconeWhatsApp className="size-5" />
+                Falar no WhatsApp
+              </a>
+            </div>
+          </ConteudoForaDoCulto>
+          {/* Controle da rádio no canto inferior direito da abertura */}
+          <RadioFlutuante />
         </section>
 
         {/* ======================= QUERO VISITAR ======================= */}
@@ -202,7 +258,14 @@ export default function Rascunho() {
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#95352c] px-5 py-2.5 text-sm font-semibold text-arca-creme transition hover:bg-[#7c2a22]"
               >
-                <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden
+                >
                   <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" />
                   <circle cx="12" cy="9.5" r="2.5" />
                 </svg>
@@ -228,7 +291,9 @@ export default function Rascunho() {
                             </span>{" "}
                             · {c.nome}
                             {c.detalhe && (
-                              <span className="block text-sm text-[#7c2a22]/70">{c.detalhe}</span>
+                              <span className="block text-sm text-[#7c2a22]/70">
+                                {c.detalhe}
+                              </span>
                             )}
                           </p>
                         ))}
@@ -237,8 +302,9 @@ export default function Rascunho() {
                 ))}
               </dl>
               <p className="mt-3 rounded-xl bg-arca-mostarda/25 px-4 py-3 text-sm">
-                <span className="font-semibold">{SANTA_CEIA.nome}:</span> {SANTA_CEIA.quando},
-                das {hora(SANTA_CEIA.inicio)} às {hora(SANTA_CEIA.fim)}.
+                <span className="font-semibold">{SANTA_CEIA.nome}:</span>{" "}
+                {SANTA_CEIA.quando}, das {hora(SANTA_CEIA.inicio)} às{" "}
+                {hora(SANTA_CEIA.fim)}.
               </p>
             </div>
           </div>
@@ -252,20 +318,45 @@ export default function Rascunho() {
         >
           <div className="grid gap-5 md:grid-cols-2">
             <div className="flex flex-col items-center rounded-2xl border border-arca-mostarda/25 bg-[#95352c]/25 p-6 text-center">
-              <svg viewBox="0 0 24 24" className="size-10 text-arca-mostarda" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <svg
+                viewBox="0 0 24 24"
+                className="size-10 text-arca-mostarda"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden
+              >
                 <path d="M4 10h16v10H4zM8 10l9-6M8 15h.01M12 13h4M12 17h4" />
               </svg>
-              <h3 className="mt-3 font-elegante text-2xl font-semibold">Rádio da igreja</h3>
-              <p className="mt-1 text-sm text-arca-creme/75">Louvores e programação ao vivo.</p>
-              <a href={RADIO_URL} target="_blank" rel="noopener noreferrer" className={`${botaoOuro} mt-5`}>
+              <h3 className="mt-3 font-elegante text-2xl font-semibold">
+                Rádio da igreja
+              </h3>
+              <p className="mt-1 text-sm text-arca-creme/75">
+                Louvores e programação ao vivo.
+              </p>
+              <a
+                href={RADIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${botaoOuro} mt-5`}
+              >
                 Ouvir a rádio
               </a>
             </div>
             <div className="flex flex-col items-center rounded-2xl border border-dashed border-arca-mostarda/30 p-6 text-center">
-              <svg viewBox="0 0 24 24" className="size-10 text-arca-mostarda/70" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <svg
+                viewBox="0 0 24 24"
+                className="size-10 text-arca-mostarda/70"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden
+              >
                 <path d="M4 6h16v12H4zM10 9.5v5l4.5-2.5z" />
               </svg>
-              <h3 className="mt-3 font-elegante text-2xl font-semibold">Culto ao vivo no YouTube</h3>
+              <h3 className="mt-3 font-elegante text-2xl font-semibold">
+                Culto ao vivo no YouTube
+              </h3>
               <p className="mt-1 text-sm text-arca-creme/75">Em breve.</p>
             </div>
           </div>
@@ -274,7 +365,9 @@ export default function Rascunho() {
         {/* ======================= CONTRIBUA ======================= */}
         <Secao id="contribua" titulo="Contribua" clara>
           <div className="mx-auto max-w-md rounded-2xl bg-white/60 p-6 text-center shadow-sm">
-            <p className="font-elegante text-2xl font-semibold text-[#95352c]">PIX em breve</p>
+            <p className="font-elegante text-2xl font-semibold text-[#95352c]">
+              PIX em breve
+            </p>
             <p className="mt-2 text-sm text-[#7c2a22]/80">
               Logo você poderá contribuir com dízimos e ofertas por aqui.
             </p>
@@ -292,7 +385,9 @@ export default function Rascunho() {
                 key={m.nome}
                 className="rounded-2xl border border-arca-mostarda/20 bg-[#95352c]/25 p-5"
               >
-                <h3 className="font-elegante text-xl font-semibold">{m.nome}</h3>
+                <h3 className="font-elegante text-xl font-semibold">
+                  {m.nome}
+                </h3>
                 <p className="mt-1 text-sm text-arca-creme/75">{m.texto}</p>
               </li>
             ))}

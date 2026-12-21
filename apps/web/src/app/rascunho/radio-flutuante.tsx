@@ -1,0 +1,343 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import { RADIO_LISTA_URL, RADIO_STREAM_URL, RADIO_URL } from "./dados";
+import { OndasDeVoz } from "./efeitos-voz";
+import { useProximoCulto } from "./proximo-culto";
+
+/** Volume da primeira vez que a pessoa toca a rádio (bem baixo). */
+const VOLUME_INICIAL = 0.15;
+const CHAVE_VOLUME = "arca-radio-volume";
+const ouvintesVolume = new Set<() => void>();
+
+function lerVolume() {
+  const guardado = window.localStorage.getItem(CHAVE_VOLUME);
+  const n = Number(guardado);
+  return guardado !== null && n >= 0 && n <= 1 ? n : VOLUME_INICIAL;
+}
+
+function ouvirVolume(aviso: () => void) {
+  ouvintesVolume.add(aviso);
+  window.addEventListener("storage", aviso);
+  return () => {
+    ouvintesVolume.delete(aviso);
+    window.removeEventListener("storage", aviso);
+  };
+}
+
+function guardarVolume(n: number) {
+  window.localStorage.setItem(CHAVE_VOLUME, String(n));
+  ouvintesVolume.forEach((aviso) => aviso());
+}
+
+type Faixa = { titulo: string; artista: string; url: string; duracao: number };
+
+/** Busca a lista de músicas da rádio e calcula o que está tocando agora, como numa rádio ao vivo. */
+async function buscarProgramacao(): Promise<{
+  faixas: Faixa[];
+  indice: number;
+  inicio: number;
+} | null> {
+  const resposta = await fetch(RADIO_LISTA_URL, { cache: "no-store" });
+  if (!resposta.ok) return null;
+  const dados = (await resposta.json()) as {
+    server_time?: number;
+    tracks?: {
+      title?: string;
+      artist?: string;
+      file_url?: string;
+      duration?: number;
+      status?: string;
+      order_index?: number;
+    }[];
+  };
+  const faixas: Faixa[] = (dados.tracks ?? [])
+    .filter((t) => t.status === "approved" && t.file_url)
+    .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
+    .map((t) => ({
+      titulo: t.title ?? "",
+      artista: t.artist ?? "",
+      url: t.file_url!,
+      duracao: t.duration ?? 0,
+    }));
+  if (faixas.length === 0) return null;
+  const total = faixas.reduce((soma, f) => soma + f.duracao, 0);
+  if (total <= 0) return { faixas, indice: 0, inicio: 0 };
+  let resto = ((dados.server_time ?? Date.now()) / 1000) % total;
+  for (let i = 0; i < faixas.length; i++) {
+    if (resto < faixas[i].duracao) return { faixas, indice: i, inicio: resto };
+    resto -= faixas[i].duracao;
+  }
+  return { faixas, indice: 0, inicio: 0 };
+}
+
+function IconeLigar({ tocando }: { tocando: boolean }) {
+  return tocando ? (
+    <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
+    </svg>
+  ) : (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5 translate-x-px"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+    </svg>
+  );
+}
+
+function IconeVolume({ mudo }: { mudo: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" />
+      {mudo ? (
+        <path d="m16 9 5 6m0-6-5 6" />
+      ) : (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Controle da rádio no canto inferior direito: liga/desliga, volume e ondas de voz quando o som está ativo.
+ * Toca o link de transmissão (RADIO_STREAM_URL), se houver; senão, a lista de músicas da rádio.
+ * Se nada der certo, abre a página da rádio numa janela separada.
+ */
+export function RadioFlutuante() {
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [tocando, setTocando] = useState(false);
+  const [carregando, setCarregando] = useState(false);
+  // Primeira vez: volume bem baixo. Depois, o último volume deixado (guardado neste navegador).
+  const volume = useSyncExternalStore(
+    ouvirVolume,
+    lerVolume,
+    () => VOLUME_INICIAL,
+  );
+  const [mudo, setMudo] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const emCulto = useProximoCulto()?.agora ?? false;
+  const [faixaAtual, setFaixaAtual] = useState<Faixa | null>(null);
+  const lista = useRef<Faixa[]>([]);
+  const [analisador, setAnalisador] = useState<AnalyserNode | null>(null);
+  const indice = useRef(0);
+
+  useEffect(() => {
+    if (audio.current) {
+      audio.current.volume = volume;
+      audio.current.muted = mudo;
+    }
+  }, [volume, mudo]);
+
+  useEffect(() => () => audio.current?.pause(), []);
+
+  function avisar(texto: string) {
+    setAviso(texto);
+    window.setTimeout(() => setAviso(""), 4000);
+  }
+
+  function abrirPaginaDaRadio() {
+    const janela = window.open(
+      RADIO_URL,
+      "radio-arca-sagrada",
+      "width=420,height=760",
+    );
+    if (!janela) window.open(RADIO_URL, "_blank", "noopener");
+    avisar("A rádio abriu em outra janela.");
+  }
+
+  /** Toca a faixa da lista; ao terminar, passa para a próxima (e volta ao começo no fim). */
+  async function tocarFaixa(a: HTMLAudioElement, i: number, inicio = 0) {
+    const faixa = lista.current[i];
+    indice.current = i;
+    setFaixaAtual(faixa);
+    a.src = faixa.url;
+    if (inicio > 0) {
+      a.addEventListener(
+        "loadedmetadata",
+        () => {
+          if (inicio < a.duration - 2) a.currentTime = inicio;
+        },
+        { once: true },
+      );
+    }
+    await a.play();
+  }
+
+  async function ligarDesligar() {
+    if (!audio.current) {
+      audio.current = new Audio();
+      audio.current.preload = "auto";
+      // As músicas da rádio permitem análise do som (efeito de voz de verdade); o link de stream, não se sabe.
+      if (RADIO_STREAM_URL === "") {
+        audio.current.crossOrigin = "anonymous";
+        try {
+          const contexto = new AudioContext();
+          const no = contexto.createAnalyser();
+          no.fftSize = 128;
+          no.smoothingTimeConstant = 0.75;
+          contexto.createMediaElementSource(audio.current).connect(no);
+          no.connect(contexto.destination);
+          setAnalisador(no);
+        } catch {
+          // sem análise: o efeito usa o movimento suave
+        }
+      }
+      audio.current.addEventListener("ended", () => {
+        if (lista.current.length === 0 || !audio.current) return;
+        void tocarFaixa(
+          audio.current,
+          (indice.current + 1) % lista.current.length,
+        ).catch(() => setTocando(false));
+      });
+    }
+    const a = audio.current;
+    if (tocando) {
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
+      setTocando(false);
+      setFaixaAtual(null);
+      return;
+    }
+    setCarregando(true);
+    if (analisador && analisador.context.state === "suspended")
+      await (analisador.context as AudioContext).resume();
+    a.volume = volume;
+    a.muted = mudo;
+    try {
+      if (RADIO_STREAM_URL !== "") {
+        // Link de transmissão ao vivo, quando houver.
+        a.src = RADIO_STREAM_URL;
+        await a.play();
+      } else {
+        // Lista de músicas da rádio, começando no ponto em que a rádio está agora.
+        const programacao = await buscarProgramacao();
+        if (!programacao) {
+          abrirPaginaDaRadio();
+          return;
+        }
+        lista.current = programacao.faixas;
+        await tocarFaixa(a, programacao.indice, programacao.inicio);
+      }
+      setTocando(true);
+    } catch {
+      avisar("Não foi possível tocar a rádio agora.");
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  const somAtivo = tocando && !mudo && volume > 0;
+  const mostrarControles = tocando || emCulto;
+
+  return (
+    <div className="absolute right-4 bottom-4 z-10 flex origin-bottom-right scale-[0.85] flex-col items-end gap-2 md:right-6 md:bottom-6">
+      {aviso && (
+        <p
+          role="status"
+          className="rounded-full border border-arca-mostarda/30 bg-[#541a15]/90 px-3 py-1.5 text-xs text-arca-creme shadow-lg"
+        >
+          {aviso}
+        </p>
+      )}
+      <div className="flex items-center gap-3 rounded-full border border-arca-mostarda/45 bg-gradient-to-r from-[#7c2a22]/75 via-[#541a15]/80 to-[#3a110e]/85 py-2 pr-4 pl-2 text-arca-creme shadow-[0_10px_30px_rgba(43,12,10,0.6),inset_0_1px_0_rgba(243,210,122,0.18)] backdrop-blur-md">
+        <button
+          type="button"
+          onClick={ligarDesligar}
+          aria-label={tocando ? "Desligar a rádio" : "Ligar a rádio"}
+          aria-pressed={tocando}
+          className={`relative grid size-10 place-items-center rounded-full ${tocando ? "shadow-[0_0_0_4px_rgba(243,210,122,0.18),0_0_18px_rgba(243,210,122,0.55)]" : ""} bg-gradient-to-b from-[#f3d27a] to-[#c9962e] text-[#2b0c0a] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arca-mostarda`}
+        >
+          {carregando ? (
+            <span className="size-4 animate-spin rounded-full border-2 border-[#2b0c0a]/30 border-t-[#2b0c0a]" />
+          ) : (
+            <IconeLigar tocando={tocando} />
+          )}
+        </button>
+
+        <div className="flex flex-col text-left">
+          <span className="text-[10px] font-semibold tracking-[0.18em] text-arca-mostarda uppercase">
+            Rádio Arca Sagrada
+          </span>
+          {emCulto ? (
+            <span className="flex items-center gap-1.5 text-xs text-arca-creme">
+              {/* Bolinha vermelha pulsando, como sinal de gravação */}
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
+                <span className="relative inline-flex size-2 rounded-full bg-red-600 shadow-[0_0_8px_rgba(239,68,68,0.9)]" />
+              </span>
+              Culto ao vivo
+            </span>
+          ) : (
+            <span
+              className="max-w-40 truncate text-xs text-arca-creme/70"
+              title={
+                faixaAtual
+                  ? `${faixaAtual.titulo} · ${faixaAtual.artista}`
+                  : undefined
+              }
+            >
+              {carregando
+                ? "Conectando..."
+                : tocando
+                  ? faixaAtual?.titulo || "Ao vivo"
+                  : "Toque para ouvir"}
+            </span>
+          )}
+        </div>
+
+        {/* Ondas e volume: aparecem com a rádio ligada ou na hora do culto */}
+        {mostrarControles && (
+          <>
+            <OndasDeVoz
+              tocando={tocando}
+              ativo={somAtivo}
+              analisador={analisador}
+            />
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMudo((m) => !m)}
+                aria-label={mudo ? "Ligar o som" : "Tirar o som"}
+                className="text-arca-creme/80 transition hover:text-arca-mostarda"
+              >
+                <IconeVolume mudo={mudo || volume === 0} />
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={mudo ? 0 : volume}
+                onChange={(e) => {
+                  guardarVolume(Number(e.target.value));
+                  setMudo(false);
+                }}
+                aria-label="Volume"
+                className="hidden w-14 accent-arca-mostarda sm:block"
+              />
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

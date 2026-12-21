@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <!-- textura e volume da cera derretida -->
+    <filter id="sCera" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14" result="volume"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="ruido"/>
+      <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 0" result="ruidoA"/>
+      <feComposite in="ruidoA" in2="volume" operator="arithmetic" k2="1" k3="1" result="altura"/>
+      <feDiffuseLighting in="altura" surfaceScale="9" diffuseConstant="1.15" lighting-color="#ffffff" result="luz">
+        <feDistantLight azimuth="225" elevation="50"/>
+      </feDiffuseLighting>
+      <feSpecularLighting in="altura" surfaceScale="9" specularConstant="0.4" specularExponent="22" lighting-color="#ffd2c4" result="brilho">
+        <feDistantLight azimuth="225" elevation="50"/>
+      </feSpecularLighting>
+      <!-- manchas de cor da cera (mais escura e mais clara em partes) -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="3" result="manchas"/>
+      <feColorMatrix in="manchas" type="matrix" values="0.6 0 0 0 0.62  0.6 0 0 0 0.62  0.6 0 0 0 0.62  0 0 0 0 1" result="fatorCor"/>
+      <feComposite in="SourceGraphic" in2="fatorCor" operator="arithmetic" k1="1.05" result="ceraManchada"/>
+      <feComposite in="ceraManchada" in2="luz" operator="arithmetic" k1="1.0" result="ceraLuz"/>
+      <feComposite in="brilho" in2="SourceAlpha" operator="in" result="brilhoDentro"/>
+      <feComposite in="brilhoDentro" in2="ceraLuz" operator="arithmetic" k2="1" k3="1" result="pronto"/>
+      <feComposite in="pronto" in2="SourceAlpha" operator="in"/>
+    </filter>
+
+    <!-- o emblema vira relevo: claro = alto, escuro = fundo; o alto recebe o dourado -->
+    <filter id="sRelevo" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="alt"/>
+      <feGaussianBlur in="alt" stdDeviation="1.3" result="altSuave"/>
+      <feDiffuseLighting in="altSuave" surfaceScale="7" diffuseConstant="1.1" lighting-color="#ffffff" result="luz">
+        <feDistantLight azimuth="225" elevation="45"/>
+      </feDiffuseLighting>
+      <!-- brilho da cera (fosco) -->
+      <feSpecularLighting in="altSuave" surfaceScale="7" specularConstant="0.35" specularExponent="14" lighting-color="#ffd2c4" result="brilho">
+        <feDistantLight azimuth="225" elevation="45"/>
+      </feSpecularLighting>
+      <!-- brilho do ouro (metálico) -->
+      <feSpecularLighting in="altSuave" surfaceScale="7" specularConstant="1.25" specularExponent="28" lighting-color="#fff0c2" result="brilhoOuro">
+        <feDistantLight azimuth="225" elevation="45"/>
+      </feSpecularLighting>
+      <!-- cera -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="3" result="manchas"/>
+      <feColorMatrix in="manchas" type="matrix" values="0.6 0 0 0 0.62  0.6 0 0 0 0.62  0.6 0 0 0 0.62  0 0 0 0 1" result="fatorCor"/>
+      <feFlood flood-color="#6e1410" result="cera"/>
+      <feComposite in="cera" in2="fatorCor" operator="arithmetic" k1="1.05" result="ceraManchada"/>
+      <feComposite in="ceraManchada" in2="luz" operator="arithmetic" k1="1.0" result="ceraLuz"/>
+      <feComposite in="brilho" in2="ceraLuz" operator="arithmetic" k2="1" k3="1" result="ceraPronta"/>
+      <!-- ouro: as próprias cores douradas do emblema (paleta mostarda), iluminadas -->
+      <feComponentTransfer in="alt" result="mascaraOuro">
+        <feFuncA type="linear" slope="4" intercept="-1.3"/>
+      </feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="luz" operator="arithmetic" k1="1.25" result="ouroLuz"/>
+      <feComposite in="brilhoOuro" in2="ouroLuz" operator="arithmetic" k2="1" k3="1" result="ouroBrilhante"/>
+      <feComposite in="ouroBrilhante" in2="mascaraOuro" operator="in" result="ouro"/>
+      <feMerge result="pronto">
+        <feMergeNode in="ceraPronta"/>
+        <feMergeNode in="ouro"/>
+      </feMerge>
+      <feComposite in="pronto" in2="SourceAlpha" operator="in"/>
+    </filter>
+
+    <!-- borda afundada onde o sinete apertou a cera -->
+    <radialGradient id="sAfundado" cx=".5" cy=".5" r=".5">
+      <stop offset=".9" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".97" stop-color="#000" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="sSombra" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="6" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <!-- cera -->
+  <g filter="url(#sSombra)">
+    <path d="M585.9 300.0 C586.3 303.3 586.5 306.7 586.5 310.0 C586.5 313.3 586.3 316.7 585.9 320.0 C585.6 323.3 585.0 326.6 584.4 329.9 C583.7 333.2 582.9 336.4 582.0 339.6 C581.1 342.8 580.0 346.0 578.9 349.2 C577.9 352.3 576.7 355.5 575.6 358.6 C574.4 361.7 573.2 364.8 572.0 367.8 C570.8 370.9 569.5 373.9 568.3 376.9 C567.0 379.9 565.8 382.9 564.5 385.9 C563.1 388.9 561.8 391.9 560.5 394.8 C559.1 397.7 557.7 400.6 556.2 403.5 C554.7 406.4 553.2 409.2 551.6 412.0 C549.9 414.8 548.3 417.5 546.5 420.2 C544.7 422.9 542.9 425.6 541.0 428.1 C539.1 430.7 537.1 433.3 535.1 435.8 C533.2 438.3 531.1 440.7 529.1 443.1 C527.1 445.6 525.0 448.0 523.0 450.4 C521.0 452.8 519.0 455.2 517.1 457.7 C515.2 460.2 513.4 462.7 511.7 465.4 C510.0 468.1 508.4 470.8 507.0 473.7 C505.5 476.5 504.2 479.6 503.0 482.7 C501.7 485.9 500.7 489.3 499.6 492.8 C498.5 496.2 497.6 499.9 496.5 503.4 C495.3 507.0 494.2 510.7 492.8 514.1 C491.4 517.6 489.8 521.0 487.9 523.9 C486.0 526.9 483.7 529.6 481.2 531.9 C478.6 534.1 475.7 536.0 472.6 537.5 C469.4 539.0 466.0 540.0 462.5 540.9 C459.0 541.8 455.3 542.2 451.6 542.7 C448.0 543.1 444.2 543.3 440.6 543.5 C437.0 543.8 433.4 543.9 429.8 544.2 C426.3 544.4 422.8 544.6 419.4 544.9 C416.0 545.2 412.7 545.5 409.5 545.9 C406.2 546.2 403.0 546.7 399.9 547.2 C396.7 547.7 393.6 548.2 390.6 548.8 C387.5 549.4 384.5 550.1 381.5 550.8 C378.5 551.5 375.5 552.3 372.6 553.0 C369.6 553.8 366.6 554.6 363.7 555.3 C360.7 556.1 357.7 556.9 354.8 557.6 C351.8 558.3 348.8 559.0 345.8 559.6 C342.8 560.2 339.7 560.7 336.7 561.2 C333.7 561.6 330.6 561.9 327.6 562.2 C324.5 562.5 321.4 562.6 318.4 562.7 C315.3 562.8 312.2 562.8 309.2 562.7 C306.1 562.7 303.1 562.5 300.0 562.4 C296.9 562.3 293.9 562.1 290.9 561.9 C287.8 561.7 284.8 561.6 281.7 561.4 C278.7 561.3 275.6 561.1 272.6 561.0 C269.5 560.9 266.4 560.8 263.4 560.7 C260.3 560.6 257.2 560.5 254.1 560.5 C251.0 560.4 247.8 560.3 244.7 560.1 C241.6 560.0 238.4 559.8 235.3 559.5 C232.2 559.3 229.0 558.9 225.9 558.5 C222.8 558.0 219.6 557.5 216.5 556.8 C213.5 556.2 210.4 555.4 207.4 554.5 C204.4 553.6 201.4 552.5 198.4 551.4 C195.5 550.3 192.6 549.1 189.7 547.8 C186.8 546.5 184.0 545.1 181.1 543.8 C178.3 542.4 175.5 540.9 172.6 539.5 C169.8 538.1 167.0 536.7 164.2 535.3 C161.3 533.9 158.4 532.6 155.5 531.2 C152.6 529.9 149.6 528.7 146.6 527.4 C143.6 526.2 140.5 525.0 137.4 523.8 C134.3 522.6 131.1 521.4 127.9 520.2 C124.8 519.0 121.5 517.8 118.3 516.5 C115.1 515.2 111.9 513.9 108.8 512.4 C105.6 510.9 102.5 509.3 99.5 507.6 C96.5 505.9 93.6 504.0 90.8 502.0 C88.0 500.0 85.4 497.8 82.9 495.5 C80.4 493.1 78.1 490.6 76.0 488.0 C73.8 485.4 71.9 482.5 70.1 479.6 C68.3 476.8 66.6 473.7 65.2 470.6 C63.7 467.5 62.4 464.3 61.2 461.1 C59.9 457.9 58.9 454.6 57.9 451.3 C56.9 448.0 56.0 444.7 55.1 441.4 C54.2 438.1 53.4 434.8 52.6 431.5 C51.8 428.3 51.1 425.0 50.3 421.8 C49.6 418.5 48.9 415.3 48.2 412.1 C47.5 408.9 46.8 405.8 46.1 402.6 C45.5 399.4 44.8 396.2 44.3 393.1 C43.7 389.9 43.2 386.8 42.7 383.6 C42.3 380.4 41.9 377.3 41.6 374.1 C41.3 370.9 41.0 367.8 40.9 364.6 C40.7 361.5 40.6 358.3 40.5 355.1 C40.5 352.0 40.5 348.9 40.6 345.7 C40.6 342.6 40.7 339.5 40.7 336.4 C40.8 333.4 40.8 330.3 40.8 327.2 C40.9 324.2 40.8 321.2 40.8 318.1 C40.7 315.1 40.5 312.1 40.3 309.1 C40.1 306.0 39.9 303.0 39.6 300.0 C39.2 297.0 38.8 293.9 38.5 290.9 C38.1 287.8 37.6 284.7 37.2 281.6 C36.8 278.5 36.4 275.4 36.1 272.3 C35.8 269.1 35.5 266.0 35.4 262.8 C35.3 259.7 35.3 256.5 35.4 253.3 C35.5 250.2 35.8 247.0 36.3 243.9 C36.7 240.8 37.3 237.7 38.1 234.7 C38.9 231.7 39.9 228.7 41.0 225.7 C42.0 222.8 43.3 219.9 44.6 217.0 C45.9 214.2 47.4 211.4 48.9 208.6 C50.4 205.8 52.0 203.1 53.5 200.4 C55.0 197.7 56.6 195.0 58.2 192.3 C59.7 189.6 61.2 186.9 62.6 184.2 C64.1 181.5 65.5 178.8 66.8 176.0 C68.1 173.2 69.4 170.4 70.5 167.5 C71.7 164.6 72.8 161.7 73.8 158.7 C74.8 155.6 75.8 152.5 76.7 149.4 C77.5 146.2 78.3 142.9 79.1 139.5 C79.9 136.2 80.6 132.7 81.5 129.3 C82.4 125.9 83.2 122.3 84.4 119.1 C85.6 115.8 86.9 112.6 88.6 109.7 C90.3 106.8 92.4 104.1 94.7 101.7 C97.0 99.4 99.8 97.4 102.6 95.6 C105.4 93.7 108.6 92.3 111.6 90.8 C114.7 89.3 117.9 88.1 121.0 86.7 C124.1 85.3 127.2 84.0 130.2 82.6 C133.1 81.2 136.0 79.7 138.8 78.2 C141.7 76.6 144.4 75.0 147.1 73.3 C149.8 71.6 152.5 69.9 155.1 68.2 C157.8 66.5 160.5 64.7 163.2 63.0 C165.9 61.3 168.6 59.6 171.3 57.9 C174.0 56.3 176.8 54.7 179.6 53.2 C182.5 51.7 185.3 50.3 188.2 48.9 C191.1 47.6 194.1 46.4 197.1 45.2 C200.0 44.1 203.1 43.1 206.1 42.1 C209.2 41.1 212.3 40.3 215.4 39.5 C218.4 38.7 221.6 38.0 224.7 37.3 C227.8 36.6 230.9 35.9 234.0 35.2 C237.1 34.6 240.2 33.9 243.3 33.2 C246.4 32.4 249.5 31.7 252.5 30.9 C255.6 30.0 258.7 29.2 261.8 28.2 C264.9 27.3 268.0 26.3 271.1 25.3 C274.2 24.2 277.4 23.1 280.6 22.1 C283.7 21.0 286.9 19.9 290.2 18.9 C293.4 17.9 296.7 16.9 300.0 16.0 C303.3 15.2 306.6 14.4 310.0 13.9 C313.3 13.3 316.7 12.9 320.1 12.7 C323.5 12.5 326.8 12.5 330.2 12.8 C333.5 13.0 336.9 13.5 340.2 14.2 C343.5 14.9 346.7 15.8 349.9 16.9 C353.1 18.0 356.3 19.4 359.3 20.8 C362.4 22.3 365.4 24.0 368.4 25.7 C371.4 27.4 374.2 29.3 377.1 31.2 C379.9 33.1 382.7 35.0 385.5 37.0 C388.2 39.0 390.9 41.0 393.6 42.9 C396.2 44.9 398.9 46.8 401.5 48.7 C404.1 50.6 406.8 52.5 409.4 54.4 C412.0 56.3 414.5 58.1 417.1 59.9 C419.7 61.7 422.2 63.5 424.7 65.4 C427.3 67.2 429.8 69.1 432.3 70.9 C434.7 72.8 437.2 74.7 439.5 76.7 C441.9 78.6 444.3 80.6 446.6 82.7 C448.9 84.7 451.1 86.8 453.3 89.0 C455.5 91.1 457.7 93.3 459.8 95.5 C461.9 97.7 463.9 99.9 466.0 102.2 C468.1 104.4 470.1 106.6 472.1 108.8 C474.2 111.0 476.2 113.2 478.3 115.4 C480.4 117.5 482.4 119.7 484.6 121.8 C486.7 123.8 488.9 125.9 491.1 127.9 C493.3 130.0 495.6 132.0 497.8 134.0 C500.1 136.0 502.5 138.0 504.8 140.0 C507.1 142.0 509.4 144.1 511.7 146.2 C514.0 148.3 516.3 150.4 518.6 152.6 C520.8 154.8 523.0 157.0 525.0 159.4 C527.1 161.7 529.1 164.2 530.9 166.7 C532.8 169.2 534.5 171.8 536.1 174.5 C537.7 177.1 539.2 179.9 540.6 182.6 C542.0 185.4 543.3 188.3 544.5 191.2 C545.7 194.0 546.7 197.0 547.8 199.9 C548.9 202.8 549.9 205.7 550.9 208.7 C552.0 211.6 552.9 214.5 554.0 217.5 C555.1 220.4 556.2 223.3 557.3 226.2 C558.5 229.1 559.7 232.0 561.0 234.9 C562.2 237.8 563.6 240.7 565.0 243.7 C566.4 246.6 567.8 249.5 569.3 252.5 C570.7 255.5 572.2 258.5 573.6 261.5 C575.1 264.6 576.5 267.7 577.8 270.8 C579.1 273.9 580.3 277.1 581.4 280.3 C582.5 283.5 583.4 286.8 584.2 290.1 C584.9 293.4 585.5 296.7 585.9 300.0 Z" fill="#6e1410" filter="url(#sCera)"/>
+  </g>
+
+  <!-- impressão do brasão (mesmo texto e mesma Arca) -->
+  <g filter="url(#sRelevo)">
+    <svg x="62" y="62" width="476" height="476" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <defs>
+    <radialGradient id="eFundo" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#5E1C17"/>
+      <stop offset=".55" stop-color="#2E0D0B"/>
+      <stop offset="1" stop-color="#170605"/>
+    </radialGradient>
+    <linearGradient id="eOuro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF0C2"/>
+      <stop offset=".45" stop-color="#E3B23C"/>
+      <stop offset="1" stop-color="#A06F14"/>
+    </linearGradient>
+    <linearGradient id="eAnel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6DA8A"/>
+      <stop offset=".3" stop-color="#B9861F"/>
+      <stop offset=".55" stop-color="#FFF0C2"/>
+      <stop offset=".8" stop-color="#A9781A"/>
+      <stop offset="1" stop-color="#E3B23C"/>
+    </linearGradient>
+    <radialGradient id="eHalo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#F7E08A" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#F7E08A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="eMiolo"><circle cx="250" cy="250" r="176"/></clipPath>
+  </defs>
+  <circle cx="250" cy="250" r="246" fill="url(#eFundo)"/>
+  <circle cx="250" cy="250" r="236" fill="none" stroke="url(#eAnel)" stroke-width="9"/>
+  <circle cx="250" cy="250" r="222" fill="none" stroke="url(#eAnel)" stroke-width="1.5"/>
+  <circle cx="250" cy="250" r="176" fill="none" stroke="url(#eAnel)" stroke-width="2"/>
+  <g clip-path="url(#eMiolo)">
+    <path d="M 250 205 L 440.0 205.0 M 250 205 L 437.1 238.0 M 250 205 L 428.5 270.0 M 250 205 L 414.5 300.0 M 250 205 L 395.5 327.1 M 250 205 L 372.1 350.5 M 250 205 L 345.0 369.5 M 250 205 L 315.0 383.5 M 250 205 L 283.0 392.1 M 250 205 L 250.0 395.0 M 250 205 L 217.0 392.1 M 250 205 L 185.0 383.5 M 250 205 L 155.0 369.5 M 250 205 L 127.9 350.5 M 250 205 L 104.5 327.1 M 250 205 L 85.5 300.0 M 250 205 L 71.5 270.0 M 250 205 L 62.9 238.0 M 250 205 L 60.0 205.0 M 250 205 L 62.9 172.0 M 250 205 L 71.5 140.0 M 250 205 L 85.5 110.0 M 250 205 L 104.5 82.9 M 250 205 L 127.9 59.5 M 250 205 L 155.0 40.5 M 250 205 L 185.0 26.5 M 250 205 L 217.0 17.9 M 250 205 L 250.0 15.0 M 250 205 L 283.0 17.9 M 250 205 L 315.0 26.5 M 250 205 L 345.0 40.5 M 250 205 L 372.1 59.5 M 250 205 L 395.5 82.9 M 250 205 L 414.5 110.0 M 250 205 L 428.5 140.0 M 250 205 L 437.1 172.0" stroke="#E3B23C" stroke-opacity=".18" stroke-width="5"/>
+    <circle cx="250" cy="200" r="120" fill="url(#eHalo)"/>
+  </g>
+  <g font-family="Cinzel, 'Trajan Pro', Georgia, serif" font-weight="700" fill="url(#eOuro)" text-anchor="middle">
+    <g font-size="16"><text x="250" y="56" transform="rotate(-73.34 250 250)">I</text><text x="250" y="56" transform="rotate(-70.18 250 250)">G</text><text x="250" y="56" transform="rotate(-66.23 250 250)">R</text><text x="250" y="56" transform="rotate(-62.27 250 250)">E</text><text x="250" y="56" transform="rotate(-58.97 250 250)">J</text><text x="250" y="56" transform="rotate(-55.68 250 250)">A</text><text x="250" y="56" transform="rotate(-52.62 250 250)"> </text><text x="250" y="56" transform="rotate(-49.56 250 250)">E</text><text x="250" y="56" transform="rotate(-45.60 250 250)">V</text><text x="250" y="56" transform="rotate(-41.64 250 250)">A</text><text x="250" y="56" transform="rotate(-37.69 250 250)">N</text><text x="250" y="56" transform="rotate(-33.73 250 250)">G</text><text x="250" y="56" transform="rotate(-29.77 250 250)">É</text><text x="250" y="56" transform="rotate(-25.81 250 250)">L</text><text x="250" y="56" transform="rotate(-22.66 250 250)">I</text><text x="250" y="56" transform="rotate(-19.50 250 250)">C</text><text x="250" y="56" transform="rotate(-15.55 250 250)">A</text><text x="250" y="56" transform="rotate(-12.49 250 250)"> </text><text x="250" y="56" transform="rotate(-10.33 250 250)">·</text><text x="250" y="56" transform="rotate(-8.16 250 250)"> </text><text x="250" y="56" transform="rotate(-4.63 250 250)">M</text><text x="250" y="56" transform="rotate(-0.20 250 250)">O</text><text x="250" y="56" transform="rotate(3.76 250 250)">V</text><text x="250" y="56" transform="rotate(6.91 250 250)">I</text><text x="250" y="56" transform="rotate(10.54 250 250)">M</text><text x="250" y="56" transform="rotate(14.97 250 250)">E</text><text x="250" y="56" transform="rotate(18.93 250 250)">N</text><text x="250" y="56" transform="rotate(22.88 250 250)">T</text><text x="250" y="56" transform="rotate(26.84 250 250)">O</text><text x="250" y="56" transform="rotate(29.90 250 250)"> </text><text x="250" y="56" transform="rotate(32.96 250 250)">P</text><text x="250" y="56" transform="rotate(36.92 250 250)">E</text><text x="250" y="56" transform="rotate(40.87 250 250)">N</text><text x="250" y="56" transform="rotate(44.83 250 250)">T</text><text x="250" y="56" transform="rotate(48.79 250 250)">E</text><text x="250" y="56" transform="rotate(52.75 250 250)">C</text><text x="250" y="56" transform="rotate(56.71 250 250)">O</text><text x="250" y="56" transform="rotate(60.66 250 250)">S</text><text x="250" y="56" transform="rotate(64.62 250 250)">T</text><text x="250" y="56" transform="rotate(68.58 250 250)">A</text><text x="250" y="56" transform="rotate(72.54 250 250)">L</text></g>
+    <g font-size="14"><text x="250" y="457" transform="rotate(45.43 250 250)">O</text><text x="250" y="457" transform="rotate(41.99 250 250)">N</text><text x="250" y="457" transform="rotate(38.56 250 250)">D</text><text x="250" y="457" transform="rotate(35.13 250 250)">E</text><text x="250" y="457" transform="rotate(32.43 250 250)"> </text><text x="250" y="457" transform="rotate(29.74 250 250)">A</text><text x="250" y="457" transform="rotate(27.04 250 250)"> </text><text x="250" y="457" transform="rotate(24.35 250 250)">P</text><text x="250" y="457" transform="rotate(20.91 250 250)">R</text><text x="250" y="457" transform="rotate(17.48 250 250)">E</text><text x="250" y="457" transform="rotate(14.05 250 250)">S</text><text x="250" y="457" transform="rotate(10.62 250 250)">E</text><text x="250" y="457" transform="rotate(7.19 250 250)">N</text><text x="250" y="457" transform="rotate(3.75 250 250)">Ç</text><text x="250" y="457" transform="rotate(0.32 250 250)">A</text><text x="250" y="457" transform="rotate(-2.37 250 250)"> </text><text x="250" y="457" transform="rotate(-5.07 250 250)">D</text><text x="250" y="457" transform="rotate(-8.50 250 250)">E</text><text x="250" y="457" transform="rotate(-11.20 250 250)"> </text><text x="250" y="457" transform="rotate(-13.89 250 250)">D</text><text x="250" y="457" transform="rotate(-17.33 250 250)">E</text><text x="250" y="457" transform="rotate(-20.76 250 250)">U</text><text x="250" y="457" transform="rotate(-24.19 250 250)">S</text><text x="250" y="457" transform="rotate(-26.89 250 250)"> </text><text x="250" y="457" transform="rotate(-29.58 250 250)">H</text><text x="250" y="457" transform="rotate(-33.02 250 250)">A</text><text x="250" y="457" transform="rotate(-36.45 250 250)">B</text><text x="250" y="457" transform="rotate(-39.22 250 250)">I</text><text x="250" y="457" transform="rotate(-41.99 250 250)">T</text><text x="250" y="457" transform="rotate(-45.43 250 250)">A</text></g>
+  </g>
+  <g fill="url(#eOuro)">
+    <path d="M51 250 l7 -7 7 7 -7 7z"/>
+    <path d="M435 250 l7 -7 7 7 -7 7z"/>
+  </g>
+  <g transform="translate(110 44) scale(0.5469)">
+  <defs>
+    <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCE7A0"/>
+      <stop offset=".5" stop-color="#E3B23C"/>
+      <stop offset="1" stop-color="#A06F14"/>
+    </linearGradient>
+    <linearGradient id="ouroH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A06F14"/>
+      <stop offset=".5" stop-color="#FCE7A0"/>
+      <stop offset="1" stop-color="#A06F14"/>
+    </linearGradient>
+    <linearGradient id="asaOuro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF0C2"/>
+      <stop offset=".6" stop-color="#E8BE4E"/>
+      <stop offset="1" stop-color="#B98419"/>
+    </linearGradient>
+    <linearGradient id="asaFundo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E3B23C"/>
+      <stop offset="1" stop-color="#9A6A12"/>
+    </linearGradient>
+    <linearGradient id="painel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C98F22"/>
+      <stop offset="1" stop-color="#8E5F10"/>
+    </linearGradient>
+    <linearGradient id="vara" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B8483A"/>
+      <stop offset=".5" stop-color="#7A2420"/>
+      <stop offset="1" stop-color="#4A1210"/>
+    </linearGradient>
+    <clipPath id="trelica"><rect x="150" y="298" width="212" height="68"/></clipPath>
+    <!-- asas dos querubins: longas, saindo da ponta do propiciatório em direção ao centro (o lado direito é espelhado) -->
+    <g id="querubim" stroke-linejoin="round">
+      <g transform="translate(94 194) rotate(-6) scale(1.55 1.12)">
+        <clipPath id="recorteAsaFrente"><path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z"/></clipPath>
+        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="url(#asaOuro)"/>
+        <path d="M6 -4 Q11 4 16 -3 Q21 4 26 -4 Q31 3 36 -5 Q41 2 46 -6 M74 -10 Q64 -13 54 -14 M58 0 Q48 -3 38 -4 M40 8 Q30 5 20 4 M22 14 Q12 11 2 10 M4 16 Q-6 13 -16 12" clip-path="url(#recorteAsaFrente)" fill="none" stroke="#B98419" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M-4 6 C2 -8 16 -15 34 -15 C58 -15 84 -19 104 -18 Q96 -13 74 -10 Q85 -10 88 -4 Q80 1 58 0 Q69 0 72 6 Q64 11 40 8 Q51 8 54 14 Q46 19 22 14 Q33 14 36 20 Q28 25 4 16 Q15 16 18 22 Q6 26 -4 16 Z" fill="none" stroke="#6B4E0E" stroke-width="2"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- querubins -->
+  <use href="#querubim"/>
+  <use href="#querubim" transform="translate(512 0) scale(-1 1)"/>
+
+  <g stroke="#6B4E0E" stroke-width="2.5" stroke-linejoin="round">
+    <!-- propiciatório (tampa) -->
+    <rect x="80" y="212" width="352" height="20" rx="3" fill="url(#ouroH)"/>
+    <rect x="96" y="232" width="320" height="12" fill="url(#ouro)"/>
+    <!-- corpo -->
+    <rect x="104" y="244" width="304" height="140" fill="url(#ouro)"/>
+    <rect x="140" y="258" width="232" height="114" rx="2" fill="url(#painel)"/>
+    <rect x="146" y="266" width="220" height="18" fill="url(#ouroH)"/>
+  </g>
+  <g fill="#8E5F10"><circle cx="152" cy="275" r="3.2"/><circle cx="178" cy="275" r="3.2"/><circle cx="204" cy="275" r="3.2"/><circle cx="230" cy="275" r="3.2"/><circle cx="256" cy="275" r="3.2"/><circle cx="282" cy="275" r="3.2"/><circle cx="308" cy="275" r="3.2"/><circle cx="334" cy="275" r="3.2"/><circle cx="360" cy="275" r="3.2"/></g>
+  <!-- treliça -->
+  <g clip-path="url(#trelica)">
+    <rect x="150" y="298" width="212" height="68" fill="#7A5210"/>
+    <path d="M138.3 278.0 L148.0 287.0 L138.3 296.0 L128.5 287.0 Z M161.8 278.0 L171.5 287.0 L161.8 296.0 L152.0 287.0 Z M185.3 278.0 L195.0 287.0 L185.3 296.0 L175.5 287.0 Z M208.8 278.0 L218.5 287.0 L208.8 296.0 L199.0 287.0 Z M232.3 278.0 L242.0 287.0 L232.3 296.0 L222.5 287.0 Z M255.8 278.0 L265.5 287.0 L255.8 296.0 L246.0 287.0 Z M279.3 278.0 L289.0 287.0 L279.3 296.0 L269.5 287.0 Z M302.8 278.0 L312.5 287.0 L302.8 296.0 L293.0 287.0 Z M326.3 278.0 L336.0 287.0 L326.3 296.0 L316.5 287.0 Z M349.8 278.0 L359.5 287.0 L349.8 296.0 L340.0 287.0 Z M373.3 278.0 L383.0 287.0 L373.3 296.0 L363.5 287.0 Z M126.5 289.0 L136.3 298.0 L126.5 307.0 L116.8 298.0 Z M150.0 289.0 L159.8 298.0 L150.0 307.0 L140.3 298.0 Z M173.5 289.0 L183.3 298.0 L173.5 307.0 L163.8 298.0 Z M197.0 289.0 L206.8 298.0 L197.0 307.0 L187.3 298.0 Z M220.5 289.0 L230.3 298.0 L220.5 307.0 L210.8 298.0 Z M244.0 289.0 L253.8 298.0 L244.0 307.0 L234.3 298.0 Z M267.5 289.0 L277.3 298.0 L267.5 307.0 L257.8 298.0 Z M291.0 289.0 L300.8 298.0 L291.0 307.0 L281.3 298.0 Z M314.5 289.0 L324.3 298.0 L314.5 307.0 L304.8 298.0 Z M338.0 289.0 L347.8 298.0 L338.0 307.0 L328.3 298.0 Z M361.5 289.0 L371.3 298.0 L361.5 307.0 L351.8 298.0 Z M385.0 289.0 L394.8 298.0 L385.0 307.0 L375.3 298.0 Z M138.3 300.0 L148.0 309.0 L138.3 318.0 L128.5 309.0 Z M161.8 300.0 L171.5 309.0 L161.8 318.0 L152.0 309.0 Z M185.3 300.0 L195.0 309.0 L185.3 318.0 L175.5 309.0 Z M208.8 300.0 L218.5 309.0 L208.8 318.0 L199.0 309.0 Z M232.3 300.0 L242.0 309.0 L232.3 318.0 L222.5 309.0 Z M255.8 300.0 L265.5 309.0 L255.8 318.0 L246.0 309.0 Z M279.3 300.0 L289.0 309.0 L279.3 318.0 L269.5 309.0 Z M302.8 300.0 L312.5 309.0 L302.8 318.0 L293.0 309.0 Z M326.3 300.0 L336.0 309.0 L326.3 318.0 L316.5 309.0 Z M349.8 300.0 L359.5 309.0 L349.8 318.0 L340.0 309.0 Z M373.3 300.0 L383.0 309.0 L373.3 318.0 L363.5 309.0 Z M126.5 311.0 L136.3 320.0 L126.5 329.0 L116.8 320.0 Z M150.0 311.0 L159.8 320.0 L150.0 329.0 L140.3 320.0 Z M173.5 311.0 L183.3 320.0 L173.5 329.0 L163.8 320.0 Z M197.0 311.0 L206.8 320.0 L197.0 329.0 L187.3 320.0 Z M220.5 311.0 L230.3 320.0 L220.5 329.0 L210.8 320.0 Z M244.0 311.0 L253.8 320.0 L244.0 329.0 L234.3 320.0 Z M267.5 311.0 L277.3 320.0 L267.5 329.0 L257.8 320.0 Z M291.0 311.0 L300.8 320.0 L291.0 329.0 L281.3 320.0 Z M314.5 311.0 L324.3 320.0 L314.5 329.0 L304.8 320.0 Z M338.0 311.0 L347.8 320.0 L338.0 329.0 L328.3 320.0 Z M361.5 311.0 L371.3 320.0 L361.5 329.0 L351.8 320.0 Z M385.0 311.0 L394.8 320.0 L385.0 329.0 L375.3 320.0 Z M138.3 322.0 L148.0 331.0 L138.3 340.0 L128.5 331.0 Z M161.8 322.0 L171.5 331.0 L161.8 340.0 L152.0 331.0 Z M185.3 322.0 L195.0 331.0 L185.3 340.0 L175.5 331.0 Z M208.8 322.0 L218.5 331.0 L208.8 340.0 L199.0 331.0 Z M232.3 322.0 L242.0 331.0 L232.3 340.0 L222.5 331.0 Z M255.8 322.0 L265.5 331.0 L255.8 340.0 L246.0 331.0 Z M279.3 322.0 L289.0 331.0 L279.3 340.0 L269.5 331.0 Z M302.8 322.0 L312.5 331.0 L302.8 340.0 L293.0 331.0 Z M326.3 322.0 L336.0 331.0 L326.3 340.0 L316.5 331.0 Z M349.8 322.0 L359.5 331.0 L349.8 340.0 L340.0 331.0 Z M373.3 322.0 L383.0 331.0 L373.3 340.0 L363.5 331.0 Z M126.5 333.0 L136.3 342.0 L126.5 351.0 L116.8 342.0 Z M150.0 333.0 L159.8 342.0 L150.0 351.0 L140.3 342.0 Z M173.5 333.0 L183.3 342.0 L173.5 351.0 L163.8 342.0 Z M197.0 333.0 L206.8 342.0 L197.0 351.0 L187.3 342.0 Z M220.5 333.0 L230.3 342.0 L220.5 351.0 L210.8 342.0 Z M244.0 333.0 L253.8 342.0 L244.0 351.0 L234.3 342.0 Z M267.5 333.0 L277.3 342.0 L267.5 351.0 L257.8 342.0 Z M291.0 333.0 L300.8 342.0 L291.0 351.0 L281.3 342.0 Z M314.5 333.0 L324.3 342.0 L314.5 351.0 L304.8 342.0 Z M338.0 333.0 L347.8 342.0 L338.0 351.0 L328.3 342.0 Z M361.5 333.0 L371.3 342.0 L361.5 351.0 L351.8 342.0 Z M385.0 333.0 L394.8 342.0 L385.0 351.0 L375.3 342.0 Z M138.3 344.0 L148.0 353.0 L138.3 362.0 L128.5 353.0 Z M161.8 344.0 L171.5 353.0 L161.8 362.0 L152.0 353.0 Z M185.3 344.0 L195.0 353.0 L185.3 362.0 L175.5 353.0 Z M208.8 344.0 L218.5 353.0 L208.8 362.0 L199.0 353.0 Z M232.3 344.0 L242.0 353.0 L232.3 362.0 L222.5 353.0 Z M255.8 344.0 L265.5 353.0 L255.8 362.0 L246.0 353.0 Z M279.3 344.0 L289.0 353.0 L279.3 362.0 L269.5 353.0 Z M302.8 344.0 L312.5 353.0 L302.8 362.0 L293.0 353.0 Z M326.3 344.0 L336.0 353.0 L326.3 362.0 L316.5 353.0 Z M349.8 344.0 L359.5 353.0 L349.8 362.0 L340.0 353.0 Z M373.3 344.0 L383.0 353.0 L373.3 362.0 L363.5 353.0 Z M126.5 355.0 L136.3 364.0 L126.5 373.0 L116.8 364.0 Z M150.0 355.0 L159.8 364.0 L150.0 373.0 L140.3 364.0 Z M173.5 355.0 L183.3 364.0 L173.5 373.0 L163.8 364.0 Z M197.0 355.0 L206.8 364.0 L197.0 373.0 L187.3 364.0 Z M220.5 355.0 L230.3 364.0 L220.5 373.0 L210.8 364.0 Z M244.0 355.0 L253.8 364.0 L244.0 373.0 L234.3 364.0 Z M267.5 355.0 L277.3 364.0 L267.5 373.0 L257.8 364.0 Z M291.0 355.0 L300.8 364.0 L291.0 373.0 L281.3 364.0 Z M314.5 355.0 L324.3 364.0 L314.5 373.0 L304.8 364.0 Z M338.0 355.0 L347.8 364.0 L338.0 373.0 L328.3 364.0 Z M361.5 355.0 L371.3 364.0 L361.5 373.0 L351.8 364.0 Z M385.0 355.0 L394.8 364.0 L385.0 373.0 L375.3 364.0 Z M138.3 366.0 L148.0 375.0 L138.3 384.0 L128.5 375.0 Z M161.8 366.0 L171.5 375.0 L161.8 384.0 L152.0 375.0 Z M185.3 366.0 L195.0 375.0 L185.3 384.0 L175.5 375.0 Z M208.8 366.0 L218.5 375.0 L208.8 384.0 L199.0 375.0 Z M232.3 366.0 L242.0 375.0 L232.3 384.0 L222.5 375.0 Z M255.8 366.0 L265.5 375.0 L255.8 384.0 L246.0 375.0 Z M279.3 366.0 L289.0 375.0 L279.3 384.0 L269.5 375.0 Z M302.8 366.0 L312.5 375.0 L302.8 384.0 L293.0 375.0 Z M326.3 366.0 L336.0 375.0 L326.3 384.0 L316.5 375.0 Z M349.8 366.0 L359.5 375.0 L349.8 384.0 L340.0 375.0 Z M373.3 366.0 L383.0 375.0 L373.3 384.0 L363.5 375.0 Z M126.5 377.0 L136.3 386.0 L126.5 395.0 L116.8 386.0 Z M150.0 377.0 L159.8 386.0 L150.0 395.0 L140.3 386.0 Z M173.5 377.0 L183.3 386.0 L173.5 395.0 L163.8 386.0 Z M197.0 377.0 L206.8 386.0 L197.0 395.0 L187.3 386.0 Z M220.5 377.0 L230.3 386.0 L220.5 395.0 L210.8 386.0 Z M244.0 377.0 L253.8 386.0 L244.0 395.0 L234.3 386.0 Z M267.5 377.0 L277.3 386.0 L267.5 395.0 L257.8 386.0 Z M291.0 377.0 L300.8 386.0 L291.0 395.0 L281.3 386.0 Z M314.5 377.0 L324.3 386.0 L314.5 395.0 L304.8 386.0 Z M338.0 377.0 L347.8 386.0 L338.0 395.0 L328.3 386.0 Z M361.5 377.0 L371.3 386.0 L361.5 395.0 L351.8 386.0 Z M385.0 377.0 L394.8 386.0 L385.0 395.0 L375.3 386.0 Z " fill="url(#ouro)" stroke="#8E5F10" stroke-width="1.2"/>
+  </g>
+  <rect x="150" y="298" width="212" height="68" fill="none" stroke="#6B4E0E" stroke-width="2.5"/>
+  <!-- vara (em vinho, como as paredes da igreja) -->
+  <g stroke="#3A0E0C" stroke-width="2">
+    <rect x="22" y="286" width="468" height="11" rx="5.5" fill="url(#vara)"/>
+  </g>
+  <!-- colunas torneadas nas quinas -->
+  <g stroke="#6B4E0E" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="100" y="244" width="36" height="12" rx="3" fill="url(#ouroH)"/>
+    <rect x="106" y="256" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="109" y="264" width="18" height="108" fill="url(#ouroH)"/>
+    <rect x="105" y="310" width="26" height="8" rx="4" fill="url(#ouroH)"/>
+    <rect x="106" y="372" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="100" y="380" width="36" height="14" rx="3" fill="url(#ouroH)"/>
+    <rect x="376" y="244" width="36" height="12" rx="3" fill="url(#ouroH)"/>
+    <rect x="382" y="256" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="385" y="264" width="18" height="108" fill="url(#ouroH)"/>
+    <rect x="381" y="310" width="26" height="8" rx="4" fill="url(#ouroH)"/>
+    <rect x="382" y="372" width="24" height="8" rx="2" fill="url(#ouroH)"/>
+    <rect x="376" y="380" width="36" height="14" rx="3" fill="url(#ouroH)"/>
+    <!-- base -->
+    <rect x="92" y="394" width="328" height="12" rx="3" fill="url(#ouroH)"/>
+  </g>
+</g>
+  <text x="250" y="309" font-family="Cinzel, 'Trajan Pro', Georgia, serif" font-size="35" font-weight="700" letter-spacing="1" text-anchor="middle" fill="url(#eOuro)">ARCA SAGRADA</text>
+  <g stroke="url(#eOuro)" stroke-width="1.5">
+    <path d="M170 326 H238 M262 326 H330"/>
+  </g>
+  <path d="M250 320 l6 6 -6 6 -6 -6z" fill="url(#eOuro)"/>
+</svg>
+
+  </g>
+  <circle cx="300" cy="300" r="246" fill="url(#sAfundado)"/>
+</svg>

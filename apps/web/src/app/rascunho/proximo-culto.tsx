@@ -1,10 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cultos, DIAS, hora, SANTA_CEIA } from "./dados";
 
-type Proximo = { quando: string; nome: string; agora: boolean };
+type Proximo = {
+  quando: string;
+  nome: string;
+  agora: boolean;
+  /** Início e fim do culto (relógio do computador, em milissegundos). */
+  inicioMs: number;
+  fimMs: number;
+  inicio: string;
+  fim: string;
+};
 
 /** Data/hora atual no fuso de São Paulo. */
 function agoraSP() {
@@ -18,7 +27,9 @@ function agoraSP() {
     hourCycle: "h23",
   }).formatToParts(new Date());
   const v = (t: string) => Number(partes.find((p) => p.type === t)?.value);
-  return new Date(Date.UTC(v("year"), v("month") - 1, v("day"), v("hour"), v("minute")));
+  return new Date(
+    Date.UTC(v("year"), v("month") - 1, v("day"), v("hour"), v("minute")),
+  );
 }
 
 const minutos = (h: string) => {
@@ -32,21 +43,36 @@ function calcular(): Proximo | null {
   for (let d = 0; d < 8; d++) {
     const data = new Date(agora.getTime() + d * 86400000);
     const dia = data.getUTCDay();
-    const segundoDomingo = dia === 0 && data.getUTCDate() >= 8 && data.getUTCDate() <= 14;
+    const segundoDomingo =
+      dia === 0 && data.getUTCDate() >= 8 && data.getUTCDate() <= 14;
     const doDia = cultos
       .filter((c) => c.dia === dia)
       .sort((a, b) => minutos(a.inicio) - minutos(b.inicio));
     for (const c of doDia) {
       if (d === 0 && minutos(c.fim) <= minAgora) continue;
-      const nome = segundoDomingo && c.inicio === SANTA_CEIA.inicio ? SANTA_CEIA.nome : c.nome;
+      const nome =
+        segundoDomingo && c.inicio === SANTA_CEIA.inicio
+          ? SANTA_CEIA.nome
+          : c.nome;
       const emAndamento = d === 0 && minutos(c.inicio) <= minAgora;
       const rotuloDia = d === 0 ? "Hoje" : d === 1 ? "Amanhã" : DIAS[dia];
+      // início e fim no relógio do computador: diferença em minutos a partir de agora (fuso de São Paulo)
+      const segundos = new Date().getSeconds() * 1000;
+      const inicioMs =
+        Date.now() -
+        segundos +
+        (d * 1440 + minutos(c.inicio) - minAgora) * 60_000;
+      const fimMs = inicioMs + (minutos(c.fim) - minutos(c.inicio)) * 60_000;
       return {
         quando: emAndamento
           ? `Agora, até ${hora(c.fim)}`
           : `${rotuloDia}, às ${hora(c.inicio)}`,
         nome,
         agora: emAndamento,
+        inicioMs,
+        fimMs,
+        inicio: c.inicio,
+        fim: c.fim,
       };
     }
   }
@@ -58,13 +84,33 @@ function simulandoCulto() {
   return new URLSearchParams(window.location.search).get("culto") === "agora";
 }
 
-function useProximoCulto() {
+/** Na simulação, o culto começou há um tempo (cerca de 38% já passou), fixado na primeira vez. */
+let inicioSimulado: number | null = null;
+function simular(p: Proximo): Proximo {
+  const duracao = p.fimMs - p.inicioMs;
+  inicioSimulado ??= Date.now() - duracao * 0.38;
+  const inicio = new Date(inicioSimulado);
+  const fim = new Date(inicioSimulado + duracao);
+  const hm = (d: Date) =>
+    `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return {
+    ...p,
+    agora: true,
+    quando: "Agora",
+    inicioMs: inicioSimulado,
+    fimMs: inicioSimulado + duracao,
+    inicio: hm(inicio),
+    fim: hm(fim),
+  };
+}
+
+export function useProximoCulto() {
   const [proximo, setProximo] = useState<Proximo | null>(null);
 
   useEffect(() => {
     const atualizar = () => {
       const p = calcular();
-      setProximo(simulandoCulto() && p ? { ...p, agora: true, quando: "Agora" } : p);
+      setProximo(simulandoCulto() && p ? simular(p) : p);
     };
     atualizar();
     const id = setInterval(atualizar, 60_000);
@@ -75,7 +121,7 @@ function useProximoCulto() {
 }
 
 /**
- * Fundo da abertura na hora do culto: foto da Bíblia com degradê
+ * Fundo da abertura na hora do culto: foto do culto com degradê
  * do transparente (esquerda) para o bordô (direita).
  */
 export function FundoCulto() {
@@ -85,16 +131,44 @@ export function FundoCulto() {
       aria-hidden
       className={`absolute inset-0 -z-10 transition-opacity duration-1000 ${proximo?.agora ? "opacity-100" : "opacity-0"}`}
     >
-      {/* Foto: Aaron Burden, Unsplash (Licença Unsplash) */}
+      {/* Foto de culto do Instagram da igreja (@iemparcasagrada, 10/06/2020), foto inteira (como a original)
+          e com nitidez leve; uso aprovado pelo dono. A foto da Bíblia continua em /fotos/biblia-aberta.jpg. */}
+      {/* Laterais: a própria foto ampliada e desfocada preenche a largura da página */}
       <Image
-        src="/fotos/biblia-aberta.jpg"
+        src="/fotos/culto-igreja-melhorada.jpg"
         alt=""
         fill
         sizes="100vw"
-        className="object-cover object-[30%_60%]"
+        className="scale-110 object-cover blur-2xl brightness-75"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#541a15]/75 to-[#2b0c0a]" />
+      {/* Foto inteira, na altura da seção, sem cortes, com as bordas suavizadas */}
+      <div className="absolute inset-y-0 left-[43%] aspect-square h-full -translate-x-1/2 [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
+        <Image
+          src="/fotos/culto-igreja-melhorada.jpg"
+          alt=""
+          fill
+          sizes="(min-width: 768px) 60vw, 100vw"
+          className="object-cover"
+        />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#541a15]/50 to-[#2b0c0a]/95" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
+    </div>
+  );
+}
+
+/**
+ * Conteúdo da abertura (brasão, nome, próximo culto e botões).
+ * Na hora do culto fica escondido (mantendo a altura), e só aparecem a foto e o degradê.
+ */
+export function ConteudoForaDoCulto({ children }: { children: ReactNode }) {
+  const emCulto = useProximoCulto()?.agora ?? false;
+  return (
+    <div
+      aria-hidden={emCulto || undefined}
+      className={`transition-opacity duration-700 ${emCulto ? "invisible opacity-0" : "opacity-100"}`}
+    >
+      {children}
     </div>
   );
 }
@@ -110,7 +184,108 @@ export function ProximoCulto() {
       <p className="mt-1 min-h-[1.75rem] font-elegante text-2xl font-semibold text-arca-creme">
         {proximo ? proximo.nome : " "}
       </p>
-      <p className="min-h-5 text-sm text-arca-creme/75">{proximo ? proximo.quando : " "}</p>
+      <p className="min-h-5 text-sm text-arca-creme/75">
+        {proximo ? proximo.quando : " "}
+      </p>
+    </div>
+  );
+}
+
+/** Mostra o conteúdo só na hora do culto (por exemplo, o título no topo da seção). */
+export function SoNoCulto({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const emCulto = useProximoCulto()?.agora ?? false;
+  if (!emCulto) return null;
+  return <div className={className}>{children}</div>;
+}
+
+/**
+ * Barra do culto ao vivo: quanto do culto já passou, com brilho dourado correndo,
+ * uma luz na ponta e o tempo que falta. Atualiza a cada segundo.
+ */
+export function BarraDoCulto() {
+  const proximo = useProximoCulto();
+  const [agora, setAgora] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setAgora(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  if (!proximo?.agora) return null;
+  const total = proximo.fimMs - proximo.inicioMs;
+  const fracao = Math.min(1, Math.max(0, (agora - proximo.inicioMs) / total));
+  const porcento = Math.floor(fracao * 100);
+  const faltam = Math.max(0, Math.ceil((proximo.fimMs - agora) / 60_000));
+  const textoFalta =
+    faltam === 0
+      ? "encerrando"
+      : faltam >= 60
+        ? `faltam ${Math.floor(faltam / 60)} h ${String(faltam % 60).padStart(2, "0")} min`
+        : `faltam ${faltam} min`;
+
+  return (
+    <div className="mx-auto mt-4 w-[min(85vw,22rem)]">
+      <style>{`
+        @keyframes culto-brilho { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+        @keyframes culto-faisca { 0%, 100% { opacity: .35; transform: scale(.8) } 50% { opacity: 1; transform: scale(1.25) } }
+      `}</style>
+      <div
+        role="progressbar"
+        aria-label="Quanto do culto já passou"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={porcento}
+        aria-valuetext={`${porcento}% do culto, ${textoFalta}`}
+        className="relative h-2 rounded-full border border-arca-mostarda/25 bg-black/40 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] backdrop-blur-sm"
+      >
+        {/* marcas de 25%, 50% e 75% */}
+        {[25, 50, 75].map((m) => (
+          <span
+            key={m}
+            aria-hidden
+            className="absolute top-1/2 h-1 w-px -translate-y-1/2 bg-arca-creme/25"
+            style={{ left: `${m}%` }}
+          />
+        ))}
+        {/* parte que já passou: ouro com um brilho correndo */}
+        <div
+          aria-hidden
+          className="absolute inset-y-0 left-0 overflow-hidden rounded-full shadow-[0_0_12px_rgba(243,210,122,0.55)] transition-[width] duration-1000 ease-linear"
+          style={{ width: `${fracao * 100}%` }}
+        >
+          <div
+            className="size-full motion-safe:animate-[culto-brilho_3.5s_linear_infinite]"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, #8a5a1c 0%, #c9962e 30%, #f3d27a 45%, #fff3cf 50%, #f3d27a 55%, #c9962e 70%, #8a5a1c 100%)",
+              backgroundSize: "200% 100%",
+            }}
+          />
+        </div>
+        {/* luz na ponta */}
+        <span
+          aria-hidden
+          className="absolute top-1/2 grid size-4 -translate-x-1/2 -translate-y-1/2 place-items-center transition-[left] duration-1000 ease-linear"
+          style={{ left: `${fracao * 100}%` }}
+        >
+          <span className="absolute size-4 rounded-full bg-arca-mostarda/40 blur-[3px] motion-safe:animate-[culto-faisca_1.6s_ease-in-out_infinite]" />
+          <span className="relative size-2 rounded-full bg-[#fff3cf] shadow-[0_0_8px_2px_rgba(243,210,122,0.9)]" />
+        </span>
+      </div>
+      <div className="mt-2 flex items-center justify-between font-numero text-[11px] text-arca-creme/70 tabular-nums">
+        <span>{hora(proximo.inicio)}</span>
+        <span className="font-semibold tracking-[0.12em] text-arca-creme uppercase">
+          <span className="texto-ouro text-sm">{porcento}%</span> do culto ·{" "}
+          {textoFalta}
+        </span>
+        <span>{hora(proximo.fim)}</span>
+      </div>
     </div>
   );
 }
