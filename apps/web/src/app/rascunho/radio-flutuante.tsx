@@ -132,7 +132,8 @@ export function RadioFlutuante() {
   );
   const [mudo, setMudo] = useState(false);
   const [aviso, setAviso] = useState("");
-  const emCulto = useProximoCulto()?.agora ?? false;
+  const culto = useProximoCulto();
+  const emCulto = culto?.agora ?? false;
   const [faixaAtual, setFaixaAtual] = useState<Faixa | null>(null);
   const lista = useRef<Faixa[]>([]);
   const [analisador, setAnalisador] = useState<AnalyserNode | null>(null);

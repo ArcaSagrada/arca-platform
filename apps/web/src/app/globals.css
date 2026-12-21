@@ -95,6 +95,9 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* espaço para a perna do g e do p (Playfair): o dourado é recortado pela caixa do texto */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
 }
 
 @media (prefers-reduced-motion: reduce) {

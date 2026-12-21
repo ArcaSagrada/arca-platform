@@ -13,6 +13,11 @@ type Proximo = {
   fimMs: number;
   inicio: string;
   fim: string;
+  /** Dia da semana por extenso (ex.: "Terça-feira") e detalhe do culto (ex.: "Campanha de Oração"). */
+  dia: string;
+  detalhe?: string;
+  /** Data por extenso, ex.: "23 de dezembro". */
+  data: string;
 };
 
 /** Data/hora atual no fuso de São Paulo. */
@@ -73,6 +78,13 @@ function calcular(): Proximo | null {
         fimMs,
         inicio: c.inicio,
         fim: c.fim,
+        dia: dia === 0 || dia === 6 ? DIAS[dia] : `${DIAS[dia]}-feira`,
+        detalhe: c.detalhe,
+        data: new Intl.DateTimeFormat("pt-BR", {
+          day: "numeric",
+          month: "long",
+          timeZone: "UTC",
+        }).format(data),
       };
     }
   }
@@ -161,13 +173,37 @@ export function FundoCulto() {
  * Conteúdo da abertura (brasão, nome, próximo culto e botões).
  * Na hora do culto fica escondido (mantendo a altura), e só aparecem a foto e o degradê.
  */
-export function ConteudoForaDoCulto({ children }: { children: ReactNode }) {
+/**
+ * Fundo da abertura fora da hora do culto: foto do coral da igreja (enviada pelo dono em 20/12/2026),
+ * com o mesmo degradê da hora do culto.
+ */
+export function FundoForaDoCulto() {
   const emCulto = useProximoCulto()?.agora ?? false;
   return (
     <div
-      aria-hidden={emCulto || undefined}
-      className={`transition-opacity duration-700 ${emCulto ? "invisible opacity-0" : "opacity-100"}`}
+      aria-hidden
+      className={`absolute inset-0 -z-10 transition-opacity duration-1000 ${emCulto ? "opacity-0" : "opacity-100"}`}
     >
+      <Image
+        src="/fotos/coral-igreja.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[50%_35%]"
+      />
+      {/* mesmo degradê da hora do culto: transparente à esquerda, bordô à direita, e escuro embaixo */}
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#541a15]/50 to-[#2b0c0a]/95" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
+    </div>
+  );
+}
+
+export function ConteudoForaDoCulto({ children }: { children: ReactNode }) {
+  // Pedido do dono (20/12/2026): a abertura mostra só a foto; emblema, título e próximo culto ficam
+  // escondidos (guardando a altura da seção). O próximo culto aparece acima da rádio.
+  return (
+    <div aria-hidden className="invisible opacity-0">
       {children}
     </div>
   );

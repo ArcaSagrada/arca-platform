@@ -14,11 +14,17 @@ import {
   SANTA_CEIA,
   WHATSAPP_URL,
 } from "./dados";
+import {
+  DescricaoCultoAnimada,
+  TituloDeslocadoNoCulto,
+  TituloQueDesce,
+} from "./descricao-culto";
 import { RadioFlutuante } from "./radio-flutuante";
 import {
   BarraDoCulto,
   ConteudoForaDoCulto,
   FundoCulto,
+  FundoForaDoCulto,
   ProximoCulto,
   SoNoCulto,
 } from "./proximo-culto";
@@ -95,8 +101,6 @@ function Secao({
 
 const botaoOuro =
   "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#fff0c2] via-[#e3b23c] to-[#b47f1a] px-6 py-3 font-semibold text-[#541a15] shadow-lg shadow-black/30 transition hover:brightness-110";
-const botaoContorno =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-arca-mostarda/60 px-6 py-3 font-semibold text-arca-creme transition hover:bg-arca-mostarda/15";
 
 export default function Rascunho() {
   return (
@@ -175,27 +179,33 @@ export default function Rascunho() {
             aria-hidden
             className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_25%,#7c2a22_0%,#541a15_35%,#3a110e_65%,#2b0c0a_100%)]"
           />
+          <FundoForaDoCulto />
           <FundoCulto />
           {/* Na hora do culto, o título fica no topo da seção */}
-          <SoNoCulto className="absolute inset-x-0 top-8 translate-x-5 px-5 md:top-12 md:translate-x-32">
-            <p className="font-display leading-tight font-bold">
-              <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
-                Igreja Evangélica Movimento Pentecostal
-              </span>
-              <span className="texto-ouro mt-1 block text-4xl md:text-6xl">
-                Arca Sagrada
-              </span>
-            </p>
-            {/* Selo de "ao vivo": bolinha vermelha pulsando, como sinal de gravação */}
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-red-400/40 bg-black/45 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-arca-creme uppercase backdrop-blur-sm md:text-sm">
-              <span className="relative flex size-3">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
-                <span className="relative inline-flex size-3 rounded-full bg-red-600 shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
-              </span>
-              Culto ao vivo
-            </p>
-            <BarraDoCulto />
-          </SoNoCulto>
+          {/* Título: desce do alto quando a frase do culto termina de se montar no canto */}
+          <TituloQueDesce className="absolute inset-x-0 top-14 z-10 px-5 md:top-20">
+            <TituloDeslocadoNoCulto>
+              <p className="font-display leading-tight font-bold">
+                <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
+                  Igreja Evangélica Movimento Pentecostal
+                </span>
+                <span className="texto-ouro mt-1 block text-4xl md:text-6xl">
+                  Arca Sagrada
+                </span>
+              </p>
+            </TituloDeslocadoNoCulto>
+            <SoNoCulto className="translate-x-5 md:translate-x-32">
+              {/* Selo de "ao vivo": bolinha vermelha pulsando, como sinal de gravação */}
+              <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-red-400/40 bg-black/45 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-arca-creme uppercase backdrop-blur-sm md:text-sm">
+                <span className="relative flex size-3">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
+                  <span className="relative inline-flex size-3 rounded-full bg-red-600 shadow-[0_0_10px_rgba(239,68,68,0.9)]" />
+                </span>
+                Culto ao vivo
+              </p>
+              <BarraDoCulto />
+            </SoNoCulto>
+          </TituloQueDesce>
           <ConteudoForaDoCulto>
             <div
               role="img"
@@ -218,24 +228,11 @@ export default function Rascunho() {
             <div className="mt-8">
               <ProximoCulto />
             </div>
-
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a href="#visitar" className={botaoOuro}>
-                Quero visitar
-              </a>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={botaoContorno}
-              >
-                <IconeWhatsApp className="size-5" />
-                Falar no WhatsApp
-              </a>
-            </div>
           </ConteudoForaDoCulto>
           {/* Controle da rádio no canto inferior direito da abertura */}
           <RadioFlutuante />
+          {/* Descrição do culto: entra grande no alto à esquerda e depois vai para cima da rádio */}
+          <DescricaoCultoAnimada />
         </section>
 
         {/* ======================= QUERO VISITAR ======================= */}
