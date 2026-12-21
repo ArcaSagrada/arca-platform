@@ -48,34 +48,6 @@ function hojeSP() {
   };
 }
 
-/** Próxima Santa Ceia: 2º domingo do mês (se a deste mês já passou, a do mês que vem). */
-function proximaCeia() {
-  const { data, minuto } = hojeSP();
-  const segundoDomingo = (ano: number, mes: number) => {
-    const primeiro = new Date(Date.UTC(ano, mes, 1)).getUTCDay();
-    return new Date(Date.UTC(ano, mes, 1 + ((7 - primeiro) % 7) + 7));
-  };
-  let ceia = segundoDomingo(data.getUTCFullYear(), data.getUTCMonth());
-  const passou =
-    ceia.getTime() < data.getTime() ||
-    (ceia.getTime() === data.getTime() && minuto >= minutos(SANTA_CEIA.fim));
-  if (passou)
-    ceia = segundoDomingo(data.getUTCFullYear(), data.getUTCMonth() + 1);
-  const ehHoje = ceia.getTime() === data.getTime();
-  return ehHoje
-    ? "hoje"
-    : new Intl.DateTimeFormat("pt-BR", {
-        day: "numeric",
-        month: "long",
-        timeZone: "UTC",
-      }).format(ceia);
-}
-
-function rotuloPeriodo(inicio: string) {
-  const m = minutos(inicio);
-  return m < 12 * 60 ? "Manhã" : m < 18 * 60 ? "Tarde" : "Noite";
-}
-
 /** Faz os elementos aparecerem subindo quando entram na tela. */
 function useAparecer<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -101,14 +73,10 @@ function useAparecer<T extends HTMLElement>() {
 export function SecaoCultos({ faixas }: { faixas?: ReactNode }) {
   const proximo = useProximoCulto();
   const [hoje, setHoje] = useState<number | null>(null);
-  const [ceia, setCeia] = useState<string | null>(null);
   const [ref, visivel] = useAparecer<HTMLDivElement>();
 
   useEffect(() => {
-    const atualizar = () => {
-      setHoje(hojeSP().diaSemana);
-      setCeia(proximaCeia());
-    };
+    const atualizar = () => setHoje(hojeSP().diaSemana);
     atualizar();
     const id = setInterval(atualizar, 60_000);
     return () => clearInterval(id);
@@ -176,51 +144,6 @@ export function SecaoCultos({ faixas }: { faixas?: ReactNode }) {
       <div className="mx-auto max-w-6xl">
         <LinhaDoTempo proxDia={proxDia} proximo={proximo} hoje={hoje} />
 
-        {/* ---------- Santa Ceia ---------- */}
-        <div {...entrada(DIAS_COM_CULTO.length + 2)}>
-          <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-r from-[#b47f1a] via-[#f3d27e] to-[#b47f1a] p-px shadow-lg shadow-[#b47f1a]/25">
-            <div className="flex flex-col items-center gap-5 rounded-[calc(1.5rem-1px)] bg-gradient-to-r from-[#2b0c0a] via-[#541a15] to-[#2b0c0a] px-6 py-6 text-center text-arca-creme md:flex-row md:text-left">
-              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-[#e3b23c]/15 text-[#f3d27e] ring-1 ring-[#e3b23c]/40">
-                {/* cálice */}
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden
-                >
-                  <path d="M6 3h12l-1 6a5 5 0 0 1-10 0L6 3ZM12 14v6M8 21h8M6.5 6h11" />
-                </svg>
-              </span>
-              <div className="flex-1">
-                <p className="text-[10px] font-semibold tracking-[0.35em] text-[#e3b23c]/80 uppercase">
-                  Todo mês
-                </p>
-                <h3 className="font-display text-2xl text-[#f3d27e] italic md:text-3xl">
-                  {SANTA_CEIA.nome}
-                </h3>
-                <p className="mt-1 text-sm text-arca-creme/75">
-                  {SANTA_CEIA.quando}, das {hora(SANTA_CEIA.inicio)} às{" "}
-                  {hora(SANTA_CEIA.fim)}
-                </p>
-              </div>
-              {ceia && (
-                <div className="rounded-2xl border border-[#e3b23c]/30 bg-black/20 px-5 py-3 text-center">
-                  <p className="text-[9px] font-semibold tracking-[0.3em] text-arca-creme/60 uppercase">
-                    Próxima
-                  </p>
-                  <p className="font-display text-xl text-[#f3d27e] italic">
-                    {ceia === "hoje" ? "Hoje" : ceia}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
         {/* ---------- endereço ---------- */}
         <div {...entrada(DIAS_COM_CULTO.length + 3)}>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-5">
@@ -271,22 +194,6 @@ const doDia = (d: number) =>
 const ehProximo = (c: Culto, proxDia?: Culto) =>
   !!proxDia && proxDia.dia === c.dia && proxDia.inicio === c.inicio;
 
-function SeloProximo({ proximo }: { proximo: Prox }) {
-  if (!proximo) return null;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[9px] font-bold tracking-[0.1em] whitespace-nowrap uppercase ${
-        proximo.agora ? "bg-red-600 text-white" : "bg-[#e3b23c] text-[#541a15]"
-      }`}
-    >
-      {proximo.agora && (
-        <span className="size-1.5 animate-pulse rounded-full bg-white" />
-      )}
-      {proximo.agora ? "Ao vivo" : `Próximo · ${proximo.quando}`}
-    </span>
-  );
-}
-
 /**
  * Linha do tempo na horizontal (escolhida pelo dono em 21/12/2026):
  * uma linha dourada atravessa a seção, com um ponto por culto, de terça a domingo.
@@ -311,26 +218,18 @@ function ItemLinha({
   const destaque = ehProximo(c, marcas.proxDia);
   // pares em cima da linha, ímpares embaixo
   const emCima = indice % 2 === 0;
+  // só o dia da semana e o horário (pedido do dono em 21/12/2026)
   const conteudo = (
     <div className={`-mx-[30%] ${emCima ? "pb-0.5" : "pt-0.5"}`}>
       <p className="text-[9px] leading-tight font-semibold tracking-[0.3em] text-[#b47f1a] uppercase">
-        {DIA_LONGO(c.dia)} · {rotuloPeriodo(c.inicio)}
+        {DIA_LONGO(c.dia)}
       </p>
-      <p className="mt-1 font-numero text-2xl font-semibold tracking-tight text-[#7a2420]">
+      <p className="mt-0.5 font-numero text-xl font-semibold tracking-tight text-[#7a2420]">
         {hora(c.inicio)}
-        <span className="ml-1 text-sm font-medium text-[#7a2420]/45">
+        <span className="ml-1 text-xs font-medium text-[#7a2420]/45">
           às {hora(c.fim)}
         </span>
       </p>
-      <p className="mt-0.5 font-display text-lg leading-snug text-[#541a15] italic">
-        {c.nome}
-      </p>
-      {c.detalhe && <p className="text-xs text-[#7c2a22]/60">{c.detalhe}</p>}
-      {destaque && (
-        <div className="mt-1.5">
-          <SeloProximo proximo={marcas.proximo} />
-        </div>
-      )}
     </div>
   );
   return (
@@ -346,7 +245,7 @@ function ItemLinha({
       <div className="flex flex-col justify-end">{emCima && conteudo}</div>
 
       {/* trecho da linha dourada + ponto (com um risquinho até o texto) */}
-      <div className="relative -mx-3 my-1 flex h-6 items-center justify-center">
+      <div className="relative -mx-3 my-0.5 flex h-5 items-center justify-center">
         <span
           aria-hidden
           className={`absolute top-1/2 h-px -translate-y-1/2 bg-[#b47f1a]/60 ${primeiro ? "left-1/2" : "left-0"} ${ultimo ? "right-1/2" : "right-0"}`}
@@ -382,7 +281,7 @@ function LinhaDoTempo(marcas: Marcas) {
     <div className="mt-7">
       <ol
         ref={ref}
-        className="-mx-5 grid snap-x snap-mandatory auto-cols-[9rem] grid-flow-col grid-rows-[auto_auto_auto] scroll-px-14 overflow-x-auto px-14 pb-2 [scrollbar-width:none] lg:mx-0 lg:auto-cols-fr lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-5 grid snap-x snap-mandatory auto-cols-[7.5rem] grid-flow-col grid-rows-[auto_auto_auto] scroll-px-14 overflow-x-auto px-14 pb-2 [scrollbar-width:none] lg:mx-auto lg:max-w-lg lg:auto-cols-fr lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {todos.map((c, i) => (
           <ItemLinha

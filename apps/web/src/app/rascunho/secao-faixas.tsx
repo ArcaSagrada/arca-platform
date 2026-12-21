@@ -61,7 +61,8 @@ const FAIXAS: Faixa[] = [
     dia: 0,
     rotulo: "Domingo · Santa Ceia do Senhor",
     titulo: ["À mesa", "do Senhor."],
-    fundo: "from-[#eadcc0] via-[#eadcc0] via-75% to-[#e6cf9f]",
+    // mesmo degradê dos outros cards; só a cor da ponta muda de dourado para um vinho claro (pedido do dono em 21/12/2026)
+    fundo: "from-[#eadcc0] via-[#eadcc0] via-75% to-[#cf9f94]",
     texto: "text-[#541a15]",
     suave: "text-[#8f5f10]",
     ceia: true,
@@ -257,11 +258,11 @@ export function SecaoFaixas() {
               <span
                 className={`absolute top-1/2 -translate-y-1/2 ${invertida ? "right-[calc(50%+1.5rem)] text-right" : "left-[calc(50%+1.5rem)]"}`}
               >
-                <span className="block text-[11px] font-bold tracking-[0.28em] text-[#8f5f10] uppercase">
+                <span className="block text-[10px] font-bold tracking-[0.26em] text-[#8f5f10] uppercase">
                   {SEMANA[f.dia]}
                 </span>
                 {data && (
-                  <span className="block font-display text-2xl font-semibold text-[#541a15]">
+                  <span className="block font-display text-xl font-semibold text-[#541a15]">
                     {data}
                   </span>
                 )}
@@ -280,11 +281,11 @@ export function SecaoFaixas() {
               </span>
             </div>
             <div
-              className={`mx-auto flex max-w-5xl flex-col justify-center px-6 md:px-10 ${primeira ? "min-h-[8rem] py-5 md:min-h-[9rem]" : "min-h-[6.5rem] py-4 md:min-h-[7rem]"} ${invertida ? "items-end text-right" : ""}`}
+              className={`mx-auto flex max-w-5xl flex-col justify-center px-6 md:px-10 ${primeira ? "min-h-[7rem] py-4 md:min-h-[8rem]" : "min-h-[6rem] py-3 md:min-h-[6.25rem]"} ${invertida ? "items-end text-right" : ""}`}
             >
               <div className="md:w-[calc(50%-3rem)]">
                 <p
-                  className={`flex items-center gap-2 ${invertida ? "justify-end" : ""} text-xs font-bold tracking-[0.28em] uppercase ${f.suave}`}
+                  className={`flex items-center gap-2 ${invertida ? "justify-end" : ""} text-[11px] font-bold tracking-[0.26em] uppercase ${f.suave}`}
                 >
                   {/* fio dourado antes do rótulo (dá destaque sem pesar) */}
                   {!invertida && (
@@ -318,13 +319,13 @@ export function SecaoFaixas() {
                     </span>
                   )}
                 </p>
-                <h3 className="mt-3 font-display text-[clamp(1.4rem,2.7vw,2rem)] leading-[1.02] font-semibold tracking-tight uppercase">
+                <h3 className="mt-2 font-display text-[clamp(1.25rem,2.3vw,1.75rem)] leading-[1.02] font-semibold tracking-tight uppercase">
                   {/* a primeira faixa em duas linhas; da segunda em diante, numa linha só */}
                   {f.titulo[0]}
                   {primeira ? <br /> : " "}
                   {f.titulo[1]}
                 </h3>
-                <ul className="mt-4 space-y-0.5 text-sm opacity-80">
+                <ul className="mt-2.5 space-y-0.5 text-[13px] opacity-80">
                   {doDia.map((c) => (
                     <li key={c.inicio}>
                       <span className="font-numero font-semibold">
@@ -339,18 +340,6 @@ export function SecaoFaixas() {
           </article>
         );
       })}
-
-      {/* faixa final: frase centralizada e a Santa Ceia */}
-      <div className="bg-gradient-to-r from-[#eadcc0] to-[#e6cf9f] px-6 py-14 text-center text-[#541a15] md:py-16">
-        <p className="font-display text-[clamp(1.5rem,3.5vw,2.5rem)] font-semibold tracking-[0.12em] uppercase">
-          Venha como você está.
-        </p>
-        <p className="mx-auto mt-3 flex w-fit items-center gap-3 text-[11px] font-semibold tracking-[0.25em] text-[#b47f1a] uppercase">
-          <span className="h-px w-8 bg-[#b47f1a]/60" />
-          {SANTA_CEIA.nome} · {SANTA_CEIA.quando}, {hora(SANTA_CEIA.inicio)}
-          <span className="h-px w-8 bg-[#b47f1a]/60" />
-        </p>
-      </div>
     </section>
   );
 }
