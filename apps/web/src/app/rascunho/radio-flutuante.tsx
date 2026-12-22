@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { RADIO_LISTA_URL, RADIO_STREAM_URL, RADIO_URL } from "./dados";
+import { RADIO_LISTA_URL, RADIO_STREAM_URL } from "./dados";
 import { OndasDeVoz } from "./efeitos-voz";
 import { useProximoCulto } from "./proximo-culto";
 import { AVISO_RADIO_LIGOU, AVISO_VIDEO_COM_SOM } from "./transmissao";
@@ -34,15 +34,47 @@ function guardarVolume(n: number) {
 
 type Faixa = { titulo: string; artista: string; url: string; duracao: number };
 
+const CHAVE_LISTA = "arca-radio-lista";
+
+/**
+ * Baixa a lista de músicas da rádio. Se a internet falhar, tenta mais duas vezes;
+ * se ainda assim não vier, usa a última lista guardada neste aparelho.
+ */
+async function baixarLista(): Promise<unknown> {
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    try {
+      const resposta = await fetch(RADIO_LISTA_URL, { cache: "no-store" });
+      if (resposta.ok) {
+        const texto = await resposta.text();
+        const dados = JSON.parse(texto) as { tracks?: unknown[] };
+        if (dados.tracks?.length) {
+          try {
+            window.localStorage.setItem(
+              CHAVE_LISTA,
+              JSON.stringify({ tracks: dados.tracks }),
+            );
+          } catch {
+            // aparelho sem espaço: segue sem guardar
+          }
+          return dados;
+        }
+      }
+    } catch {
+      // falha de rede: tenta de novo
+    }
+    await new Promise((ok) => setTimeout(ok, 700));
+  }
+  const guardada = window.localStorage.getItem(CHAVE_LISTA);
+  return guardada ? JSON.parse(guardada) : {};
+}
+
 /** Busca a lista de músicas da rádio e calcula o que está tocando agora, como numa rádio ao vivo. */
 async function buscarProgramacao(): Promise<{
   faixas: Faixa[];
   indice: number;
   inicio: number;
 } | null> {
-  const resposta = await fetch(RADIO_LISTA_URL, { cache: "no-store" });
-  if (!resposta.ok) return null;
-  const dados = (await resposta.json()) as {
+  const dados = (await baixarLista()) as {
     server_time?: number;
     tracks?: {
       title?: string;
@@ -119,7 +151,7 @@ function IconeVolume({ mudo }: { mudo: boolean }) {
 /**
  * Controle da rádio no canto inferior direito: liga/desliga, volume e ondas de voz quando o som está ativo.
  * Toca o link de transmissão (RADIO_STREAM_URL), se houver; senão, a lista de músicas da rádio.
- * Se nada der certo, abre a página da rádio numa janela separada.
+ * Se a rádio não responder, avisa e a pessoa tenta de novo (não abre outra janela).
  */
 export function RadioFlutuante() {
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -184,16 +216,6 @@ export function RadioFlutuante() {
   function avisar(texto: string) {
     setAviso(texto);
     window.setTimeout(() => setAviso(""), 4000);
-  }
-
-  function abrirPaginaDaRadio() {
-    const janela = window.open(
-      RADIO_URL,
-      "radio-arca-sagrada",
-      "width=420,height=760",
-    );
-    if (!janela) window.open(RADIO_URL, "_blank", "noopener");
-    avisar("A rádio abriu em outra janela.");
   }
 
   /** Toca a faixa da lista; ao terminar, passa para a próxima (e volta ao começo no fim). */
@@ -266,7 +288,7 @@ export function RadioFlutuante() {
         // Lista de músicas da rádio, começando no ponto em que a rádio está agora.
         const programacao = await buscarProgramacao();
         if (!programacao) {
-          abrirPaginaDaRadio();
+          avisar("A rádio não respondeu. Tente de novo em instantes.");
           return;
         }
         lista.current = programacao.faixas;
