@@ -11,7 +11,7 @@ import {
   type Culto,
 } from "./dados";
 import { Paralaxe } from "./efeito-surgir";
-import { useProximoCulto } from "./proximo-culto";
+import { aCadaMinuto, useProximoCulto } from "./proximo-culto";
 
 /**
  * Segunda seção: os cultos da semana.
@@ -77,10 +77,8 @@ export function SecaoCultos({ faixas }: { faixas?: ReactNode }) {
   const [ref, visivel] = useAparecer<HTMLDivElement>();
 
   useEffect(() => {
-    const atualizar = () => setHoje(hojeSP().diaSemana);
-    atualizar();
-    const id = setInterval(atualizar, 60_000);
-    return () => clearInterval(id);
+    // confere na virada de cada minuto, junto com a abertura (pedido do dono em 22/12/2026)
+    return aCadaMinuto(() => setHoje(hojeSP().diaSemana));
   }, []);
 
   // dia e início do próximo culto (para achar o cartão certo)

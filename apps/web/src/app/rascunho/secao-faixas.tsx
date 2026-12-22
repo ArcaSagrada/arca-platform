@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import { cultos, hora, SANTA_CEIA } from "./dados";
 import { useProximoCulto } from "./proximo-culto";
 
@@ -205,6 +205,8 @@ export function SecaoFaixas() {
         const direcao = invertida ? "bg-gradient-to-r" : "bg-gradient-to-l";
         // a primeira faixa nasce do cabeçalho: em cima, o fundo do cabeçalho; embaixo, o degradê das faixas
         const primeira = i === 0;
+        // na tela grande o dourado acompanha o texto (vai da borda da tela até um pouco depois do começo do texto), em vez de crescer com a largura da tela (pedido do dono em 22/12/2026)
+        const ouro = /to-\[(#[0-9a-fA-F]{6})\]/.exec(f.fundo)?.[1] ?? "#e6cf9f";
         const ultima = i === FAIXAS.length - 1;
         const dataProx = agora ? proximaVez(agora, f) : null;
         const data = dataProx
@@ -214,18 +216,19 @@ export function SecaoFaixas() {
           <article
             key={f.ceia ? "ceia" : f.dia}
             className={`group relative isolate overflow-hidden ${primeira ? "" : "bg-[#eadcc0]"} ${f.texto}`}
+            style={{ "--ouro": ouro } as CSSProperties}
           >
             {/* da segunda faixa em diante: o dourado só numa faixa fixa no meio da altura (56%), com bordas retas, sem degradê para cima e para baixo, e uma margem creme antes da borda da tela, no lado do dourado */}
             {!primeira && (
               <div
                 aria-hidden
-                className={`absolute ${invertida ? "right-0 left-3 md:right-8 md:left-0" : "right-0 left-3 md:left-8"} top-[22%] bottom-[22%] -z-10 ${f.fundo} ${invertida ? "bg-gradient-to-l md:bg-gradient-to-r" : direcao}`}
+                className={`absolute ${invertida ? "right-0 left-3 md:right-8 md:left-0" : "right-0 left-3 md:left-8"} top-[22%] bottom-[22%] -z-10 ${f.fundo} ${invertida ? "bg-gradient-to-l md:bg-gradient-to-r md:[background-image:linear-gradient(to_left,var(--ouro)_0%,#eadcc0_calc(50%-22rem))]" : `${direcao} md:[background-image:linear-gradient(to_right,var(--ouro)_0%,#eadcc0_calc(50%-22rem))]`}`}
               />
             )}
             {primeira && (
               <div
                 aria-hidden
-                className={`absolute inset-0 -z-10 ${f.fundo} ${direcao} [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.04)_20%,rgba(0,0,0,0.15)_38%,rgba(0,0,0,0.35)_55%,rgba(0,0,0,0.6)_72%,rgba(0,0,0,0.85)_88%,black_100%)]`}
+                className={`absolute inset-0 -z-10 ${f.fundo} ${direcao} md:[background-image:linear-gradient(to_right,var(--ouro)_0%,#eadcc0_calc(50%-22rem))] [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.04)_20%,rgba(0,0,0,0.15)_38%,rgba(0,0,0,0.35)_55%,rgba(0,0,0,0.6)_72%,rgba(0,0,0,0.85)_88%,black_100%)]`}
               />
             )}
             {/* no celular a faixa dourada é a mesma do computador, sempre do lado do texto (esquerda) (pedido do dono em 21/12/2026) */}

@@ -9,6 +9,8 @@ type Proximo = {
   quando: string;
   nome: string;
   agora: boolean;
+  /** Falta meia hora ou menos para o culto começar: a foto do culto já começa a carregar. */
+  emBreve: boolean;
   /** Início e fim do culto (relógio do computador, em milissegundos). */
   inicioMs: number;
   fimMs: number;
@@ -75,6 +77,7 @@ function calcular(): Proximo | null {
           : `${rotuloDia}, às ${hora(c.inicio)}`,
         nome,
         agora: emAndamento,
+        emBreve: !emAndamento && inicioMs - Date.now() <= 30 * 60_000,
         inicioMs,
         fimMs,
         inicio: c.inicio,
@@ -109,11 +112,41 @@ function simular(p: Proximo): Proximo {
   return {
     ...p,
     agora: true,
+    emBreve: false,
     quando: "Agora",
     inicioMs: inicioSimulado,
     fimMs: inicioSimulado + duracao,
     inicio: hm(inicio),
     fim: hm(fim),
+  };
+}
+
+/**
+ * Chama "fn" agora e depois na virada de cada minuto do relógio (com 0,2 s de folga), em vez de 60 s
+ * contados a partir da abertura da página. Assim o culto entra e sai do ao vivo nos primeiros segundos
+ * do minuto certo (pedido do dono em 22/12/2026). Quando a pessoa volta para a aba, confere na hora.
+ * Devolve a função que desliga tudo.
+ */
+export function aCadaMinuto(fn: () => void) {
+  let id: ReturnType<typeof setTimeout>;
+  const agendar = () => {
+    id = setTimeout(
+      () => {
+        fn();
+        agendar();
+      },
+      60_000 - (Date.now() % 60_000) + 200,
+    );
+  };
+  const aoVoltar = () => {
+    if (document.visibilityState === "visible") fn();
+  };
+  fn();
+  agendar();
+  document.addEventListener("visibilitychange", aoVoltar);
+  return () => {
+    clearTimeout(id);
+    document.removeEventListener("visibilitychange", aoVoltar);
   };
 }
 
@@ -125,9 +158,7 @@ export function useProximoCulto() {
       const p = calcular();
       setProximo(simulandoCulto() && p ? simular(p) : p);
     };
-    atualizar();
-    const id = setInterval(atualizar, 60_000);
-    return () => clearInterval(id);
+    return aCadaMinuto(atualizar);
   }, []);
 
   return proximo;
@@ -139,6 +170,8 @@ export function useProximoCulto() {
  */
 export function FundoCulto() {
   const proximo = useProximoCulto();
+  // no culto e na meia hora antes, a foto do culto carrega na hora e com prioridade, para a troca não atrasar (pedido do dono em 22/12/2026)
+  const perto = !!proximo && (proximo.agora || proximo.emBreve);
   return (
     <div
       aria-hidden
@@ -152,6 +185,8 @@ export function FundoCulto() {
         alt=""
         fill
         sizes="100vw"
+        loading={perto ? "eager" : "lazy"}
+        fetchPriority={perto ? "high" : "auto"}
         className="scale-110 object-cover blur-2xl brightness-75"
       />
       {/* Foto inteira, na altura da seção, sem cortes, com as bordas suavizadas */}
@@ -161,6 +196,8 @@ export function FundoCulto() {
           alt=""
           fill
           sizes="(min-width: 768px) 60vw, 100vw"
+          loading={perto ? "eager" : "lazy"}
+          fetchPriority={perto ? "high" : "auto"}
           className="object-cover"
         />
       </div>
