@@ -9,6 +9,7 @@ import {
   TituloQueDesce,
 } from "./descricao-culto";
 import { BarraTopo } from "./barra-topo";
+import { MenuLateral } from "./menu-lateral";
 import { RadioFlutuante } from "./radio-flutuante";
 import { SecaoCultos } from "./secao-cultos";
 import { SecaoEnsino } from "./secao-ensino";
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
 const NOME_COMPLETO = "Igreja Evangélica Movimento Pentecostal Arca Sagrada";
 
 const menu = [
+  { href: "#inicio", rotulo: "Início" },
   { href: "#visitar", rotulo: "Visitar" },
   { href: "#ministerios", rotulo: "Ministérios" },
   { href: "#ensino", rotulo: "Ensino" },
@@ -71,49 +73,7 @@ export default function Rascunho() {
             </span>
           </a>
 
-          <nav aria-label="Menu" className="hidden md:block">
-            <ul className="flex gap-6 text-sm text-arca-creme/85">
-              {menu.map((m) => (
-                <li key={m.href}>
-                  <a
-                    href={m.href}
-                    className="transition hover:text-arca-mostarda"
-                  >
-                    {m.rotulo}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Menu compacto no celular (sem JavaScript) */}
-          <details className="group relative md:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-arca-mostarda/40 px-4 py-2 text-sm [&::-webkit-details-marker]:hidden">
-              Menu
-              <svg
-                viewBox="0 0 24 24"
-                className="size-4 transition group-open:rotate-180"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <ul className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-arca-mostarda/30 bg-[#3a110e] py-2 shadow-xl shadow-black/50">
-              {menu.map((m) => (
-                <li key={m.href}>
-                  <a
-                    href={m.href}
-                    className="block px-4 py-2.5 text-sm hover:bg-[#95352c]/50"
-                  >
-                    {m.rotulo}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
+          <MenuLateral itens={menu} />
         </div>
       </BarraTopo>
 
