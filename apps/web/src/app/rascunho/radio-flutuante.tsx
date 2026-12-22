@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 
 import { RADIO_LISTA_URL, RADIO_STREAM_URL } from "./dados";
 import { OndasDeVoz } from "./efeitos-voz";
@@ -406,10 +412,11 @@ export function RadioFlutuante() {
                 aria-label="Volume"
                 // Cores do site em todos os aparelhos (no iPhone a cor padrão era azul):
                 // parte preenchida em mostarda, resto em creme bem claro, bolinha dourada.
-                style={{
-                  background: `linear-gradient(to right, #e3b23c ${(mudo ? 0 : volume) * 100}%, rgba(234, 220, 192, 0.28) ${(mudo ? 0 : volume) * 100}%)`,
-                }}
-                className="h-1 w-14 cursor-pointer appearance-none rounded-full [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#f3d27a] [&::-moz-range-thumb]:shadow-[0_0_0_2px_rgba(43,12,10,0.5)] [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-b [&::-webkit-slider-thumb]:from-[#f3d27a] [&::-webkit-slider-thumb]:to-[#c9962e] [&::-webkit-slider-thumb]:shadow-[0_0_0_2px_rgba(43,12,10,0.5)]"
+                // Tamanho bom para o dedo: área de toque alta e bolinha grande.
+                style={
+                  { "--v": `${(mudo ? 0 : volume) * 100}%` } as CSSProperties
+                }
+                className="h-7 w-16 cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#f3d27a] [&::-moz-range-thumb]:shadow-[0_0_0_2px_rgba(43,12,10,0.5)] [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,#e3b23c_var(--v),rgba(234,220,192,0.28)_var(--v))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,#e3b23c_var(--v),rgba(234,220,192,0.28)_var(--v))] [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-b [&::-webkit-slider-thumb]:from-[#f3d27a] [&::-webkit-slider-thumb]:to-[#c9962e] [&::-webkit-slider-thumb]:shadow-[0_0_0_2px_rgba(43,12,10,0.5)]"
               />
             </div>
           </>
