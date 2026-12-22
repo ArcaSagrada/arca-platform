@@ -36,6 +36,10 @@ type Faixa = { titulo: string; artista: string; url: string; duracao: number };
 
 const CHAVE_LISTA = "arca-radio-lista";
 
+/** Um décimo de segundo de silêncio: destrava o som do iPhone no instante do toque. */
+const SILENCIO =
+  "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+
 /**
  * Baixa a lista de músicas da rádio. Se a internet falhar, tenta mais duas vezes;
  * se ainda assim não vier, usa a última lista guardada neste aparelho.
@@ -260,6 +264,8 @@ export function RadioFlutuante() {
       }
       audio.current.addEventListener("ended", () => {
         if (lista.current.length === 0 || !audio.current) return;
+        // o silêncio do destravamento terminou: não é fim de música
+        if (audio.current.src.startsWith("data:")) return;
         void tocarFaixa(
           audio.current,
           (indice.current + 1) % lista.current.length,
@@ -276,9 +282,15 @@ export function RadioFlutuante() {
       return;
     }
     setCarregando(true);
-    if (analisador && analisador.context.state === "suspended")
-      await (analisador.context as AudioContext).resume();
+    // iPhone: só deixa o som começar dentro do próprio toque. Por isso o som é
+    // destravado já aqui, antes de esperar a lista de músicas chegar.
+    const contexto = ganho.current?.context as AudioContext | undefined;
+    if (contexto && contexto.state !== "running") void contexto.resume();
     aplicarVolume(a);
+    if (RADIO_STREAM_URL === "") {
+      a.src = SILENCIO;
+      void a.play().catch(() => {});
+    }
     try {
       if (RADIO_STREAM_URL !== "") {
         // Link de transmissão ao vivo, quando houver.
