@@ -139,11 +139,28 @@ export function RadioFlutuante() {
   const lista = useRef<Faixa[]>([]);
   const [analisador, setAnalisador] = useState<AnalyserNode | null>(null);
   const indice = useRef(0);
+  // Volume pelo próprio som da página (ganho): funciona também no iPhone,
+  // onde o navegador não deixa o site mudar o volume do áudio direto.
+  const ganho = useRef<GainNode | null>(null);
+
+  function aplicarVolume(a: HTMLAudioElement) {
+    a.muted = mudo;
+    if (ganho.current) {
+      a.volume = 1;
+      ganho.current.gain.value = mudo ? 0 : volume;
+    } else {
+      a.volume = volume;
+    }
+  }
 
   useEffect(() => {
-    if (audio.current) {
+    if (!audio.current) return;
+    audio.current.muted = mudo;
+    if (ganho.current) {
+      audio.current.volume = 1;
+      ganho.current.gain.value = mudo ? 0 : volume;
+    } else {
       audio.current.volume = volume;
-      audio.current.muted = mudo;
     }
   }, [volume, mudo]);
 
@@ -209,8 +226,11 @@ export function RadioFlutuante() {
           const no = contexto.createAnalyser();
           no.fftSize = 128;
           no.smoothingTimeConstant = 0.75;
-          contexto.createMediaElementSource(audio.current).connect(no);
+          const g = contexto.createGain();
+          contexto.createMediaElementSource(audio.current).connect(g);
+          g.connect(no);
           no.connect(contexto.destination);
+          ganho.current = g;
           setAnalisador(no);
         } catch {
           // sem análise: o efeito usa o movimento suave
@@ -236,8 +256,7 @@ export function RadioFlutuante() {
     setCarregando(true);
     if (analisador && analisador.context.state === "suspended")
       await (analisador.context as AudioContext).resume();
-    a.volume = volume;
-    a.muted = mudo;
+    aplicarVolume(a);
     try {
       if (RADIO_STREAM_URL !== "") {
         // Link de transmissão ao vivo, quando houver.
@@ -351,7 +370,7 @@ export function RadioFlutuante() {
                   setMudo(false);
                 }}
                 aria-label="Volume"
-                className="hidden w-14 accent-arca-mostarda sm:block"
+                className="w-14 accent-arca-mostarda"
               />
             </div>
           </>
