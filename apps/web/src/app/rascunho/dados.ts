@@ -110,3 +110,23 @@ export const pix = {
   nome: "IGREJA ARCA SAGRADA",
   cidade: "DIADEMA",
 };
+
+/**
+ * Transmissão do culto ao vivo (pedido do dono em 22/12/2026).
+ * OS LINKS AINDA NÃO FORAM INFORMADOS: enquanto estiverem vazios, o carrossel ao vivo mostra a foto do culto
+ * e nenhum botão de "Assistir" aparece.
+ */
+export const transmissao = {
+  /**
+   * ID do canal da igreja no YouTube: começa com "UC" e tem 24 letras e números (ex.: UCxxxxxxxxxxxxxxxxxxxxxx).
+   * Onde achar: YouTube > foto do perfil > Configurações > Configurações avançadas > "ID do canal".
+   * Colar aqui SÓ o ID, sem o endereço. Com ele preenchido, na hora do culto o vídeo ao vivo ocupa
+   * o carrossel e aparece o botão "Assistir no YouTube".
+   */
+  youtubeCanalId: "",
+  /**
+   * Endereço da página da igreja no Facebook, completo e sem barra no fim (ex.: https://www.facebook.com/nomedapagina).
+   * Com ele preenchido, aparece o botão "Assistir no Facebook" (o vídeo do Facebook não entra na página).
+   */
+  facebookPagina: "",
+};

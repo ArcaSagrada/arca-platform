@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { RADIO_LISTA_URL, RADIO_STREAM_URL, RADIO_URL } from "./dados";
 import { OndasDeVoz } from "./efeitos-voz";
 import { useProximoCulto } from "./proximo-culto";
+import { AVISO_RADIO_LIGOU, AVISO_VIDEO_COM_SOM } from "./transmissao";
 
 /** Volume da primeira vez que a pessoa toca a rádio (bem baixo). */
 const VOLUME_INICIAL = 0.15;
@@ -148,6 +149,21 @@ export function RadioFlutuante() {
 
   useEffect(() => () => audio.current?.pause(), []);
 
+  // Quando a pessoa ativa o som do vídeo do culto, a rádio pausa (para não tocarem juntos).
+  useEffect(() => {
+    const aoAtivarVideo = () => {
+      const a = audio.current;
+      if (!a || a.paused) return;
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
+      setTocando(false);
+      setFaixaAtual(null);
+    };
+    window.addEventListener(AVISO_VIDEO_COM_SOM, aoAtivarVideo);
+    return () => window.removeEventListener(AVISO_VIDEO_COM_SOM, aoAtivarVideo);
+  }, []);
+
   function avisar(texto: string) {
     setAviso(texto);
     window.setTimeout(() => setAviso(""), 4000);
@@ -238,6 +254,8 @@ export function RadioFlutuante() {
         await tocarFaixa(a, programacao.indice, programacao.inicio);
       }
       setTocando(true);
+      // e o vídeo do culto, se estiver com som, volta para o mudo
+      window.dispatchEvent(new Event(AVISO_RADIO_LIGOU));
     } catch {
       avisar("Não foi possível tocar a rádio agora.");
     } finally {

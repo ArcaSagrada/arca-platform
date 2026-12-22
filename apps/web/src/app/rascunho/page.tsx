@@ -15,6 +15,7 @@ import { SecaoEnsino } from "./secao-ensino";
 import { SecaoMinisterios } from "./secao-ministerios";
 import { SecaoOfertas } from "./secao-ofertas";
 import { SecaoFaixas } from "./secao-faixas";
+import { BotoesDaTransmissao } from "./transmissao";
 import {
   BarraDoCulto,
   ConteudoForaDoCulto,
@@ -151,6 +152,8 @@ export default function Rascunho() {
                 Culto ao vivo
               </p>
               <BarraDoCulto />
+              {/* "Ativar som" e os botões para assistir no YouTube e no Facebook (só com os links em dados.ts) */}
+              <BotoesDaTransmissao />
             </SoNoCulto>
           </TituloQueDesce>
           <ConteudoForaDoCulto>

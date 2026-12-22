@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import { cultos, DIAS, hora, SANTA_CEIA } from "./dados";
 import { useFraseMontada } from "./frase-montada";
+import { temVideoDoCulto, VideoDoCulto } from "./transmissao";
 
 type Proximo = {
   quando: string;
@@ -172,9 +173,11 @@ export function FundoCulto() {
   const proximo = useProximoCulto();
   // no culto e na meia hora antes, a foto do culto carrega na hora e com prioridade, para a troca não atrasar (pedido do dono em 22/12/2026)
   const perto = !!proximo && (proximo.agora || proximo.emBreve);
+  // com o ID do canal em dados.ts, na hora do culto a transmissão do YouTube cobre a foto (pedido do dono em 22/12/2026)
+  const comVideo = temVideoDoCulto && !!proximo?.agora;
   return (
     <div
-      aria-hidden
+      aria-hidden={!comVideo || undefined}
       className={`absolute inset-0 -z-10 transition-opacity duration-1000 ${proximo?.agora ? "opacity-100" : "opacity-0"}`}
     >
       {/* Foto de culto do Instagram da igreja (@iemparcasagrada, 10/06/2020), foto inteira (como a original)
@@ -201,8 +204,26 @@ export function FundoCulto() {
           className="object-cover"
         />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
+      {comVideo ? (
+        <>
+          {/* a foto fica embaixo enquanto o vídeo carrega; depois o vídeo cobre tudo */}
+          <VideoDoCulto />
+          {/* degradês mais leves sobre o vídeo: vinho no alto (título) e embaixo (frase do culto e rádio) */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(110,33,28,0.75)_0%,rgba(110,33,28,0.5)_30%,rgba(110,33,28,0.15)_50%,transparent_60%,transparent_70%,rgba(110,33,28,0.7)_100%)]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,transparent_55%,rgba(110,33,28,0.35)_100%)]"
+          />
+        </>
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
+        </>
+      )}
     </div>
   );
 }
