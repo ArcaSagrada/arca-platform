@@ -105,15 +105,12 @@ const ministerios: Ministerio[] = [
   },
   {
     numero: "04",
-    nome: "Aprendendo a ler a Bíblia",
-    publico: "Para quem está começando",
+    // cartão 04: estudo dos cinco ministérios de Efésios 4 (pedido do dono em 21/12/2026)
+    nome: "Os cinco ministérios",
+    publico: "Para quem quer servir na obra",
     texto:
-      "Um primeiro passo, com calma: como encontrar os livros, ler e entender a Bíblia.",
-    destaques: [
-      "Do jeito mais simples",
-      "Passo a passo",
-      "Ninguém fica para trás",
-    ],
+      "Apóstolos, profetas, evangelistas, pastores e doutores: o que o Espírito Santo reservou para a obra de Deus (Efésios 4).",
+    destaques: ["Um por um", "Com a Bíblia aberta", "Para servir melhor"],
     icone: (
       <svg
         viewBox="0 0 24 24"
@@ -125,8 +122,8 @@ const ministerios: Ministerio[] = [
         strokeLinejoin="round"
         aria-hidden
       >
-        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z" />
-        <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M9 7h7M9 11h5" />
+        {/* chama: o Espírito Santo */}
+        <path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7Z" />
       </svg>
     ),
   },

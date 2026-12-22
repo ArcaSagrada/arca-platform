@@ -91,9 +91,9 @@ export function SecaoMinisterios() {
               Ministérios
             </p>
             <h2 className="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-tight md:text-6xl">
-              Um só corpo,
+              Muitos dons,
               <span className="block text-arca-mostarda italic">
-                muitos dons.
+                um só Espírito.
               </span>
             </h2>
             <p className="mt-5 max-w-sm font-display text-lg leading-relaxed text-arca-creme/75 italic">

@@ -98,3 +98,15 @@ export function hora(h: string) {
   const [hh, mm] = h.split(":");
   return mm === "00" ? `${Number(hh)}h` : `${Number(hh)}h${mm}`;
 }
+
+/**
+ * PIX para dízimos e ofertas (pedido do dono em 21/12/2026).
+ * A CHAVE AINDA NÃO FOI INFORMADA: enquanto estiver vazia, a janela mostra um aviso de "exemplo".
+ * Quando a igreja confirmar, colar aqui a chave (de preferência o CNPJ ou uma chave aleatória,
+ * porque este código é público). Nome: até 25 letras; cidade: até 15 letras, sem acento.
+ */
+export const pix = {
+  chave: "",
+  nome: "IGREJA ARCA SAGRADA",
+  cidade: "DIADEMA",
+};

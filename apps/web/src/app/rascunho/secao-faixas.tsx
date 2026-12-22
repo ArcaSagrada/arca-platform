@@ -308,9 +308,9 @@ export function SecaoFaixas() {
                   )}
                 </p>
                 <h3 className="mt-1.5 font-display text-[1.05rem] md:mt-2 md:text-[clamp(1.25rem,2.3vw,1.75rem)] leading-[1.02] font-semibold tracking-tight uppercase">
-                  {/* a primeira faixa e a da Santa Ceia em duas linhas; as outras numa linha só (pedido do dono em 21/12/2026) */}
+                  {/* só a primeira faixa em duas linhas; as outras (inclusive a Santa Ceia) numa linha só (pedido do dono em 21/12/2026) */}
                   {f.titulo[0]}
-                  {primeira || f.ceia ? <br /> : " "}
+                  {primeira ? <br /> : " "}
                   {f.titulo[1]}
                 </h3>
                 <ul className="mt-2 space-y-0.5 text-[11.5px] opacity-80 md:mt-2.5 md:text-[13px]">

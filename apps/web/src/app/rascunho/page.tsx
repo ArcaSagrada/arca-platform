@@ -13,6 +13,7 @@ import { RadioFlutuante } from "./radio-flutuante";
 import { SecaoCultos } from "./secao-cultos";
 import { SecaoEnsino } from "./secao-ensino";
 import { SecaoMinisterios } from "./secao-ministerios";
+import { SecaoOfertas } from "./secao-ofertas";
 import { SecaoFaixas } from "./secao-faixas";
 import {
   BarraDoCulto,
@@ -35,6 +36,7 @@ const menu = [
   { href: "#visitar", rotulo: "Visitar" },
   { href: "#ministerios", rotulo: "Ministérios" },
   { href: "#ensino", rotulo: "Ensino" },
+  { href: "#ofertas", rotulo: "Ofertar" },
 ];
 
 export default function Rascunho() {
@@ -188,6 +190,9 @@ export default function Rascunho() {
 
         {/* ======================= MINISTÉRIOS DE ENSINO ======================= */}
         <SecaoEnsino />
+
+        {/* ======================= DÍZIMOS E OFERTAS (PIX) ======================= */}
+        <SecaoOfertas />
       </main>
 
       <footer className="border-t border-arca-mostarda/20 px-5 py-8 text-center text-xs text-arca-creme/60">
