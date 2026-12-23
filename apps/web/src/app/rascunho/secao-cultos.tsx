@@ -233,10 +233,7 @@ function textoDoConvite(p: Prox) {
       ? [
           `📖 *${p.nome}*`,
           ...(p.detalhe ? [`_${p.detalhe}_`] : []),
-          `📅 ${p.dia}, ${p.data}`,
-          p.agora
-            ? `⏰ Está acontecendo agora, até ${hora(p.fim)}`
-            : `⏰ Das ${hora(p.inicio)} às ${hora(p.fim)}`,
+          // sem data e horário: o dia e a hora já estão no cartão (pedido do dono em 23/12/2026)
         ]
       : []),
     `📍 ${rua}`,

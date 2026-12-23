@@ -6,6 +6,9 @@ import { cultos, SANTA_CEIA } from "../rascunho/dados";
  */
 const SITE = "https://arcasagrada.org";
 
+/** O WhatsApp guarda o cartão de cada endereço: ao mudar o desenho, aumentar este número para ele buscar o novo. */
+const VERSAO_DO_CARTAO = 2;
+
 const montar = (
   slug: string,
   dia: number,
@@ -35,5 +38,7 @@ export const CONVITES = [
 /** Endereço do convite do culto com esse nome (ou o do site, se não houver). */
 export function linkDoConvite(nome?: string) {
   const convite = CONVITES.find((c) => c.nome === nome);
-  return convite ? `${SITE}/convite/${convite.slug}` : SITE;
+  return convite
+    ? `${SITE}/convite/${convite.slug}?v=${VERSAO_DO_CARTAO}`
+    : SITE;
 }

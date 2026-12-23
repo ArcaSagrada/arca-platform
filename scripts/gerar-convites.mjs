@@ -95,14 +95,15 @@ const html = ([, linha1, linha2, nome, dia, horario]) => `<!doctype html>
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #eadcc0;
-    font-family: "DM Sans"; background: radial-gradient(circle at 80% 46%, #8a3027 0%, #5e1c17 32%, #38100d 66%, #240907 100%); }
+    font-family: "DM Sans"; background: radial-gradient(circle at 80% 46%, #93362c 0%, #7a2720 32%, #661e19 66%, #571814 100%); }
   .grade { position: absolute; inset: 0; background-image: radial-gradient(rgba(243,210,122,.2) 1.4px, transparent 1.6px);
     background-size: 26px 26px; mask-image: linear-gradient(100deg, transparent 45%, #000 100%); }
   .aro { position: absolute; left: 930px; top: 292px; border-radius: 50%; transform: translate(-50%, -50%); }
   .a1 { width: 400px; height: 400px; border: 2px solid rgba(227,178,60,.75); background: radial-gradient(circle, rgba(243,210,122,.25), transparent 68%); }
   .a2 { width: 486px; height: 486px; border: 1px solid rgba(227,178,60,.35); }
   .a3 { width: 590px; height: 590px; border: 1px dashed rgba(227,178,60,.24); }
-  .arca { position: absolute; left: 930px; top: 292px; width: 362px; transform: translate(-50%, -50%); filter: drop-shadow(0 14px 26px rgba(0,0,0,.5)); }
+  .arca { position: absolute; left: 930px; top: 242px; width: 362px; transform: translate(-50%, -50%); filter: drop-shadow(0 14px 26px rgba(0,0,0,.5)); }
+  .nome-arca { position: absolute; left: 930px; top: 372px; transform: translateX(-50%); font-family: "Playfair Display"; font-weight: 700; font-size: 40px; line-height: 1; white-space: nowrap; color: #f3c85a; text-shadow: 0 3px 12px rgba(0,0,0,.35); }
   .conteudo { position: absolute; left: 70px; top: 56px; bottom: 54px; width: 640px; display: flex; flex-direction: column; }
   .marca { font-family: "Playfair Display"; font-weight: 700; font-size: 34px; color: #e3b23c; line-height: 1; }
   .marca small { display: block; margin-bottom: 9px; font: 600 14px "DM Sans"; letter-spacing: .3em; color: rgba(234,220,192,.75); }
@@ -119,8 +120,9 @@ const html = ([, linha1, linha2, nome, dia, horario]) => `<!doctype html>
   <div class="grade"></div>
   <div class="aro a3"></div><div class="aro a2"></div><div class="aro a1"></div>
   <img class="arca" src="${simbolo}">
+  <p class="nome-arca">Arca Sagrada</p>
   <div class="conteudo">
-    <p class="marca"><small>IGREJA</small>Arca Sagrada</p>
+    <p class="marca"><small>IGREJA</small>Ministério Diadema</p>
     <h1>${linha1}<em>${linha2}</em></h1>
     <p class="nome">${nome}</p>
     <p class="dados"><span class="dia">${dia}</span><span class="hora">${horario}</span></p>
@@ -131,7 +133,7 @@ const html = ([, linha1, linha2, nome, dia, horario]) => `<!doctype html>
 mkdirSync(destino, { recursive: true });
 const pasta = mkdtempSync(join(tmpdir(), "convites-"));
 try {
-  for (const cartao of CARTOES) {
+  const gerar = async (cartao) => {
     const pagina = join(pasta, `${cartao[0]}.html`);
     const foto = join(pasta, `${cartao[0]}.png`);
     writeFileSync(pagina, html(cartao));
@@ -140,7 +142,7 @@ try {
       "--disable-gpu",
       "--hide-scrollbars",
       "--no-first-run",
-      `--user-data-dir=${join(pasta, "perfil")}`,
+      `--user-data-dir=${join(pasta, `perfil-${cartao[0]}`)}`,
       "--window-size=1200,900",
       "--virtual-time-budget=5000",
       `--screenshot=${foto}`,
@@ -152,7 +154,10 @@ try {
       .jpeg({ quality: 86, mozjpeg: true })
       .toFile(join(destino, `${cartao[0]}.jpg`));
     console.log(`${cartao[0]}.jpg`, `${Math.round(size / 1024)} KB`);
-  }
+  };
+  // de 3 em 3, para não pesar no computador
+  for (let i = 0; i < CARTOES.length; i += 3)
+    await Promise.all(CARTOES.slice(i, i + 3).map(gerar));
 } finally {
   // a pasta é temporária e criada por este script
   rmSync(pasta, {
