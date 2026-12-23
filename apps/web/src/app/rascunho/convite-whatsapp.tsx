@@ -80,9 +80,9 @@ export function ConviteWhatsApp({ proximo }: { proximo: Prox }) {
         onClick={convidar}
         target="_blank"
         rel="noopener noreferrer"
-        className="group inline-flex items-center gap-3.5 rounded-full bg-gradient-to-b from-[#7a2420] to-[#541a15] py-2 pr-6 pl-2 text-left text-arca-creme shadow-[0_10px_24px_-10px_rgba(84,26,21,0.7)] ring-1 ring-[#e3b23c]/60 transition hover:-translate-y-0.5 hover:ring-[#e3b23c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a2420] motion-reduce:transition-none"
+        className="group inline-flex items-center gap-3.5 rounded-full bg-[#6b2019] py-2 pr-6 pl-2 text-left text-arca-creme ring-1 ring-[#e3b23c]/60 transition hover:bg-[#7a2420] hover:ring-[#e3b23c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7a2420] motion-reduce:transition-none"
       >
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#f3d27a] to-[#c9962e] text-[#541a15]">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-arca-mostarda text-[#541a15]">
           <svg
             viewBox="0 0 24 24"
             className="size-6"
