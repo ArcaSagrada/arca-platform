@@ -67,7 +67,7 @@ export default async function Convite({
 }: PageProps<"/convite/[culto]">) {
   const c = await buscar(params);
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_0%,#7c2a22_0%,#541a15_40%,#2b0c0a_100%)] px-5 py-10 text-arca-creme">
+    <main className="flex flex-1 flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_0%,#8a3027_0%,#74241e_40%,#571814_100%)] px-5 py-10 text-arca-creme">
       <div className="w-full max-w-2xl">
         <Image
           src={c.imagem}
