@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useProximoCulto } from "./proximo-culto";
 import { avisarFraseMontada, useFraseMontada } from "./frase-montada";
+import { hora } from "./dados";
 
 type Culto = NonNullable<ReturnType<typeof useProximoCulto>>;
 type Fase = "grande" | "viagem" | "pequeno";
@@ -340,7 +341,10 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
             className={`font-serif font-semibold italic [text-shadow:none] drop-shadow-[0_1px_6px_rgba(20,5,4,0.95)] ${t("text-[clamp(1.5rem,3.2vw,2.75rem)] leading-tight", "mt-0.5 text-[15px] leading-snug")}`}
           >
             <span className="texto-ouro">
-              <Letras texto={`${culto.dia}, ${culto.data}`} />
+              {/* dia com dois cultos: mostra também o horário do próximo */}
+              <Letras
+                texto={`${culto.dia}, ${culto.data}${culto.doisNoDia ? `, às ${hora(culto.inicio)}` : ""}`}
+              />
             </span>
           </p>
         )}

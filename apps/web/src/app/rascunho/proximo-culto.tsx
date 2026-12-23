@@ -22,6 +22,8 @@ type Proximo = {
   detalhe?: string;
   /** Data por extenso, ex.: "23 de dezembro". */
   data: string;
+  /** O dia tem mais de um culto (ex.: domingo e terça): a abertura mostra também o horário. */
+  doisNoDia: boolean;
 };
 
 /** Data/hora atual no fuso de São Paulo. */
@@ -90,6 +92,7 @@ function calcular(): Proximo | null {
           month: "long",
           timeZone: "UTC",
         }).format(data),
+        doisNoDia: doDia.length > 1,
       };
     }
   }
