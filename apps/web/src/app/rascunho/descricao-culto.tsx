@@ -43,7 +43,7 @@ export function TituloQueDesce({
   return (
     <div
       aria-hidden={!visivel || undefined}
-      className={`${className} ${estatico ? "" : "transition-transform duration-[4000ms] ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none"} ${visivel ? "translate-y-0" : "-translate-y-[calc(100%+10rem)]"}`}
+      className={`${className} ${estatico ? "" : "transition-transform duration-[4000ms] ease-[cubic-bezier(0.33,0,0.2,1)]"} ${visivel ? "translate-y-0" : "-translate-y-[calc(100%+10rem)]"}`}
     >
       {children}
     </div>
@@ -110,15 +110,8 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
 
   useEffect(() => {
     if (culto.agora) return;
-    const semMovimento = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    // Decisão do dono: o efeito roda mesmo com "Reduzir Movimento" ligado no aparelho.
     const id = setTimeout(() => {
-      if (semMovimento) {
-        setFase("pequeno");
-        avisarFraseMontada();
-        return;
-      }
       // guarda onde cada letra está no texto grande
       const letras = [
         ...(caixa.current?.querySelectorAll<HTMLElement>("[data-letra]") ?? []),
@@ -303,9 +296,6 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
         .descricao-culto-entrada {
           transform-origin: right bottom;
           animation: descricao-culto-zoom 5000ms cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .descricao-culto-entrada { animation: none; }
         }
       `}</style>
 

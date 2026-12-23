@@ -258,9 +258,6 @@ export function FundoForaDoCulto() {
         }
         .foto-viva { animation: foto-viva 28s ease-in-out infinite alternate; will-change: transform; }
         .luz-viva { animation: luz-viva 14s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .foto-viva, .luz-viva { animation: none; }
-        }
       `}</style>
       <div className="foto-viva absolute inset-0">
         <Image
