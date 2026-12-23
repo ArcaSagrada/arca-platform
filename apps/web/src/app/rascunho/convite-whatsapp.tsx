@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { CONVITES, VERSAO_DO_CARTAO } from "../convite/convites";
+import { useEffect, useRef, type MouseEvent } from "react";
+import { CONVITES, linkDoConvite, VERSAO_DO_CARTAO } from "../convite/convites";
 import { endereco, hora } from "./dados";
 import type { useProximoCulto } from "./proximo-culto";
 
 type Prox = ReturnType<typeof useProximoCulto>;
 
-/** Texto do convite, com a formatação do WhatsApp (*negrito* e _itálico_). Sem link (pedido do dono em 23/12/2026). */
+/** Texto do convite, com a formatação do WhatsApp (*negrito* e _itálico_). */
 function textoDoConvite(p: Prox) {
   return [
     "🕊 *Você é nosso convidado!*",
@@ -22,27 +22,16 @@ function textoDoConvite(p: Prox) {
   ].join("\n");
 }
 
-/** O computador só deixa copiar imagem em PNG. */
-async function paraPng(jpg: Blob) {
-  const desenho = await createImageBitmap(jpg);
-  const tela = document.createElement("canvas");
-  tela.width = desenho.width;
-  tela.height = desenho.height;
-  tela.getContext("2d")?.drawImage(desenho, 0, 0);
-  return new Promise<Blob | null>((pronto) => tela.toBlob(pronto, "image/png"));
-}
-
 /**
  * Convite pelo WhatsApp, abaixo da linha do tempo (pedido do dono em 23/12/2026).
- * Manda a imagem do cartão do próximo culto, com o texto como legenda e sem link:
- * - no celular, abre a lista de aplicativos já com a imagem, e a pessoa escolhe o WhatsApp;
- * - no computador, copia o cartão e abre o WhatsApp com o texto, e a pessoa cola a imagem (Ctrl+V).
- * Se o aparelho não deixar, abre o WhatsApp só com o texto.
+ * O cartão do próximo culto precisa ir sempre:
+ * - no celular, abre a lista de aplicativos já com a imagem e o texto, sem link;
+ * - no computador (ou se o aparelho não aceitar a imagem), abre o WhatsApp com o texto e o link curto,
+ *   e é o link que faz o cartão aparecer: o WhatsApp não deixa um site anexar imagem.
  */
 export function ConviteWhatsApp({ proximo }: { proximo: Prox }) {
-  const [aviso, setAviso] = useState("");
   // o cartão já fica baixado: o celular só abre a lista de aplicativos se for na hora do toque
-  const cartao = useRef<{ jpg: File; png: Blob | null } | null>(null);
+  const cartao = useRef<File | null>(null);
   const slug = CONVITES.find((c) => c.nome === proximo?.nome)?.slug;
 
   useEffect(() => {
@@ -54,13 +43,12 @@ export function ConviteWhatsApp({ proximo }: { proximo: Prox }) {
         const r = await fetch(`/convite/${slug}.jpg?v=${VERSAO_DO_CARTAO}`);
         if (!r.ok) return;
         const blob = await r.blob();
-        const jpg = new File([blob], "convite-arca-sagrada.jpg", {
-          type: "image/jpeg",
-        });
-        const png = await paraPng(blob).catch(() => null);
-        if (valendo) cartao.current = { jpg, png };
+        if (valendo)
+          cartao.current = new File([blob], "convite-arca-sagrada.jpg", {
+            type: "image/jpeg",
+          });
       } catch {
-        // sem o cartão, o botão abre o WhatsApp só com o texto
+        // sem o cartão, o botão abre o WhatsApp com o texto e o link curto
       }
     })();
     return () => {
@@ -69,35 +57,20 @@ export function ConviteWhatsApp({ proximo }: { proximo: Prox }) {
   }, [slug]);
 
   const texto = textoDoConvite(proximo);
-  const link = `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
+  const link = `https://api.whatsapp.com/send?text=${encodeURIComponent(`${texto}\n\n${linkDoConvite(proximo?.nome)}`)}`;
 
   async function convidar(e: MouseEvent<HTMLAnchorElement>) {
-    const c = cartao.current;
-    if (!c) return; // segue o link normal, só com o texto
-    const celular = window.matchMedia("(pointer: coarse)").matches;
-    if (celular) {
-      const dados = { files: [c.jpg], text: texto };
-      if (!navigator.canShare?.(dados)) return;
-      e.preventDefault();
-      try {
-        await navigator.share(dados);
-      } catch (erro) {
-        // fechar a lista sem escolher não é erro
-        if ((erro as Error).name !== "AbortError") window.location.href = link;
-      }
-      return;
-    }
-    if (!c.png || !navigator.clipboard?.write) return;
+    const imagem = cartao.current;
+    if (!imagem || !window.matchMedia("(pointer: coarse)").matches) return;
+    const dados = { files: [imagem], text: texto };
+    if (!navigator.canShare?.(dados)) return;
     e.preventDefault();
     try {
-      await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": c.png }),
-      ]);
-      setAviso("Cartão copiado! Na conversa do WhatsApp, cole com Ctrl+V.");
-    } catch {
-      setAviso("");
+      await navigator.share(dados);
+    } catch (erro) {
+      // fechar a lista sem escolher não é erro
+      if ((erro as Error).name !== "AbortError") window.location.href = link;
     }
-    window.open(link, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -130,9 +103,6 @@ export function ConviteWhatsApp({ proximo }: { proximo: Prox }) {
           </span>
         </span>
       </a>
-      <p role="status" className="mt-2 text-center text-sm text-[#7a2420]">
-        {aviso}
-      </p>
     </div>
   );
 }
