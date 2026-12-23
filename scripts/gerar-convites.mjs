@@ -95,7 +95,7 @@ const html = ([, linha1, linha2, nome, dia, horario]) => `<!doctype html>
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #eadcc0;
-    font-family: "DM Sans"; background: radial-gradient(circle at 80% 46%, #93362c 0%, #7a2720 32%, #661e19 66%, #571814 100%); }
+    font-family: "DM Sans"; background: radial-gradient(circle at 80% 46%, #8a3027 0%, #5e1c17 32%, #38100d 66%, #240907 100%); }
   .grade { position: absolute; inset: 0; background-image: radial-gradient(rgba(243,210,122,.2) 1.4px, transparent 1.6px);
     background-size: 26px 26px; mask-image: linear-gradient(100deg, transparent 45%, #000 100%); }
   .aro { position: absolute; left: 930px; top: 292px; border-radius: 50%; transform: translate(-50%, -50%); }
@@ -112,8 +112,8 @@ const html = ([, linha1, linha2, nome, dia, horario]) => `<!doctype html>
   .nome { margin-top: 24px; font-size: 30px; font-weight: 500; }
   .dados { display: flex; gap: 14px; margin-top: 24px; font-family: "Space Grotesk"; font-weight: 600; font-size: 29px; white-space: nowrap; }
   .dados span { padding: 11px 24px 12px; border-radius: 99px; }
-  .dia { background: linear-gradient(#f3d27a, #d3a037); color: #4a1511; }
-  .hora { border: 2px solid rgba(227,178,60,.7); color: #f3d27a; }
+  .dia { background: #e3b23c; color: #3a110e; }
+  .hora { background: rgba(227,178,60,.17); color: #f3d27a; }
   .pe { margin-top: auto; font-size: 21px; color: rgba(234,220,192,.85); }
   .pe b { color: #f3d27a; font-weight: 600; }
 </style></head><body>

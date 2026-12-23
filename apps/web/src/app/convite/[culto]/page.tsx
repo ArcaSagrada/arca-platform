@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { igreja } from "@arca/shared";
 import { DIAS, endereco, hora, MAPA_URL } from "../../rascunho/dados";
-import { CONVITES } from "../convites";
+import { CONVITES, VERSAO_DO_CARTAO } from "../convites";
 
 /** Página que abre quando a pessoa toca no convite recebido pelo WhatsApp. */
 
@@ -26,7 +26,7 @@ async function buscar(params: PageProps<"/convite/[culto]">["params"]) {
     ...convite,
     dia,
     horario: `das ${hora(convite.inicio)} às ${hora(convite.fim)}`,
-    imagem: `/convite/${convite.slug}.jpg`,
+    imagem: `/convite/${convite.slug}.jpg?v=${VERSAO_DO_CARTAO}`,
   };
 }
 
@@ -75,7 +75,8 @@ export default async function Convite({
           width={1200}
           height={630}
           priority
-          sizes="(min-width: 672px) 672px, 100vw"
+          // a imagem já é leve; direto do arquivo, um desenho novo aparece na hora
+          unoptimized
           className="h-auto w-full rounded-2xl shadow-2xl ring-1 ring-arca-mostarda/40"
         />
         <div className="mt-8 text-center">
@@ -97,13 +98,13 @@ export default async function Convite({
               href={MAPA_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-gradient-to-b from-[#f3d27a] to-[#c9962e] px-7 py-3 font-semibold text-[#2b0c0a] transition hover:brightness-110"
+              className="rounded-full bg-arca-mostarda px-7 py-3 font-semibold text-[#2b0c0a] transition hover:brightness-110"
             >
               Como chegar
             </a>
             <Link
               href="/"
-              className="rounded-full border border-arca-mostarda/60 px-7 py-3 font-semibold text-[#f3d27a] transition hover:bg-arca-mostarda/10"
+              className="rounded-full bg-[#2b0c0a]/45 px-7 py-3 font-semibold text-[#f3d27a] transition hover:bg-[#2b0c0a]/65"
             >
               Conhecer a igreja
             </Link>
