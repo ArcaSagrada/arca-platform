@@ -104,6 +104,24 @@ function simulandoCulto() {
   return new URLSearchParams(window.location.search).get("culto") === "agora";
 }
 
+/** Para conferir fora do horário: a página /rascunho/santa-ceia simula a Santa Ceia acontecendo. */
+function simulandoCeia() {
+  return window.location.pathname.replace(/\/$/, "").endsWith("/santa-ceia");
+}
+
+function simularCeia(p: Proximo): Proximo {
+  const duracao =
+    (minutos(SANTA_CEIA.fim) - minutos(SANTA_CEIA.inicio)) * 60_000;
+  return {
+    ...simular({ ...p, fimMs: p.inicioMs + duracao }),
+    nome: SANTA_CEIA.nome,
+    detalhe: undefined,
+    dia: DIAS[0],
+    inicio: SANTA_CEIA.inicio,
+    fim: SANTA_CEIA.fim,
+  };
+}
+
 /** Na simulação, o culto começou há um tempo (cerca de 38% já passou), fixado na primeira vez. */
 let inicioSimulado: number | null = null;
 function simular(p: Proximo): Proximo {
@@ -160,7 +178,8 @@ export function useProximoCulto() {
   useEffect(() => {
     const atualizar = () => {
       const p = calcular();
-      setProximo(simulandoCulto() && p ? simular(p) : p);
+      if (p && simulandoCeia()) setProximo(simularCeia(p));
+      else setProximo(simulandoCulto() && p ? simular(p) : p);
     };
     return aCadaMinuto(atualizar);
   }, []);
@@ -178,35 +197,51 @@ export function FundoCulto() {
   const perto = !!proximo && (proximo.agora || proximo.emBreve);
   // com o ID do canal em dados.ts, na hora do culto a transmissão do YouTube cobre a foto (pedido do dono em 22/12/2026)
   const comVideo = temVideoDoCulto && !!proximo?.agora;
+  // na Santa Ceia, o fundo é a foto do pão e do cálice (enviada pelo dono em 23/12/2026)
+  const ceia = proximo?.nome === SANTA_CEIA.nome;
   return (
     <div
       aria-hidden={!comVideo || undefined}
       className={`absolute inset-0 -z-10 transition-opacity duration-1000 ${proximo?.agora ? "opacity-100" : "opacity-0"}`}
     >
-      {/* Foto de culto do Instagram da igreja (@iemparcasagrada, 10/06/2020), foto inteira (como a original)
-          e com nitidez leve; uso aprovado pelo dono. A foto da Bíblia continua em /fotos/biblia-aberta.jpg. */}
-      {/* Laterais: a própria foto ampliada e desfocada preenche a largura da página */}
-      <Image
-        src="/fotos/culto-igreja-melhorada.jpg"
-        alt=""
-        fill
-        sizes="100vw"
-        loading={perto ? "eager" : "lazy"}
-        fetchPriority={perto ? "high" : "auto"}
-        className="scale-110 object-cover blur-2xl brightness-75"
-      />
-      {/* Foto inteira, na altura da seção, sem cortes, com as bordas suavizadas */}
-      <div className="absolute inset-y-0 left-[43%] aspect-square h-full -translate-x-1/2 [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
+      {ceia ? (
         <Image
-          src="/fotos/culto-igreja-melhorada.jpg"
+          src="/fotos/santa-ceia.jpg"
           alt=""
           fill
-          sizes="(min-width: 768px) 60vw, 100vw"
+          sizes="(max-aspect-ratio: 3/2) 150vh, 100vw"
           loading={perto ? "eager" : "lazy"}
           fetchPriority={perto ? "high" : "auto"}
-          className="object-cover"
+          className="object-cover object-[32%_50%] md:object-[50%_45%]"
         />
-      </div>
+      ) : (
+        <>
+          {/* Foto de culto do Instagram da igreja (@iemparcasagrada, 10/06/2020), foto inteira (como a original)
+          e com nitidez leve; uso aprovado pelo dono. A foto da Bíblia continua em /fotos/biblia-aberta.jpg. */}
+          {/* Laterais: a própria foto ampliada e desfocada preenche a largura da página */}
+          <Image
+            src="/fotos/culto-igreja-melhorada.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            loading={perto ? "eager" : "lazy"}
+            fetchPriority={perto ? "high" : "auto"}
+            className="scale-110 object-cover blur-2xl brightness-75"
+          />
+          {/* Foto inteira, na altura da seção, sem cortes, com as bordas suavizadas */}
+          <div className="absolute inset-y-0 left-[43%] aspect-square h-full -translate-x-1/2 [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
+            <Image
+              src="/fotos/culto-igreja-melhorada.jpg"
+              alt=""
+              fill
+              sizes="(min-width: 768px) 60vw, 100vw"
+              loading={perto ? "eager" : "lazy"}
+              fetchPriority={perto ? "high" : "auto"}
+              className="object-cover"
+            />
+          </div>
+        </>
+      )}
       {comVideo ? (
         <>
           {/* a foto fica embaixo enquanto o vídeo carrega; depois o vídeo cobre tudo */}
@@ -220,6 +255,15 @@ export function FundoCulto() {
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,transparent_55%,rgba(110,33,28,0.35)_100%)]"
           />
+        </>
+      ) : ceia ? (
+        <>
+          {/* a foto é clara: vinho no alto (título), embaixo e no canto direito (frase do culto e rádio); o pão e o cálice ficam à mostra */}
+          <div className="absolute inset-0 bg-[#2b0c0a]/10" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(43,12,10,0.72)_0%,rgba(43,12,10,0.42)_24%,transparent_42%,transparent_74%,rgba(43,12,10,0.55)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(43,12,10,0.7)_0%,rgba(43,12,10,0.3)_22%,transparent_40%)]" />
+          {/* vinho que nasce no canto inferior esquerdo e some perto de "MARCOS 16" na Bíblia (pedido do dono em 23/12/2026) */}
+          <div className="absolute inset-0 bg-[radial-gradient(115%_58%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)] md:bg-[radial-gradient(47%_62%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)]" />
         </>
       ) : (
         <>
@@ -323,6 +367,70 @@ export function ProximoCulto() {
   );
 }
 
+/**
+ * Durante a Santa Ceia: a frase no canto inferior esquerdo, sobre um degradê do vinho para o transparente
+ * (pedido do dono em 23/12/2026; o degradê fica no FundoCulto). Com o vídeo ao vivo no fundo, não aparece.
+ */
+export function FraseDaCeia() {
+  const proximo = useProximoCulto();
+  if (!proximo?.agora || proximo.nome !== SANTA_CEIA.nome || temVideoDoCulto)
+    return null;
+  return (
+    <div className="pointer-events-none absolute bottom-[14.5rem] left-5 text-left font-display leading-[1.1] drop-shadow-[0_1px_6px_rgba(43,12,10,0.85)] md:bottom-[24%] md:left-[5%]">
+      {/* "Revelação com luz", em ciclo (pedido do dono em 23/12/2026): as letras surgem de um desfoque, a segunda linha se abre e um brilho passa por ela
+          (roda mesmo com "Reduzir Movimento" ligado, como os outros efeitos da abertura: decisão do dono) */}
+      <style>{`
+        /* ciclo de 18 s: surge (2,5 s), fica parada na tela com o brilho (cerca de 14 s), some (1,5 s) e logo recomeça */
+        @keyframes ceia-letra {
+          0% { opacity: 0; filter: blur(14px); transform: translateY(0.35em) scale(1.15); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+          6.2%, 88.9% { opacity: 1; filter: blur(0); transform: none; animation-timing-function: ease-in; }
+          93.3%, 100% { opacity: 0; filter: blur(12px); transform: translateY(-0.25em); }
+        }
+        @keyframes ceia-abrir {
+          0%, 5.3% { opacity: 0; filter: blur(0); clip-path: inset(-20% 100% -20% 0); animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1); }
+          13.3%, 90.6% { opacity: 1; filter: blur(0); clip-path: inset(-20% -5% -20% 0); animation-timing-function: ease-in; }
+          96.1%, 100% { opacity: 0; filter: blur(10px); clip-path: inset(-20% -5% -20% 0); }
+        }
+        @keyframes ceia-brilho {
+          0%, 18% { background-position: 100% 0; animation-timing-function: ease-in-out; }
+          39%, 100% { background-position: 0% 0; }
+        }
+        .ceia-letra { display: inline-block; white-space: pre; animation: ceia-letra 18s 500ms infinite both; }
+        .ceia-luz {
+          background: linear-gradient(100deg, #f3d27a 0%, #f3d27a 42%, #fffbea 50%, #f3d27a 58%, #f3d27a 100%) 100% 0 / 300% 100%;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          animation: ceia-abrir 18s 500ms infinite both, ceia-brilho 18s 500ms infinite both;
+        }
+      `}</style>
+      <p>
+        <span className="sr-only">Santa Ceia com o Senhor Jesus</span>
+        <span
+          aria-hidden
+          className="block text-[2.5rem] font-medium text-arca-creme md:text-[clamp(3rem,4.6vw,4.75rem)]"
+        >
+          {[..."Santa Ceia"].map((letra, n) => (
+            <span
+              key={n}
+              className="ceia-letra"
+              style={{ animationDelay: `${500 + n * 90}ms` }}
+            >
+              {letra}
+            </span>
+          ))}
+        </span>
+        <span
+          aria-hidden
+          className="ceia-luz -mt-1 block w-fit py-1 pr-2 text-[1.65rem] italic md:text-[clamp(2rem,3vw,3.1rem)]"
+        >
+          com o Senhor Jesus
+        </span>
+      </p>
+    </div>
+  );
+}
+
 /** Mostra o conteúdo só na hora do culto (por exemplo, o título no topo da seção). */
 export function SoNoCulto({
   children,
@@ -410,11 +518,20 @@ export function BarraDoCulto() {
           <span className="relative size-2 rounded-full bg-[#fff3cf] shadow-[0_0_8px_2px_rgba(243,210,122,0.9)]" />
         </span>
       </div>
-      <div className="mt-2 flex items-center justify-between font-numero text-[11px] text-arca-creme/70 tabular-nums">
+      <div
+        className={`mt-2 flex items-center justify-between font-numero text-[11px] tabular-nums ${
+          // a foto da Santa Ceia é clara: letra mais forte e com sombra
+          proximo.nome === SANTA_CEIA.nome
+            ? "text-arca-creme [text-shadow:0_1px_4px_rgba(20,5,4,0.95),0_0_10px_rgba(20,5,4,0.8)]"
+            : "text-arca-creme/70"
+        }`}
+      >
         <span>{hora(proximo.inicio)}</span>
         <span className="font-semibold tracking-[0.12em] text-arca-creme uppercase">
-          <span className="texto-ouro text-sm">{porcento}%</span> do culto ·{" "}
-          {textoFalta}
+          <span className="texto-ouro text-sm [text-shadow:none]">
+            {porcento}%
+          </span>{" "}
+          do culto · {textoFalta}
         </span>
         <span>{hora(proximo.fim)}</span>
       </div>

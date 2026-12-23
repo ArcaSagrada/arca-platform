@@ -20,6 +20,7 @@ import { BotoesDaTransmissao } from "./transmissao";
 import {
   BarraDoCulto,
   ConteudoForaDoCulto,
+  FraseDaCeia,
   FundoCulto,
   FundoForaDoCulto,
   ProximoCulto,
@@ -89,6 +90,7 @@ export default function Rascunho() {
           />
           <FundoForaDoCulto />
           <FundoCulto />
+          <FraseDaCeia />
           {/* Na hora do culto, o título fica no topo da seção */}
           {/* Título: desce do alto quando a frase do culto termina de se montar no canto */}
           <TituloQueDesce className="absolute inset-x-0 top-[4.25rem] z-10 px-5 md:top-[4.5rem]">
