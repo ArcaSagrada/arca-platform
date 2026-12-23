@@ -137,7 +137,7 @@ function IconeVolume({ mudo }: { mudo: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-5"
+      className="size-6"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -233,6 +233,18 @@ export function RadioFlutuante() {
     const faixa = lista.current[i];
     indice.current = i;
     setFaixaAtual(faixa);
+    // Nome da música e da rádio na tela de bloqueio do celular
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: faixa.titulo || "Rádio Arca Sagrada",
+        artist: faixa.artista || "Igreja Arca Sagrada",
+        album: "Rádio Arca Sagrada",
+        artwork: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+        ],
+      });
+    }
     a.src = faixa.url;
     if (inicio > 0) {
       a.addEventListener(
@@ -263,6 +275,15 @@ export function RadioFlutuante() {
           g.connect(no);
           no.connect(contexto.destination);
           ganho.current = g;
+          // Se o aparelho pausar o som (tela desligada, ligação), tenta voltar.
+          contexto.addEventListener("statechange", () => {
+            if (contexto.state !== "running" && !audio.current?.paused)
+              void contexto.resume().catch(() => {});
+          });
+          document.addEventListener("visibilitychange", () => {
+            if (contexto.state !== "running" && !audio.current?.paused)
+              void contexto.resume().catch(() => {});
+          });
           setAnalisador(no);
         } catch {
           // sem análise: o efeito usa o movimento suave
@@ -288,6 +309,12 @@ export function RadioFlutuante() {
       return;
     }
     setCarregando(true);
+    // iPhone: avisa que é uma rádio (reprodução), para o som continuar
+    // com a tela desligada ou com outro aplicativo aberto.
+    const sessao = (
+      navigator as Navigator & { audioSession?: { type: string } }
+    ).audioSession;
+    if (sessao) sessao.type = "playback";
     // iPhone: só deixa o som começar dentro do próprio toque. Por isso o som é
     // destravado já aqui, antes de esperar a lista de músicas chegar.
     const contexto = ganho.current?.context as AudioContext | undefined;
@@ -395,7 +422,8 @@ export function RadioFlutuante() {
                 type="button"
                 onClick={() => setMudo((m) => !m)}
                 aria-label={mudo ? "Ligar o som" : "Tirar o som"}
-                className="text-arca-creme/80 transition hover:text-arca-mostarda"
+                // Área de toque grande, boa para o dedo
+                className="-mx-1 grid size-9 place-items-center rounded-full text-arca-creme/80 transition hover:text-arca-mostarda"
               >
                 <IconeVolume mudo={mudo || volume === 0} />
               </button>
