@@ -6,7 +6,7 @@ import { cultos, SANTA_CEIA } from "../rascunho/dados";
  */
 const SITE = "https://arcasagrada.org";
 
-/** O WhatsApp guarda o cartão de cada endereço: ao mudar o desenho, aumentar este número para ele buscar o novo. */
+/** Muda o endereço da imagem do cartão: aumentar este número quando o desenho mudar. */
 export const VERSAO_DO_CARTAO = 3;
 
 const montar = (
@@ -35,10 +35,23 @@ export const CONVITES = [
   },
 ];
 
+/**
+ * Endereço curto de cada convite, ex.: arcasagrada.org/quarta (pedido do dono em 23/12/2026).
+ * Quem leva do endereço curto para a página é o "rewrites" do next.config.ts: mudar nos dois lugares.
+ * O WhatsApp guarda o cartão de cada endereço por um tempo: se o desenho mudar, ele pode demorar a mostrar o novo.
+ */
+export const LINK_CURTO: Record<string, string> = {
+  "terca-manha": "terca-manha",
+  "terca-noite": "terca-noite",
+  "quarta-tarde": "quarta",
+  "quinta-noite": "quinta",
+  "domingo-manha": "domingo-manha",
+  "domingo-noite": "domingo-noite",
+  "santa-ceia": "santa-ceia",
+};
+
 /** Endereço do convite do culto com esse nome (ou o do site, se não houver). */
 export function linkDoConvite(nome?: string) {
   const convite = CONVITES.find((c) => c.nome === nome);
-  return convite
-    ? `${SITE}/convite/${convite.slug}?v=${VERSAO_DO_CARTAO}`
-    : SITE;
+  return convite ? `${SITE}/${LINK_CURTO[convite.slug]}` : SITE;
 }

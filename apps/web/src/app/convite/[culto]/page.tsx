@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { igreja } from "@arca/shared";
 import { DIAS, endereco, hora, MAPA_URL } from "../../rascunho/dados";
-import { CONVITES, VERSAO_DO_CARTAO } from "../convites";
+import { CONVITES, LINK_CURTO, VERSAO_DO_CARTAO } from "../convites";
 
 /** Página que abre quando a pessoa toca no convite recebido pelo WhatsApp. */
 
@@ -36,7 +36,7 @@ export async function generateMetadata({
   const c = await buscar(params);
   const title = `Você é nosso convidado! | ${igreja.nome}`;
   const description = `${c.nome}: ${c.dia}, ${c.horario}. Traga quem você ama!`;
-  const url = `/convite/${c.slug}`;
+  const url = `/${LINK_CURTO[c.slug]}`;
   return {
     title: { absolute: title },
     description,

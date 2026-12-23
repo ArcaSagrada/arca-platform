@@ -13,6 +13,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // endereços curtos dos convites (ver LINK_CURTO em src/app/convite/convites.ts)
+  async rewrites() {
+    return [
+      { source: "/quarta", destination: "/convite/quarta-tarde" },
+      { source: "/quinta", destination: "/convite/quinta-noite" },
+      {
+        source:
+          "/:culto(terca-manha|terca-noite|domingo-manha|domingo-noite|santa-ceia)",
+        destination: "/convite/:culto",
+      },
+    ];
+  },
   async headers() {
     return [
       {
