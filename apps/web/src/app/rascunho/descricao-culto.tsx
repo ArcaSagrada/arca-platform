@@ -270,7 +270,11 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
           mistura(1, 0.35 + 0.65 * profundo, naEsfera),
         );
         l.span.style.zIndex = String(Math.round(profundo * 100));
-        l.span.style.transform = `translate(${x - l.w / 2}px, ${y - l.h / 2}px) scale(${escala}) rotate(${giro}rad) rotateY(${giro * 1.6}rad)`;
+        // giro de lado feito em 2D (estreitar a letra), porque o Safari do iPhone
+        // não mostra as letras com giro 3D
+        const lado = Math.cos(giro * 1.6);
+        const ladoX = Math.sign(lado || 1) * Math.max(Math.abs(lado), 0.08);
+        l.span.style.transform = `translate(${x - l.w / 2}px, ${y - l.h / 2}px) scale(${escala}) rotate(${giro}rad) scaleX(${ladoX})`;
       }
       if (t < TOTAL) quadro = requestAnimationFrame(desenhar);
       else {
@@ -315,7 +319,7 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
       <div
         ref={palco}
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-20 overflow-hidden [perspective:800px]"
+        className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
       />
 
       <div
