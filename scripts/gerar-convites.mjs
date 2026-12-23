@@ -111,9 +111,7 @@ const html = ([, linha1, linha2, nome, dia, horario]) => `<!doctype html>
   h1 em { display: block; color: #f3c85a; }
   .nome { margin-top: 24px; font-size: 30px; font-weight: 500; }
   .dados { display: flex; gap: 14px; margin-top: 24px; font-family: "Space Grotesk"; font-weight: 600; font-size: 29px; white-space: nowrap; }
-  .dados span { padding: 11px 24px 12px; border-radius: 99px; }
-  .dia { background: #e3b23c; color: #3a110e; }
-  .hora { background: rgba(227,178,60,.17); color: #f3d27a; }
+  .dados span { padding: 11px 24px 12px; border-radius: 99px; background: rgba(227,178,60,.17); color: #f3d27a; }
   .pe { margin-top: auto; font-size: 21px; color: rgba(234,220,192,.85); }
   .pe b { color: #f3d27a; font-weight: 600; }
 </style></head><body>
@@ -125,7 +123,7 @@ const html = ([, linha1, linha2, nome, dia, horario]) => `<!doctype html>
     <p class="marca"><small>IGREJA</small>Ministério Diadema</p>
     <h1>${linha1}<em>${linha2}</em></h1>
     <p class="nome">${nome}</p>
-    <p class="dados"><span class="dia">${dia}</span><span class="hora">${horario}</span></p>
+    <p class="dados"><span>${dia}</span><span>${horario}</span></p>
     <p class="pe">Você é nosso convidado &nbsp;·&nbsp; <b>arcasagrada.org</b></p>
   </div>
 </body></html>`;
