@@ -184,6 +184,9 @@ export function RadioFlutuante() {
   // Volume pelo próprio som da página (ganho): funciona também no iPhone,
   // onde o navegador não deixa o site mudar o volume do áudio direto.
   const ganho = useRef<GainNode | null>(null);
+  // Enquanto a página troca de música (ou destrava o som), o navegador avisa
+  // "pausou" por um instante: isso não é a pessoa pausando.
+  const trocando = useRef(false);
 
   function aplicarVolume(a: HTMLAudioElement) {
     a.muted = mudo;
@@ -245,6 +248,7 @@ export function RadioFlutuante() {
         ],
       });
     }
+    trocando.current = true;
     a.src = faixa.url;
     if (inicio > 0) {
       a.addEventListener(
@@ -255,7 +259,11 @@ export function RadioFlutuante() {
         { once: true },
       );
     }
-    await a.play();
+    try {
+      await a.play();
+    } finally {
+      trocando.current = false;
+    }
   }
 
   async function ligarDesligar() {
@@ -289,6 +297,24 @@ export function RadioFlutuante() {
           // sem análise: o efeito usa o movimento suave
         }
       }
+      // Pausa e play vindos de fora da página (controle da tela de bloqueio,
+      // fones, ligação): o botão da página acompanha o som de verdade.
+      audio.current.addEventListener("pause", () => {
+        const el = audio.current;
+        if (!el || el.ended || trocando.current) return;
+        setTocando(false);
+        if ("mediaSession" in navigator)
+          navigator.mediaSession.playbackState = "paused";
+      });
+      audio.current.addEventListener("play", () => {
+        const el = audio.current;
+        if (!el || el.src.startsWith("data:") || !el.src) return;
+        setTocando(true);
+        if ("mediaSession" in navigator)
+          navigator.mediaSession.playbackState = "playing";
+        const ctx = ganho.current?.context as AudioContext | undefined;
+        if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
+      });
       audio.current.addEventListener("ended", () => {
         if (lista.current.length === 0 || !audio.current) return;
         // o silêncio do destravamento terminou: não é fim de música
@@ -301,7 +327,9 @@ export function RadioFlutuante() {
     }
     const a = audio.current;
     if (tocando) {
+      trocando.current = true;
       a.pause();
+      trocando.current = false;
       a.removeAttribute("src");
       a.load();
       setTocando(false);
@@ -320,6 +348,7 @@ export function RadioFlutuante() {
     const contexto = ganho.current?.context as AudioContext | undefined;
     if (contexto && contexto.state !== "running") void contexto.resume();
     aplicarVolume(a);
+    trocando.current = true;
     if (RADIO_STREAM_URL === "") {
       a.src = SILENCIO;
       void a.play().catch(() => {});
@@ -345,6 +374,7 @@ export function RadioFlutuante() {
     } catch {
       avisar("Não foi possível tocar a rádio agora.");
     } finally {
+      trocando.current = false;
       setCarregando(false);
     }
   }
