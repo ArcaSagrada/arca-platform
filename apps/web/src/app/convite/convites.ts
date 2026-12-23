@@ -7,7 +7,7 @@ import { cultos, SANTA_CEIA } from "../rascunho/dados";
 const SITE = "https://arcasagrada.org";
 
 /** O WhatsApp guarda o cartão de cada endereço: ao mudar o desenho, aumentar este número para ele buscar o novo. */
-const VERSAO_DO_CARTAO = 2;
+export const VERSAO_DO_CARTAO = 3;
 
 const montar = (
   slug: string,
