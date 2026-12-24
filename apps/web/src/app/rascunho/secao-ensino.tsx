@@ -1,12 +1,14 @@
 "use client";
 
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { cultos, DIAS, hora } from "./dados";
 import { Paralaxe, Surgir } from "./efeito-surgir";
+import { Esfera } from "./esfera";
 
 /**
  * Quarta seção: os ministérios de ensino (pedido do dono em 21/12/2026).
  * Fundo creme claro, "Ensino" gigante ao fundo em parallax, cabeçalho editorial
- * e quatro cartões com número, ícone, público, descrição e destaques.
+ * e cartões com número, ícone, público, descrição e destaques, girando numa esfera (pedido do dono em 24/12/2026).
  * Os textos são sugestões e ainda precisam da confirmação da igreja.
  */
 
@@ -20,6 +22,12 @@ type Ministerio = {
 };
 
 const ICONE = "size-6";
+
+/** "Quinta, das 19h30 às 21h": sai da lista de cultos, para o cartão mudar junto se o horário mudar. */
+function horarioDo(nome: string) {
+  const c = cultos.find((c) => c.nome === nome);
+  return c ? [`${DIAS[c.dia]}, das ${hora(c.inicio)} às ${hora(c.fim)}`] : [];
+}
 
 const ministerios: Ministerio[] = [
   {
@@ -127,13 +135,159 @@ const ministerios: Ministerio[] = [
       </svg>
     ),
   },
+  // cartões 05 e 06: os cultos de ensino da semana (pedido do dono em 24/12/2026)
+  {
+    numero: "05",
+    nome: "Culto de Ensino",
+    publico: "Para firmar a fé",
+    texto:
+      "Uma noite da semana para ouvir, entender e guardar a Palavra, e viver o que ela ensina.",
+    destaques: [
+      ...horarioDo("Culto de Ensino"),
+      "Ensino da Palavra",
+      "Fé firmada na Bíblia",
+    ],
+    icone: (
+      <svg
+        viewBox="0 0 24 24"
+        className={ICONE}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        {/* microfone: a Palavra ensinada */}
+        <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Z" />
+        <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" />
+      </svg>
+    ),
+  },
+  {
+    numero: "06",
+    nome: "Aprendizado na Palavra",
+    publico: "Para quem quer aprender mais",
+    texto:
+      "Um encontro no meio da semana para aprender com a Bíblia aberta, passo a passo.",
+    destaques: [
+      ...horarioDo("Culto de Aprendizado na Palavra"),
+      "Com a Bíblia aberta",
+      "Aprender juntos",
+    ],
+    icone: (
+      <svg
+        viewBox="0 0 24 24"
+        className={ICONE}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        {/* lâmpada: "Lâmpada para os meus pés é tua palavra" */}
+        <path d="M9 17.5c0-2-3-3.6-3-7.5a6 6 0 0 1 12 0c0 3.9-3 5.5-3 7.5H9Z" />
+        <path d="M9.5 21h5" />
+      </svg>
+    ),
+  },
 ];
 
-/** Luz dourada que acompanha o mouse dentro do cartão (sem estado: só variáveis CSS). */
-function moverLuz(e: MouseEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+/*
+ * O vinho é como uma luz parada no meio da tela. A Esfera informa em --longe a distância do cartão até o meio, em
+ * lugares (cada lugar mede 107% do cartão). Nada de mask-image aqui: refeita a cada quadro, ela travava o giro.
+ */
+/** Véu claro, 5 vezes mais largo que o cartão, com uma janela no meio por onde o vinho aparece. Só desliza (leve). */
+const VEU =
+  "linear-gradient(to right, #fffaf0 34.8%, rgb(255 250 240 / 0) 37.2%, rgb(255 250 240 / 0) 62.8%, #fffaf0 65.2%)";
+const VEU_DESLIZA =
+  "translateX(calc(clamp(-1.5, var(--longe, 9), 1.5) * -21.4%))";
+/** As letras trocam de cor onde o vinho já está forte, a 67% do meio da tela: assim há contraste dos dois lados. */
+const LETRAS_CLARAS =
+  "inset(0 max(0%, var(--longe, 9) * 107% - 17%) 0 max(0%, var(--longe, 9) * -107% - 17%))";
+const LETRAS_ESCURAS =
+  "inset(0 max(0%, min(117% + var(--longe, 9) * 107%, 50% - var(--longe, 9) * 9999%)) 0 max(0%, min(117% - var(--longe, 9) * 107%, 50% + var(--longe, 9) * 9999%)))";
+
+/** O que está escrito no cartão, nas cores do cartão claro ou do cartão aceso. */
+function Miolo({ m, aceso = false }: { m: Ministerio; aceso?: boolean }) {
+  const dourado = aceso ? "text-[#ffe19a]" : "text-[#8f5f10]";
+  return (
+    <div
+      aria-hidden={aceso || undefined}
+      style={{ clipPath: aceso ? LETRAS_CLARAS : LETRAS_ESCURAS }}
+      className={`flex flex-col p-7 ${aceso ? "absolute inset-0 text-[#fff4dc]" : "relative flex-1 text-[#541a15]"}`}
+    >
+      {/* número grande, em marca d'água */}
+      <span
+        aria-hidden
+        className={`absolute top-3 right-6 font-display text-[5.5rem] leading-none font-semibold italic ${aceso ? "text-[#f3c85a]/25" : "text-[#b47f1a]/[0.13]"}`}
+      >
+        {Number(m.numero)}
+      </span>
+      <span
+        className={`relative flex size-14 items-center justify-center rounded-2xl ${aceso ? "bg-[#f3c85a] text-[#541a15]" : "bg-[#b47f1a]/[0.12] text-[#8f5f10]"}`}
+      >
+        {m.icone}
+      </span>
+      <p
+        className={`relative mt-5 flex min-h-[2lh] items-end text-[10px] leading-[1.5] font-bold tracking-[0.2em] uppercase ${dourado}`}
+      >
+        {m.publico}
+      </p>
+      <h3 className="relative mt-2 min-h-[2lh] font-display text-[1.7rem] leading-[1.1] font-semibold tracking-tight">
+        {m.nome}
+      </h3>
+      <p className="mt-3 mb-6 text-sm leading-relaxed opacity-90">{m.texto}</p>
+      <ul className="mt-auto space-y-2.5 border-t border-current/15 pt-5 text-sm font-medium">
+        {m.destaques.map((d) => (
+          <li key={d} className="flex items-center gap-2.5">
+            <span
+              className={`grid size-[1.15rem] shrink-0 place-items-center rounded-full ${dourado} ${aceso ? "bg-[#f3c85a]/20" : "bg-[#b47f1a]/15"}`}
+            >
+              <svg
+                viewBox="0 0 12 12"
+                className="size-2.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="m2.5 6.3 2.3 2.2 4.7-5" />
+              </svg>
+            </span>
+            {d}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Cartão claro com o vinho por cima. O vinho é como uma luz parada no meio da tela: enche o cartão do centro, sai pelo
+ * da esquerda e já entra no da direita (pedido do dono em 24/12/2026). Ele também cresce aos poucos até o meio e diminui ao sair (--destaque).
+ */
+function Cartao({ m }: { m: Ministerio }) {
+  return (
+    <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[2rem] border border-[#e6d3a8] bg-[#fffaf0] shadow-[0_14px_34px_-18px_rgba(84,26,21,0.35)] transition-[border-color,box-shadow] duration-1000 ease-out scale-[calc(1+0.09*var(--destaque,0))] in-data-vez:border-[#e3b23c]/70 in-data-vez:shadow-[0_30px_60px_-22px_rgba(103,37,32,0.6)]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(circle_at_85%_5%,rgba(247,210,115,0.45)_0%,transparent_48%),linear-gradient(160deg,#a5473b_0%,#8a352c_50%,#672520_100%)]"
+      >
+        {/* fio dourado no pé: vem junto com o vinho */}
+        <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#e3b23c] via-[#f3d27a] to-[#e3b23c]" />
+        <span
+          style={{ backgroundImage: VEU, transform: VEU_DESLIZA }}
+          className="absolute inset-y-0 -left-[200%] w-[500%] will-change-transform"
+        />
+      </div>
+      <Miolo m={m} />
+      <Miolo m={m} aceso />
+    </article>
+  );
 }
 
 export function SecaoEnsino() {
@@ -179,56 +333,16 @@ export function SecaoEnsino() {
             Escrituras: há um lugar para você aprender e crescer.
           </p>
         </Surgir>
-
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-4 lg:gap-5">
-          {ministerios.map((m, i) => (
-            <li key={m.nome}>
-              <Surgir atraso={i * 120} className="h-full">
-                <article
-                  onMouseMove={moverLuz}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#e9dcc0] bg-white/80 p-7 shadow-[0_2px_10px_-4px_rgba(84,26,21,0.08)] transition duration-500 hover:-translate-y-1.5 hover:border-[#d9a73a]/50 hover:shadow-[0_24px_50px_-20px_rgba(180,127,26,0.3)]"
-                >
-                  {/* luz que segue o mouse */}
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 -z-10 opacity-0 transition duration-500 group-hover:opacity-100 [background:radial-gradient(280px_circle_at_var(--x,50%)_var(--y,0%),rgba(217,167,58,0.10),transparent_70%)]"
-                  />
-                  <div className="flex items-start justify-between">
-                    <span className="flex size-12 items-center justify-center rounded-2xl border border-[#b47f1a]/25 bg-[#b47f1a]/[0.08] text-[#b47f1a] transition duration-500 group-hover:bg-[#b47f1a] group-hover:text-white">
-                      {m.icone}
-                    </span>
-                    <span className="font-numero text-sm font-medium tracking-widest text-[#541a15]/25">
-                      {m.numero}
-                    </span>
-                  </div>
-                  <p className="mt-8 text-[10px] lg:min-h-[2lh] font-semibold tracking-[0.3em] text-[#b47f1a] uppercase">
-                    {m.publico}
-                  </p>
-                  <h3 className="mt-2 font-display text-2xl leading-tight lg:min-h-[2lh] font-semibold text-[#7a2420]">
-                    {m.nome}
-                  </h3>
-                  <p className="mt-3 mb-6 text-sm leading-relaxed text-[#7c2a22]/70">
-                    {m.texto}
-                  </p>
-                  <ul className="mt-auto space-y-2 border-t border-[#541a15]/10 pt-5 text-sm text-[#541a15]/80">
-                    {m.destaques.map((d) => (
-                      <li key={d} className="flex items-center gap-2.5">
-                        <span className="size-1.5 rotate-45 bg-[#b47f1a]/70" />
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
-                  {/* fio dourado que cresce ao passar o mouse */}
-                  <span
-                    aria-hidden
-                    className="absolute bottom-0 left-7 h-0.5 w-10 bg-gradient-to-r from-[#b47f1a] to-transparent transition-all duration-700 group-hover:w-[calc(100%-3.5rem)]"
-                  />
-                </article>
-              </Surgir>
-            </li>
-          ))}
-        </ul>
       </div>
+
+      {/* de ponta a ponta da tela, com os cartões na superfície de uma esfera */}
+      <Surgir className="-mx-5 mt-8 md:mt-12">
+        <Esfera rotulo="Ministérios de ensino">
+          {ministerios.map((m) => (
+            <Cartao key={m.nome} m={m} />
+          ))}
+        </Esfera>
+      </Surgir>
     </section>
   );
 }
