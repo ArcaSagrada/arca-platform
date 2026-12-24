@@ -24,7 +24,7 @@ const COPIAS = [0, 1];
  * - com o mouse em cima do cartão do meio, ela freia, para dar tempo de ler;
  * - dá para girar com o dedo ou com o mouse, para os dois lados; ao soltar, desliza e volta ao passo normal;
  * - fora da tela, não gasta nada;
- * - com "Reduzir Movimento" ligado, não gira sozinha, mas continua dando para girar com o dedo.
+ * - gira também com "Reduzir Movimento" ligado (pedido do dono em 24/12/2026: "no celular o giro nao ficou automatico").
  */
 export function Esfera({
   rotulo,
@@ -41,7 +41,6 @@ export function Esfera({
     const tr = trilho.current;
     if (!cx || !tr) return;
     const temMouse = window.matchMedia("(hover: hover)");
-    const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
     const itens = [...tr.children] as HTMLElement[];
     const cartoes = itens.length / COPIAS.length;
     const volta = cartoes + VAGOS;
@@ -100,7 +99,7 @@ export function Esfera({
       if (!puxando) {
         const lendo =
           temMouse.matches && cx.querySelector("[data-vez]:hover") !== null;
-        const alvo = lendo || semMovimento.matches ? 0 : 1;
+        const alvo = lendo ? 0 : 1;
         andando += (alvo - andando) * Math.min(1, dt * 3);
         impulso *= Math.exp(-dt * 2.5);
         pos += ((andando * pressa()) / PASSO_S + impulso) * dt;
