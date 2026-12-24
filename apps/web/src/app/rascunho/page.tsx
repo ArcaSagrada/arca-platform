@@ -87,7 +87,7 @@ export default function Rascunho() {
           {/* ======================= ABERTURA ======================= */}
           <section
             id="inicio"
-            className="relative isolate overflow-hidden md:pointer-fine:max-h-[max(100svh,32rem)] px-5 pt-12 pb-28 text-center md:pt-16 md:pb-24"
+            className="relative isolate touch-pan-y touch-pinch-zoom overflow-hidden md:pointer-fine:max-h-[max(100svh,32rem)] px-5 pt-12 pb-28 text-center md:pt-16 md:pb-24"
           >
             <div
               aria-hidden

@@ -274,7 +274,7 @@ export function SecaoVersiculo() {
   return (
     <section
       aria-label="Versículo"
-      className="relative -mt-px shrink-0 bg-[#6e211c] px-6 pt-1 pb-4 text-center md:pt-1 md:pb-5"
+      className="relative -mt-px shrink-0 bg-[#6e211c] px-6 pb-4 text-center md:pb-5"
     >
       <style>{`
         @keyframes versiculo-surge { from { opacity: 0; filter: blur(10px); transform: translateY(10px); } }
@@ -287,7 +287,7 @@ export function SecaoVersiculo() {
         aria-hidden
         className={`${VEU_DA_ENTRADA} opacity-0 [#inicio:has([data-veu-da-entrada=sim])+*_&]:opacity-100 [#inicio:has([data-veu-da-entrada=sim])+*_&]:duration-0`}
       />
-      <div className="relative mx-auto grid max-w-3xl items-center">
+      <div className="relative mx-auto grid max-w-3xl items-start">
         {FOTOS.map((foto, i) => {
           const v = VERSICULOS[foto.arquivo];
           if (!v) return null;
@@ -320,6 +320,54 @@ export function SecaoVersiculo() {
   );
 }
 
+/**
+ * Passar o dedo na foto troca de foto (pedido do dono em 24/12/2026), como no Instagram e na
+ * galeria do celular: para a esquerda adianta, para a direita volta.
+ * Para inverter o sentido, basta trocar o sinal de ADIANTA.
+ */
+const ADIANTA: 1 | -1 = -1;
+/** Quanto o dedo precisa andar de lado, em pixels, para valer como troca. */
+const ARRASTO_MINIMO = 45;
+/** Junto das bordas da tela o gesto é do próprio celular (voltar ou avançar a página). */
+const BORDA_DO_CELULAR = 24;
+
+function useDedoNaFoto(ligado: boolean) {
+  useEffect(() => {
+    const area = document.getElementById("inicio");
+    if (!ligado || !area) return;
+    let inicio: { x: number; y: number } | null = null;
+    const comecar = (e: TouchEvent) => {
+      const { clientX: x, clientY: y } = e.touches[0];
+      const naBorda =
+        x < BORDA_DO_CELULAR || x > window.innerWidth - BORDA_DO_CELULAR;
+      // o volume da rádio também se arrasta de lado
+      const noVolume = (e.target as Element).closest("input");
+      inicio = e.touches.length > 1 || naBorda || noVolume ? null : { x, y };
+    };
+    const soltar = (e: TouchEvent) => {
+      if (!inicio) return;
+      const dx = e.changedTouches[0].clientX - inicio.x;
+      const dy = e.changedTouches[0].clientY - inicio.y;
+      inicio = null;
+      // só vale o gesto de lado; rolar a página continua igual
+      if (Math.abs(dx) < ARRASTO_MINIMO || Math.abs(dx) < Math.abs(dy) * 1.5)
+        return;
+      andar(dx > 0 === ADIANTA > 0 ? 1 : -1);
+    };
+    const cancelar = () => {
+      inicio = null;
+    };
+    area.addEventListener("touchstart", comecar, { passive: true });
+    area.addEventListener("touchend", soltar, { passive: true });
+    area.addEventListener("touchcancel", cancelar, { passive: true });
+    return () => {
+      area.removeEventListener("touchstart", comecar);
+      area.removeEventListener("touchend", soltar);
+      area.removeEventListener("touchcancel", cancelar);
+    };
+  }, [ligado]);
+}
+
 const BOTAO =
   "relative grid h-11 cursor-pointer place-items-center rounded-full transition hover:bg-arca-creme/15 active:scale-90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-arca-mostarda";
 
@@ -327,12 +375,14 @@ const BOTAO =
  * Controle do carrossel, no canto inferior esquerdo da abertura (pedido do dono em 24/12/2026): voltar uma foto,
  * pausar ou continuar, e avançar. O anel dourado mostra quanto falta para a próxima foto.
  * Mesmo vidro da barra do topo: sem cor, só embaçado (pedido do dono em 24/12/2026).
+ * No celular as setas não aparecem (só para leitor de tela): troca-se de foto passando o dedo; fica o botão de pausa.
  * Some durante o culto e enquanto a abertura se monta. No celular, com a rádio ligada (ela fica mais larga),
  * o controle sobe para não ficar embaixo dela.
  */
 export function ControleDoCarrossel({ escondido }: { escondido: boolean }) {
   const { atual, tocando } = useCarrossel();
   const montada = useFraseMontada();
+  useDedoNaFoto(montada && !escondido);
   if (escondido) return null;
   return (
     <div
@@ -346,7 +396,7 @@ export function ControleDoCarrossel({ escondido }: { escondido: boolean }) {
         onClick={() => andar(-1)}
         aria-label="Foto anterior"
         title="Foto anterior"
-        className={`${BOTAO} w-10`}
+        className={`${BOTAO} w-10 max-md:sr-only`}
       >
         <Seta d="M14.5 5.5 8 12l6.5 6.5" />
       </button>
@@ -399,7 +449,7 @@ export function ControleDoCarrossel({ escondido }: { escondido: boolean }) {
         onClick={() => andar(1)}
         aria-label="Próxima foto"
         title="Próxima foto"
-        className={`${BOTAO} w-10`}
+        className={`${BOTAO} w-10 max-md:sr-only`}
       >
         <Seta d="M9.5 5.5 16 12l-6.5 6.5" />
       </button>
