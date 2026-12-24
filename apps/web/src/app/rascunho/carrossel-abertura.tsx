@@ -274,7 +274,7 @@ export function SecaoVersiculo() {
   return (
     <section
       aria-label="Versículo"
-      className="relative bg-[#6e211c] px-6 pt-1 pb-4 text-center md:pt-1 md:pb-5"
+      className="relative -mt-px shrink-0 bg-[#6e211c] px-6 pt-1 pb-4 text-center md:pt-1 md:pb-5"
     >
       <style>{`
         @keyframes versiculo-surge { from { opacity: 0; filter: blur(10px); transform: translateY(10px); } }
