@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useFraseMontada } from "./frase-montada";
 import { VEU_DA_ENTRADA } from "./veu-da-entrada";
 import { VERSICULOS } from "./versiculos-das-fotos";
@@ -331,24 +337,50 @@ const ARRASTO_MINIMO = 45;
 /** Junto das bordas da tela o gesto é do próprio celular (voltar ou avançar a página). */
 const BORDA_DO_CELULAR = 24;
 
-function useDedoNaFoto(ligado: boolean) {
+/** Dois toques rápidos na foto param ou continuam a troca automática (pedido do dono em 24/12/2026). */
+const ENTRE_TOQUES_MS = 350;
+/** O dedo pode tremer até estes pixels e ainda valer como toque. */
+const TREMIDA = 12;
+
+function useDedoNaFoto(ligado: boolean, aoDoisToques: () => void) {
   useEffect(() => {
     const area = document.getElementById("inicio");
     if (!ligado || !area) return;
-    let inicio: { x: number; y: number } | null = null;
+    let inicio: { x: number; y: number; quando: number } | null = null;
+    let toque: { x: number; y: number; quando: number } | null = null;
     const comecar = (e: TouchEvent) => {
       const { clientX: x, clientY: y } = e.touches[0];
       const naBorda =
         x < BORDA_DO_CELULAR || x > window.innerWidth - BORDA_DO_CELULAR;
       // o volume da rádio também se arrasta de lado
       const noVolume = (e.target as Element).closest("input");
-      inicio = e.touches.length > 1 || naBorda || noVolume ? null : { x, y };
+      inicio =
+        e.touches.length > 1 || naBorda || noVolume
+          ? null
+          : { x, y, quando: performance.now() };
     };
     const soltar = (e: TouchEvent) => {
       if (!inicio) return;
-      const dx = e.changedTouches[0].clientX - inicio.x;
-      const dy = e.changedTouches[0].clientY - inicio.y;
+      const { clientX: x, clientY: y } = e.changedTouches[0];
+      const dx = x - inicio.x;
+      const dy = y - inicio.y;
+      const agora = performance.now();
+      const demorou = agora - inicio.quando > ENTRE_TOQUES_MS;
       inicio = null;
+      if (Math.hypot(dx, dy) <= TREMIDA) {
+        const emBotao = (e.target as Element).closest("button, a");
+        if (demorou || emBotao) toque = null;
+        else if (
+          toque &&
+          agora - toque.quando <= ENTRE_TOQUES_MS &&
+          Math.hypot(x - toque.x, y - toque.y) <= 40
+        ) {
+          toque = null;
+          aoDoisToques();
+        } else toque = { x, y, quando: agora };
+        return;
+      }
+      toque = null;
       // só vale o gesto de lado; rolar a página continua igual
       if (Math.abs(dx) < ARRASTO_MINIMO || Math.abs(dx) < Math.abs(dy) * 1.5)
         return;
@@ -356,6 +388,7 @@ function useDedoNaFoto(ligado: boolean) {
     };
     const cancelar = () => {
       inicio = null;
+      toque = null;
     };
     area.addEventListener("touchstart", comecar, { passive: true });
     area.addEventListener("touchend", soltar, { passive: true });
@@ -365,7 +398,7 @@ function useDedoNaFoto(ligado: boolean) {
       area.removeEventListener("touchend", soltar);
       area.removeEventListener("touchcancel", cancelar);
     };
-  }, [ligado]);
+  }, [ligado, aoDoisToques]);
 }
 
 const BOTAO =
@@ -375,85 +408,125 @@ const BOTAO =
  * Controle do carrossel, no canto inferior esquerdo da abertura (pedido do dono em 24/12/2026): voltar uma foto,
  * pausar ou continuar, e avançar. O anel dourado mostra quanto falta para a próxima foto.
  * Mesmo vidro da barra do topo: sem cor, só embaçado (pedido do dono em 24/12/2026).
- * No celular as setas não aparecem (só para leitor de tela): troca-se de foto passando o dedo; fica o botão de pausa.
- * Some durante o culto e enquanto a abertura se monta. No celular, com a rádio ligada (ela fica mais larga),
- * o controle sobe para não ficar embaixo dela.
+ * Some durante o culto e enquanto a abertura se monta. No celular o controle não aparece (só para leitor de tela):
+ * passa-se o dedo para trocar de foto, e dois toques rápidos param ou continuam (pedido do dono em 24/12/2026).
  */
 export function ControleDoCarrossel({ escondido }: { escondido: boolean }) {
   const { atual, tocando } = useCarrossel();
   const montada = useFraseMontada();
-  useDedoNaFoto(montada && !escondido);
+  const [avisos, setAvisos] = useState(0);
+  const pararOuContinuar = useCallback(() => {
+    mudar({ tocando: !estado.tocando });
+    setAvisos((n) => n + 1);
+  }, []);
+  useDedoNaFoto(montada && !escondido, pararOuContinuar);
   if (escondido) return null;
   return (
-    <div
-      role="group"
-      aria-label="Fotos da igreja"
-      className={`absolute bottom-4 left-4 z-10 flex origin-bottom-left items-center rounded-full text-arca-creme ring-1 ring-arca-creme/15 backdrop-blur-[10px] [&_svg]:drop-shadow-[0_1px_3px_rgba(43,12,10,0.85)] transition-[opacity,bottom] duration-1000 max-md:[#inicio:has(button[aria-pressed=true])_&]:bottom-[9.75rem] max-[359px]:scale-75 md:bottom-6 md:left-6 ${montada ? "opacity-100" : "invisible opacity-0"}`}
-    >
-      <style>{`@keyframes anel-do-tempo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }`}</style>
-      <button
-        type="button"
-        onClick={() => andar(-1)}
-        aria-label="Foto anterior"
-        title="Foto anterior"
-        className={`${BOTAO} w-10 max-md:sr-only`}
-      >
-        <Seta d="M14.5 5.5 8 12l6.5 6.5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => mudar({ tocando: !tocando })}
-        aria-label={tocando ? "Pausar as fotos" : "Continuar as fotos"}
-        title={tocando ? "Pausar as fotos" : "Continuar as fotos"}
-        className={`${BOTAO} w-11`}
-      >
-        <svg
+    <>
+      {/* resposta aos dois toques: o símbolo aparece no meio da foto e some */}
+      {avisos > 0 && (
+        <span
+          key={avisos}
           aria-hidden
-          viewBox="0 0 44 44"
-          className="absolute inset-0 size-full -rotate-90 fill-none"
+          className="aviso-do-toque pointer-events-none absolute top-1/2 left-1/2 z-10 grid size-16 place-items-center rounded-full bg-[#2b0c0a]/55 text-arca-creme"
         >
-          <circle
-            cx="22"
-            cy="22"
-            r="17"
-            strokeWidth="1.5"
-            className="stroke-arca-mostarda/30"
-          />
-          {tocando && (
+          <style>{`
+          .aviso-do-toque { animation: aviso-do-toque 900ms ease-out both; }
+          @keyframes aviso-do-toque {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+            20%, 60% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); }
+          }
+        `}</style>
+          <PausaOuContinua pausa={!tocando} className="size-7" />
+        </span>
+      )}
+      <div
+        role="group"
+        aria-label="Fotos da igreja"
+        className={`absolute bottom-4 left-4 z-10 flex origin-bottom-left items-center rounded-full text-arca-creme ring-1 ring-arca-creme/15 backdrop-blur-[10px] [&_svg]:drop-shadow-[0_1px_3px_rgba(43,12,10,0.85)] transition-opacity duration-1000 max-md:sr-only md:bottom-6 md:left-6 ${montada ? "opacity-100" : "invisible opacity-0"}`}
+      >
+        <style>{`@keyframes anel-do-tempo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }`}</style>
+        <button
+          type="button"
+          onClick={() => andar(-1)}
+          aria-label="Foto anterior"
+          title="Foto anterior"
+          className={`${BOTAO} w-10`}
+        >
+          <Seta d="M14.5 5.5 8 12l6.5 6.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => mudar({ tocando: !tocando })}
+          aria-label={tocando ? "Pausar as fotos" : "Continuar as fotos"}
+          title={tocando ? "Pausar as fotos" : "Continuar as fotos"}
+          className={`${BOTAO} w-11`}
+        >
+          <svg
+            aria-hidden
+            viewBox="0 0 44 44"
+            className="absolute inset-0 size-full -rotate-90 fill-none"
+          >
             <circle
-              key={`${atual}-${montada}`}
               cx="22"
               cy="22"
               r="17"
-              strokeWidth="2"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray="100 100"
-              className="stroke-arca-mostarda"
-              style={{
-                animation: `anel-do-tempo ${tempoDaFoto(atual)}ms linear both`,
-              }}
+              strokeWidth="1.5"
+              className="stroke-arca-mostarda/30"
             />
-          )}
-        </svg>
-        <svg aria-hidden viewBox="0 0 24 24" className="size-4 fill-current">
-          {tocando ? (
-            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
-          ) : (
-            <path d="M8 4.8v14.4L19.5 12z" />
-          )}
-        </svg>
-      </button>
-      <button
-        type="button"
-        onClick={() => andar(1)}
-        aria-label="Próxima foto"
-        title="Próxima foto"
-        className={`${BOTAO} w-10 max-md:sr-only`}
-      >
-        <Seta d="M9.5 5.5 16 12l-6.5 6.5" />
-      </button>
-    </div>
+            {tocando && (
+              <circle
+                key={`${atual}-${montada}`}
+                cx="22"
+                cy="22"
+                r="17"
+                strokeWidth="2"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray="100 100"
+                className="stroke-arca-mostarda"
+                style={{
+                  animation: `anel-do-tempo ${tempoDaFoto(atual)}ms linear both`,
+                }}
+              />
+            )}
+          </svg>
+          <PausaOuContinua pausa={tocando} className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => andar(1)}
+          aria-label="Próxima foto"
+          title="Próxima foto"
+          className={`${BOTAO} w-10`}
+        >
+          <Seta d="M9.5 5.5 16 12l-6.5 6.5" />
+        </button>
+      </div>
+    </>
+  );
+}
+
+function PausaOuContinua({
+  pausa,
+  className,
+}: {
+  pausa: boolean;
+  className: string;
+}) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className={`fill-current ${className}`}
+    >
+      {pausa ? (
+        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+      ) : (
+        <path d="M8 4.8v14.4L19.5 12z" />
+      )}
+    </svg>
   );
 }
 
