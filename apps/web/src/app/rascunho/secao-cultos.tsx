@@ -238,7 +238,7 @@ const ehProximo = (c: Culto, proxDia?: Culto) =>
  * Linha do tempo na horizontal (escolhida pelo dono em 21/12/2026):
  * uma linha dourada atravessa a seção, com um ponto por culto, de terça a domingo.
  * Os cultos alternam: um em cima da linha, o seguinte embaixo (pedido do dono em 21/12/2026).
- * No computador, os 6 cultos ficam lado a lado; no celular, a linha gira como uma roleta na horizontal:
+ * No computador, todos os cultos ficam lado a lado; no celular, a linha gira como uma roleta na horizontal:
  * o culto do centro fica de frente e os dos lados se inclinam e somem aos poucos (pedido do dono em 21/12/2026).
  */
 function ItemLinha({

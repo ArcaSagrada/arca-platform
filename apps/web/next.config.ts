@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
       { source: "/quinta", destination: "/convite/quinta-noite" },
       {
         source:
-          "/:culto(terca-manha|terca-noite|domingo-manha|domingo-noite|santa-ceia)",
+          "/:culto(terca-manha|terca-noite|quarta-noite|domingo-manha|domingo-noite|santa-ceia)",
         destination: "/convite/:culto",
       },
     ];

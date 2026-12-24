@@ -35,8 +35,8 @@ const FAIXAS: Faixa[] = [
   },
   {
     dia: 3,
-    rotulo: "Quarta-feira · Campanha de Oração",
-    titulo: ["Uma pausa", "na sua tarde."],
+    rotulo: "Quarta-feira · Campanha de Oração e Aprendizado",
+    titulo: ["Uma pausa", "na sua quarta."],
     fundo: "from-[#eadcc0] via-[#eadcc0] via-75% to-[#e6cf9f]",
     texto: "text-[#541a15]",
     suave: "text-[#8f5f10]",

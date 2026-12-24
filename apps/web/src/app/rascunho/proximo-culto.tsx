@@ -139,6 +139,15 @@ function cultoSimulado() {
   const pagina = window.location.pathname.replace(/\/$/, "");
   if (pagina.endsWith("/escola-dominical")) return ESCOLA_DOMINICAL;
   if (pagina.endsWith("/culto-de-adoracao")) return CULTO_DE_ADORACAO;
+  // /rascunho?nome=manha (ou tarde, noite, ensino...): o próximo culto com essa palavra no nome; serve junto com culto=agora
+  const nome = new URLSearchParams(window.location.search).get("nome");
+  const simples = (t: string) =>
+    t
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  if (nome)
+    return cultos.find((c) => simples(c.nome).includes(simples(nome)))?.nome;
 }
 
 function simularCeia(p: Proximo): Proximo {

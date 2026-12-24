@@ -9,8 +9,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useFraseMontada } from "./frase-montada";
-import { VEU_DA_ENTRADA } from "./veu-da-entrada";
-import { VERSICULOS } from "./versiculos-das-fotos";
 
 /**
  * Fotos do carrossel da abertura, na ordem em que aparecem (enviadas pelo dono em 24/12/2026).
@@ -32,7 +30,7 @@ export type Regua = {
   /** O próximo culto é o Culto de Adoração a Deus (no domingo da Santa Ceia, vale a Santa Ceia). */
   adoracao: boolean;
 };
-const FOTOS: Foto[] = [
+export const FOTOS: Foto[] = [
   { arquivo: "igreja-cheia", posicao: "68% 0%" },
   // só entra na semana da Santa Ceia, com a frase, os efeitos e as cores dela (pedido do dono em 24/12/2026)
   { arquivo: "santa-ceia", posicao: "", regua: "ceia" },
@@ -62,11 +60,13 @@ const tempoDaFoto = (i: number) =>
   FOTOS[i].regua === "ceia" ? TROCA_CEIA_MS : TROCA_MS;
 
 /** Duração do embaçado: suave na troca automática, mais rápida quando a pessoa usa as setas. */
-const EMBACADO_MS = 2600;
-const EMBACADO_RAPIDO_MS = 1300;
+export const EMBACADO_MS = 2600;
+export const EMBACADO_RAPIDO_MS = 1300;
 
 /* Estado do carrossel, dividido entre as fotos (no fundo) e o controle (por cima). */
 type Estado = {
+  /** A primeira foto certa já foi escolhida (depende do próximo culto). */
+  pronta: boolean;
   atual: number;
   anterior: number;
   /** Foto pedida pelas setas, esperando carregar ou a troca em andamento terminar. */
@@ -76,6 +76,7 @@ type Estado = {
   regua: Regua;
 };
 const INICIAL: Estado = {
+  pronta: false,
   atual: 0,
   anterior: -1,
   pedida: null,
@@ -177,6 +178,7 @@ export function CarrosselDaAbertura({
     const doCulto = escola ? "escola" : adoracao ? "adoracao" : null;
     if (pronto && !chegou.current) {
       chegou.current = true;
+      mudar({ pronta: true });
       if (doCulto && estado.atual === 0 && estado.anterior === -1)
         mudar({ atual: FOTOS.findIndex((f) => f.regua === doCulto) });
     }
@@ -256,73 +258,6 @@ export function CarrosselDaAbertura({
         );
       })}
     </div>
-  );
-}
-
-/** Foto de onde vem o versículo: a que está na tela ou, se ela não tem (as da régua), a anterior que tem. */
-function fotoDoVersiculo(i: number) {
-  if (i < 0) return -1;
-  let n = i;
-  while (!VERSICULOS[FOTOS[n].arquivo])
-    n = (n - 1 + FOTOS.length) % FOTOS.length;
-  return n;
-}
-
-/**
- * Faixa vinho entre a abertura e os cultos, com o versículo da foto que está na tela (pedido do dono em 24/12/2026;
- * antes o versículo ficava sobre a foto). A cor é a mesma do degradê do pé da foto, para as duas se unirem sem corte.
- * Todos os versículos ocupam o mesmo lugar: a altura é a do maior, e a página não pula quando eles trocam.
- */
-export function SecaoVersiculo() {
-  const { atual, anterior } = useCarrossel();
-  const naTela = fotoDoVersiculo(atual);
-  const saindo = fotoDoVersiculo(anterior);
-  return (
-    <section
-      aria-label="Versículo"
-      className="relative -mt-px shrink-0 bg-[#6e211c] px-6 pb-4 text-center md:pb-5"
-    >
-      <style>{`
-        @keyframes versiculo-surge { from { opacity: 0; filter: blur(10px); transform: translateY(10px); } }
-        @keyframes versiculo-sai { to { opacity: 0; filter: blur(8px); } }
-        .versiculo-surge { animation: versiculo-surge 1.4s 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
-        .versiculo-sai { animation: versiculo-sai 0.7s ease-in both; }
-      `}</style>
-      {/* o véu escuro da entrada continua por cima da faixa e some junto com o da foto */}
-      <div
-        aria-hidden
-        className={`${VEU_DA_ENTRADA} opacity-0 [#inicio:has([data-veu-da-entrada=sim])+*_&]:opacity-100 [#inicio:has([data-veu-da-entrada=sim])+*_&]:duration-0`}
-      />
-      <div className="relative mx-auto grid max-w-3xl items-start">
-        {FOTOS.map((foto, i) => {
-          const v = VERSICULOS[foto.arquivo];
-          if (!v) return null;
-          return (
-            <figure
-              key={foto.arquivo}
-              aria-hidden={i !== naTela || undefined}
-              data-versiculo={i === naTela ? "atual" : undefined}
-              className={`[grid-area:1/1] ${i === naTela ? "versiculo-surge" : i === saindo ? "versiculo-sai" : "invisible"}`}
-            >
-              <blockquote className="font-display text-[1.05rem] leading-snug text-balance text-arca-creme italic md:text-2xl md:leading-snug">
-                {v.texto}
-              </blockquote>
-              <figcaption className="mt-2 flex items-center justify-center gap-3 font-numero text-xs font-semibold tracking-wide text-arca-mostarda md:text-sm">
-                <span
-                  aria-hidden
-                  className="h-px w-8 bg-gradient-to-r from-transparent to-arca-mostarda"
-                />
-                {v.referencia}
-                <span
-                  aria-hidden
-                  className="h-px w-8 bg-gradient-to-l from-transparent to-arca-mostarda"
-                />
-              </figcaption>
-            </figure>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 

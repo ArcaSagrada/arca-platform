@@ -80,6 +80,12 @@ export const cultos: Culto[] = [
     nome: "Tarde com Deus com Propósito",
     detalhe: "Campanha de Oração",
   },
+  {
+    dia: 3,
+    inicio: "19:30",
+    fim: "21:00",
+    nome: "Culto de Aprendizado na Palavra",
+  },
   { dia: 4, inicio: "19:30", fim: "21:00", nome: "Culto de Ensino" },
 ];
 

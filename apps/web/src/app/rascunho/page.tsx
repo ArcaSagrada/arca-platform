@@ -9,7 +9,7 @@ import {
   TituloQueDesce,
 } from "./descricao-culto";
 import { BarraTopo } from "./barra-topo";
-import { SecaoVersiculo } from "./carrossel-abertura";
+import { SecaoVersiculo } from "./secao-versiculo";
 import { MenuLateral } from "./menu-lateral";
 import { RadioFlutuante } from "./radio-flutuante";
 import { SecaoCultos } from "./secao-cultos";
