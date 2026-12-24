@@ -216,32 +216,34 @@ function Miolo({ m, aceso = false }: { m: Ministerio; aceso?: boolean }) {
     <div
       aria-hidden={aceso || undefined}
       style={{ clipPath: aceso ? LETRAS_CLARAS : LETRAS_ESCURAS }}
-      className={`flex flex-col p-7 ${aceso ? "absolute inset-0 text-[#fff4dc]" : "relative flex-1 text-[#541a15]"}`}
+      className={`flex flex-col p-5 ${aceso ? "absolute inset-0 text-[#fff4dc]" : "relative flex-1 text-[#541a15]"}`}
     >
       {/* número grande, em marca d'água */}
       <span
         aria-hidden
-        className={`absolute top-3 right-6 font-display text-[5.5rem] leading-none font-semibold italic ${aceso ? "text-[#f3c85a]/25" : "text-[#b47f1a]/[0.13]"}`}
+        className={`absolute top-0.5 right-4 font-display text-[3.75rem] leading-none font-semibold italic ${aceso ? "text-[#f3c85a]/25" : "text-[#b47f1a]/[0.13]"}`}
       >
         {Number(m.numero)}
       </span>
       <span
-        className={`relative flex size-14 items-center justify-center rounded-2xl ${aceso ? "bg-[#f3c85a] text-[#541a15]" : "bg-[#b47f1a]/[0.12] text-[#8f5f10]"}`}
+        className={`relative flex size-10 items-center justify-center rounded-xl ${aceso ? "bg-[#f3c85a] text-[#541a15]" : "bg-[#b47f1a]/[0.12] text-[#8f5f10]"}`}
       >
         {m.icone}
       </span>
       <p
-        className={`relative mt-5 flex min-h-[2lh] items-end text-[10px] leading-[1.5] font-bold tracking-[0.2em] uppercase ${dourado}`}
+        className={`relative mt-2.5 flex min-h-[2lh] items-end text-[10px] leading-[1.35] font-bold tracking-[0.1em] uppercase ${dourado}`}
       >
         {m.publico}
       </p>
-      <h3 className="relative mt-2 min-h-[2lh] font-display text-[1.7rem] leading-[1.1] font-semibold tracking-tight">
+      <h3 className="relative mt-1.5 min-h-[2lh] font-display text-[1.25rem] leading-[1.1] font-semibold tracking-tight">
         {m.nome}
       </h3>
-      <p className="mt-3 mb-6 text-sm leading-relaxed opacity-90">{m.texto}</p>
-      <ul className="mt-auto space-y-2.5 border-t border-current/15 pt-5 text-sm font-medium">
+      <p className="mt-1.5 mb-3 text-[12.5px] leading-[1.45] opacity-90">
+        {m.texto}
+      </p>
+      <ul className="mt-auto space-y-1 border-t border-current/15 pt-3 text-[12.5px] font-medium">
         {m.destaques.map((d) => (
-          <li key={d} className="flex items-center gap-2.5">
+          <li key={d} className="flex items-center gap-1.5 tracking-[-0.01em]">
             <span
               className={`grid size-[1.15rem] shrink-0 place-items-center rounded-full ${dourado} ${aceso ? "bg-[#f3c85a]/20" : "bg-[#b47f1a]/15"}`}
             >
@@ -272,7 +274,7 @@ function Miolo({ m, aceso = false }: { m: Ministerio; aceso?: boolean }) {
  */
 function Cartao({ m }: { m: Ministerio }) {
   return (
-    <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[2rem] border border-[#e6d3a8] bg-[#fffaf0] shadow-[0_14px_34px_-18px_rgba(84,26,21,0.35)] transition-[border-color,box-shadow] duration-1000 ease-out scale-[calc(1+0.09*var(--destaque,0))] in-data-vez:border-[#e3b23c]/70 in-data-vez:shadow-[0_30px_60px_-22px_rgba(103,37,32,0.6)]">
+    <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[1.45rem] border border-[#e6d3a8] bg-[#fffaf0] shadow-[0_14px_34px_-18px_rgba(84,26,21,0.35)] transition-[border-color,box-shadow] duration-1000 ease-out scale-[calc(1+0.09*var(--destaque,0))] in-data-vez:border-[#e3b23c]/70 in-data-vez:shadow-[0_30px_60px_-22px_rgba(103,37,32,0.6)]">
       <div
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(circle_at_85%_5%,rgba(247,210,115,0.45)_0%,transparent_48%),linear-gradient(160deg,#a5473b_0%,#8a352c_50%,#672520_100%)]"

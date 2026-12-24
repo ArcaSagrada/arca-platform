@@ -166,7 +166,7 @@ export function Esfera({
             <li
               key={`${copia}-${i}`}
               aria-hidden={copia > 0 || undefined}
-              className="invisible w-[16.5rem] [grid-area:1/1] will-change-transform md:w-[17.5rem]"
+              className="invisible w-[13.5rem] [grid-area:1/1] will-change-transform"
             >
               {cartao}
             </li>
