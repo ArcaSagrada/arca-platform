@@ -383,7 +383,10 @@ export function RadioFlutuante() {
   const mostrarControles = tocando || emCulto;
 
   return (
-    <div className="absolute right-4 bottom-4 z-10 flex origin-bottom-right scale-[0.85] flex-col items-end gap-2 md:right-6 md:bottom-6">
+    // no celular, fora do culto, a rádio sobe para o versículo ficar no pé da foto (pedido do dono em 24/12/2026)
+    <div
+      className={`absolute right-4 ${emCulto ? "bottom-4" : "bottom-[8.5rem]"} z-10 flex origin-bottom-right scale-[0.85] flex-col items-end gap-2 md:right-6 md:bottom-6`}
+    >
       {aviso && (
         <p
           role="status"

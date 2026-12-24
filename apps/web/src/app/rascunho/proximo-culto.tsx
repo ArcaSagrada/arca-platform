@@ -493,7 +493,7 @@ export function FraseDaCeia() {
       onTransitionEnd={(e) => {
         if (e.target === e.currentTarget && !naFoto) setMostrando(false);
       }}
-      className={`${aoVivo ? "" : "ceia-unica"} ${aoVivo || naFoto ? "" : "opacity-0 blur-md"} transition-[opacity,filter] duration-700 pointer-events-none absolute bottom-[14.5rem] left-5 text-left font-display leading-[1.1] drop-shadow-[0_1px_6px_rgba(43,12,10,0.85)] md:bottom-[24%] md:left-[5%]`}
+      className={`${aoVivo ? "" : "ceia-unica"} ${aoVivo || naFoto ? "" : "opacity-0 blur-md"} transition-[opacity,filter] duration-700 pointer-events-none absolute ${aoVivo ? "bottom-[14.5rem]" : "bottom-6"} left-5 text-left font-display leading-[1.1] drop-shadow-[0_1px_6px_rgba(43,12,10,0.85)] md:bottom-[24%] md:left-[5%]`}
     >
       {/* "Revelação com luz", em ciclo (pedido do dono em 23/12/2026): as letras surgem de um desfoque, a segunda linha se abre e um brilho passa por ela
           (roda mesmo com "Reduzir Movimento" ligado, como os outros efeitos da abertura: decisão do dono) */}

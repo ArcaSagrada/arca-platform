@@ -323,7 +323,7 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
         ref={caixa}
         className={`absolute z-10 [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] ${t(
           `descricao-culto-entrada left-[6.5%] max-w-[min(87vw,46rem)] text-left ${culto.agora ? "top-[42%]" : "top-[20%]"}`,
-          "right-4 bottom-[4.5rem] max-w-md pr-2 text-right md:right-6 md:bottom-[5.25rem]",
+          `right-4 ${culto.agora ? "bottom-[4.5rem]" : "bottom-[12rem]"} max-w-md pr-2 text-right md:right-6 md:bottom-[5.25rem]`,
         )} ${fase === "viagem" ? "opacity-0" : ""}`}
       >
         <div
@@ -382,7 +382,7 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
 /** Dia e horário da próxima Santa Ceia, acima da rádio, enquanto a foto dela está no carrossel. */
 function DiaDaSantaCeia() {
   return (
-    <div className="absolute right-4 bottom-[4.5rem] z-[6] max-w-md animate-[dia-da-ceia_900ms_600ms_ease-out_both] pr-2 text-right [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] md:right-6 md:bottom-[5.25rem]">
+    <div className="absolute right-4 bottom-[12rem] z-[6] max-w-md animate-[dia-da-ceia_900ms_600ms_ease-out_both] pr-2 text-right [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] md:right-6 md:bottom-[5.25rem]">
       <style>{`@keyframes dia-da-ceia { from { opacity: 0; transform: translateY(6px); } }`}</style>
       {/* sombra vinho atrás do bloco: a letra continua legível sobre o pão, que é claro */}
       <span

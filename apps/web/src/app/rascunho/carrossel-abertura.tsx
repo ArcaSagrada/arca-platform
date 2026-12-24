@@ -254,6 +254,7 @@ export function CarrosselDaAbertura({
 
 /**
  * Versículo da foto que está na tela (pedido do dono em 24/12/2026), no canto inferior esquerdo.
+ * No celular fica no pé da foto, embaixo do próximo culto e da rádio.
  * Surge depois que a foto desembaça e sai junto com ela. A foto da Santa Ceia não tem: ali o destaque é a frase dela.
  */
 export function VersiculoDaFoto({ escondido }: { escondido: boolean }) {
@@ -284,7 +285,7 @@ export function VersiculoDaFoto({ escondido }: { escondido: boolean }) {
           <figure
             key={i}
             aria-hidden={i !== atual || undefined}
-            className={`${i === atual ? "versiculo-surge" : "versiculo-sai"} absolute right-5 bottom-[9.25rem] left-5 [text-shadow:0_1px_3px_rgba(43,12,10,0.95),0_0_12px_rgba(43,12,10,0.8)] md:right-auto md:bottom-7 md:left-8 md:max-w-[min(50vw,27rem)]`}
+            className={`${i === atual ? "versiculo-surge" : "versiculo-sai"} absolute right-5 bottom-0 left-5 flex h-[8.5rem] flex-col justify-center [text-shadow:0_1px_3px_rgba(43,12,10,0.95),0_0_12px_rgba(43,12,10,0.8)] md:right-auto md:bottom-7 md:left-8 md:block md:h-auto md:max-w-[min(50vw,27rem)]`}
           >
             <blockquote className="font-display text-[0.95rem] leading-snug text-balance text-arca-creme italic md:text-[1.05rem] md:leading-snug lg:text-[1.2rem] lg:leading-snug">
               {v.texto}
