@@ -10,6 +10,7 @@ import {
 import { useFotoDaCeia } from "./carrossel-abertura";
 import { dataDaProximaCeia, useProximoCulto } from "./proximo-culto";
 import { avisarFraseMontada, useFraseMontada } from "./frase-montada";
+import { VEU_DA_ENTRADA } from "./veu-da-entrada";
 import { DIAS, hora, SANTA_CEIA } from "./dados";
 
 type Culto = NonNullable<ReturnType<typeof useProximoCulto>>;
@@ -307,7 +308,8 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
       {/* véu escuro à esquerda enquanto o texto está grande (como no Orai por Nós), some depois */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-0 z-[5] bg-gradient-to-r from-[#2b0c0a]/85 via-[#2b0c0a]/40 to-transparent transition-opacity duration-[2000ms] ${t("opacity-100", "opacity-0")}`}
+        data-veu-da-entrada={grande ? "sim" : "nao"}
+        className={`${VEU_DA_ENTRADA} z-[5] ${t("opacity-100", "opacity-0")}`}
       />
 
       {/* palco das letras voando */}
@@ -321,15 +323,17 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
 
       <div
         ref={caixa}
-        className={`absolute z-10 [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] ${t(
+        className={`absolute ${grande || culto.agora ? "z-10" : "z-[6]"} [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] ${t(
           `descricao-culto-entrada left-[6.5%] max-w-[min(87vw,46rem)] text-left ${culto.agora ? "top-[42%]" : "top-[20%]"}`,
-          `right-4 ${culto.agora ? "bottom-[4.5rem]" : "bottom-[12rem]"} max-w-md pr-2 text-right md:right-6 md:bottom-[5.25rem]`,
+          "right-4 bottom-[4.5rem] max-w-md pr-2 text-right md:right-6 md:bottom-[5.25rem]",
         )} ${fase === "viagem" ? "opacity-0" : ""}`}
       >
         <div
           aria-hidden={naFotoDaCeia || undefined}
           className={`transition-opacity duration-700 ${naFotoDaCeia ? "opacity-0" : "opacity-100"}`}
         >
+          {/* a mesma sombra do dia da Santa Ceia atrás da frase, no carrossel; fica atrás da rádio (z-6) */}
+          {fase === "pequeno" && !culto.agora && <SombraDaFrase />}
           {/* rótulo com filete dourado (fora do culto) */}
           {!culto.agora && (
             <p
@@ -379,16 +383,24 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
   );
 }
 
+/** Sombra vinho atrás da frase do canto: a letra continua legível sobre fotos claras. */
+function SombraDaFrase() {
+  return (
+    <span
+      aria-hidden
+      className="absolute -inset-x-12 -inset-y-10 -z-10 animate-[sombra-da-frase_1200ms_ease-out_both] bg-[radial-gradient(closest-side,rgba(43,12,10,0.8)_0%,rgba(43,12,10,0.6)_45%,transparent_100%)] md:-inset-x-20 md:-inset-y-14"
+    >
+      <style>{`@keyframes sombra-da-frase { from { opacity: 0; } }`}</style>
+    </span>
+  );
+}
+
 /** Dia e horário da próxima Santa Ceia, acima da rádio, enquanto a foto dela está no carrossel. */
 function DiaDaSantaCeia() {
   return (
-    <div className="absolute right-4 bottom-[12rem] z-[6] max-w-md animate-[dia-da-ceia_900ms_600ms_ease-out_both] pr-2 text-right [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] md:right-6 md:bottom-[5.25rem]">
+    <div className="absolute right-4 bottom-[4.5rem] z-[6] max-w-md animate-[dia-da-ceia_900ms_600ms_ease-out_both] pr-2 text-right [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] md:right-6 md:bottom-[5.25rem]">
       <style>{`@keyframes dia-da-ceia { from { opacity: 0; transform: translateY(6px); } }`}</style>
-      {/* sombra vinho atrás do bloco: a letra continua legível sobre o pão, que é claro */}
-      <span
-        aria-hidden
-        className="absolute -inset-x-12 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,rgba(43,12,10,0.8)_0%,rgba(43,12,10,0.6)_45%,transparent_100%)] md:-inset-x-20 md:-inset-y-14"
-      />
+      <SombraDaFrase />
       <p className="flex items-center justify-end gap-2 text-[10px] font-semibold tracking-[0.3em] text-arca-mostarda uppercase">
         <span
           aria-hidden

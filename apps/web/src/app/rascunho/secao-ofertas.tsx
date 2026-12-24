@@ -85,10 +85,8 @@ export function SecaoOfertas() {
             Contribua com
             <span className="block text-[#b47f1a] italic">a obra de Deus.</span>
           </h2>
-          <p className="mt-5 max-w-md font-display text-lg leading-relaxed text-[#7c2a22]/90 italic">
-            Se Deus tocar o seu coração, faça a sua oferta pelo PIX. Cada
-            semente ajuda a igreja a levar todo o nosso trabalho mais longe e
-            para mais pessoas.
+          <p className="mt-5 max-w-md font-display text-lg leading-relaxed text-balance text-[#7c2a22]/90 italic">
+            O PIX é para a igreja, mas o dinheiro é para a obra de Deus!
           </p>
           <ol className="mt-8 space-y-4">
             {passos.map((p, i) => (

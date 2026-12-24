@@ -7,7 +7,6 @@ import {
   ControleDoCarrossel,
   useCarrossel,
   useFotoDaCeia,
-  VersiculoDaFoto,
 } from "./carrossel-abertura";
 import {
   CULTO_DE_ADORACAO,
@@ -221,14 +220,37 @@ export function useProximoCulto() {
   return proximo;
 }
 
+/**
+ * Alto de todas as fotos da abertura igual ao da Santa Ceia (pedido do dono em 24/12/2026): vinho escuro na largura
+ * toda, atrás do menu e do título, sumindo aos poucos.
+ */
+function VeuDoAlto() {
+  return (
+    <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(43,12,10,0.72)_0%,rgba(43,12,10,0.42)_24%,transparent_42%)]" />
+  );
+}
+
+/**
+ * Canto de baixo à direita das fotos do carrossel igual ao da Santa Ceia (pedido do dono em 24/12/2026): vinho escuro só
+ * no pé e no canto, atrás da frase do culto e da rádio; o resto da foto fica à mostra.
+ */
+function VeuDoCanto() {
+  return (
+    <>
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_74%,rgba(43,12,10,0.55)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(43,12,10,0.7)_0%,rgba(43,12,10,0.3)_22%,transparent_40%)]" />
+    </>
+  );
+}
+
 /** Degradês da Santa Ceia: os mesmos na hora do culto e no carrossel. */
 function VeusDaCeia() {
   return (
     <>
       {/* a foto é clara: vinho no alto (título), embaixo e no canto direito (frase do culto e rádio); o pão e o cálice ficam à mostra */}
       <div className="absolute inset-0 bg-[#2b0c0a]/10" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(43,12,10,0.72)_0%,rgba(43,12,10,0.42)_24%,transparent_42%,transparent_74%,rgba(43,12,10,0.55)_100%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(43,12,10,0.7)_0%,rgba(43,12,10,0.3)_22%,transparent_40%)]" />
+      <VeuDoAlto />
+      <VeuDoCanto />
       {/* vinho que nasce no canto inferior esquerdo e some perto de "MARCOS 16" na Bíblia (pedido do dono em 23/12/2026) */}
       <div className="absolute inset-0 bg-[radial-gradient(115%_58%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)] md:bg-[radial-gradient(47%_62%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)]" />
     </>
@@ -334,7 +356,8 @@ export function FundoCulto() {
       ) : (
         <>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40" />
+          <VeuDoAlto />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-transparent" />
         </>
       )}
     </div>
@@ -410,35 +433,26 @@ export function FundoForaDoCulto() {
         <div
           className={`absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
         />
-        {/* depois das animações: a maior parte transparente, o vinho só na faixa da direita, atrás da frase do culto e da rádio */}
-        <div
-          className={`absolute inset-0 bg-[linear-gradient(to_right,transparent_0%,transparent_50%,rgba(110,33,28,0.55)_78%,rgba(110,33,28,0.9)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
-        />
-        {/* vinho no alto indo para o transparente, atrás do título (pedido do dono em 21/12/2026) */}
-        {/* mais transparente no canto do logotipo, para a foto aparecer (pedido do dono em 24/12/2026) */}
-        <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-[#6e211c]/75 via-[#6e211c]/40 to-transparent md:from-[#6e211c]/85 md:[mask-image:linear-gradient(to_right,rgba(0,0,0,0.3)_0%,rgba(0,0,0,0.45)_18%,#000_42%)]" />
+        <VeuDoAlto />
         {/* durante as animações: escuro embaixo e um pouco no alto */}
         <div
           className={`absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
         />
-        {/* depois das animações: só uma faixa curta de vinho embaixo e uma sombra leve no alto, atrás do menu */}
+        {/* depois das animações: o vinho só no pé e no canto da frase do culto, como na Santa Ceia */}
         <div
-          className={`absolute inset-0 bg-[linear-gradient(to_top,rgba(110,33,28,0.85)_0%,transparent_22%,transparent_82%,rgba(43,12,10,0.3)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
-        />
+          className={`absolute inset-0 transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
+        >
+          <VeuDoCanto />
+        </div>
       </div>
     </div>
   );
 }
 
-/** Versículo da foto e controle do carrossel: só fora da hora do culto. */
+/** Controle do carrossel: só fora da hora do culto. */
 export function BotaoDoCarrossel() {
   const emCulto = useProximoCulto()?.agora ?? false;
-  return (
-    <>
-      <VersiculoDaFoto escondido={emCulto} />
-      <ControleDoCarrossel escondido={emCulto} />
-    </>
-  );
+  return <ControleDoCarrossel escondido={emCulto} />;
 }
 
 export function ConteudoForaDoCulto({ children }: { children: ReactNode }) {
@@ -493,7 +507,7 @@ export function FraseDaCeia() {
       onTransitionEnd={(e) => {
         if (e.target === e.currentTarget && !naFoto) setMostrando(false);
       }}
-      className={`${aoVivo ? "" : "ceia-unica"} ${aoVivo || naFoto ? "" : "opacity-0 blur-md"} transition-[opacity,filter] duration-700 pointer-events-none absolute ${aoVivo ? "bottom-[14.5rem]" : "bottom-6"} left-5 text-left font-display leading-[1.1] drop-shadow-[0_1px_6px_rgba(43,12,10,0.85)] md:bottom-[24%] md:left-[5%]`}
+      className={`${aoVivo ? "" : "ceia-unica"} ${aoVivo || naFoto ? "" : "opacity-0 blur-md"} transition-[opacity,filter] duration-700 pointer-events-none absolute bottom-[14.5rem] left-5 text-left font-display leading-[1.1] drop-shadow-[0_1px_6px_rgba(43,12,10,0.85)] md:bottom-[24%] md:left-[5%]`}
     >
       {/* "Revelação com luz", em ciclo (pedido do dono em 23/12/2026): as letras surgem de um desfoque, a segunda linha se abre e um brilho passa por ela
           (roda mesmo com "Reduzir Movimento" ligado, como os outros efeitos da abertura: decisão do dono) */}

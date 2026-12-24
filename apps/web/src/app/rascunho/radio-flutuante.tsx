@@ -383,25 +383,23 @@ export function RadioFlutuante() {
   const mostrarControles = tocando || emCulto;
 
   return (
-    // no celular, fora do culto, a rádio sobe para o versículo ficar no pé da foto (pedido do dono em 24/12/2026)
-    <div
-      className={`absolute right-4 ${emCulto ? "bottom-4" : "bottom-[8.5rem]"} z-10 flex origin-bottom-right scale-[0.85] flex-col items-end gap-2 md:right-6 md:bottom-6`}
-    >
+    <div className="absolute right-4 bottom-4 z-10 flex origin-bottom-right scale-[0.85] flex-col items-end gap-2 md:right-6 md:bottom-6">
       {aviso && (
         <p
           role="status"
-          className="rounded-full border border-arca-mostarda/30 bg-[#541a15]/90 px-3 py-1.5 text-xs text-arca-creme shadow-lg"
+          className="rounded-full border border-arca-mostarda/30 bg-[#541a15]/90 px-3 py-1.5 text-xs text-arca-creme"
         >
           {aviso}
         </p>
       )}
-      <div className="flex items-center gap-3 rounded-full border border-arca-mostarda/45 bg-gradient-to-r from-[#7c2a22]/75 via-[#541a15]/80 to-[#3a110e]/85 py-2 pr-4 pl-2 text-arca-creme shadow-[0_10px_30px_rgba(43,12,10,0.6),inset_0_1px_0_rgba(243,210,122,0.18)] backdrop-blur-md">
+      {/* visual liso, em cores chapadas, sem sombra nem brilho (pedido do dono em 24/12/2026) */}
+      <div className="flex items-center gap-3 rounded-full border border-arca-mostarda/45 bg-[#541a15]/85 py-2 pr-4 pl-2 text-arca-creme backdrop-blur-md">
         <button
           type="button"
           onClick={ligarDesligar}
           aria-label={tocando ? "Desligar a rádio" : "Ligar a rádio"}
           aria-pressed={tocando}
-          className={`relative grid size-10 place-items-center rounded-full ${tocando ? "shadow-[0_0_0_4px_rgba(243,210,122,0.18),0_0_18px_rgba(243,210,122,0.55)]" : ""} bg-gradient-to-b from-[#f3d27a] to-[#c9962e] text-[#2b0c0a] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arca-mostarda`}
+          className={`relative grid size-10 shrink-0 place-items-center rounded-full ${tocando ? "ring-4 ring-arca-mostarda/25" : ""} bg-arca-mostarda text-[#2b0c0a] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arca-mostarda`}
         >
           {carregando ? (
             <span className="size-4 animate-spin rounded-full border-2 border-[#2b0c0a]/30 border-t-[#2b0c0a]" />
@@ -419,7 +417,7 @@ export function RadioFlutuante() {
               {/* Bolinha vermelha pulsando, como sinal de gravação */}
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-red-600 shadow-[0_0_8px_rgba(239,68,68,0.9)]" />
+                <span className="relative inline-flex size-2 rounded-full bg-red-600" />
               </span>
               Culto ao vivo
             </span>
@@ -477,7 +475,7 @@ export function RadioFlutuante() {
                 style={
                   { "--v": `${(mudo ? 0 : volume) * 100}%` } as CSSProperties
                 }
-                className="h-7 w-16 cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#f3d27a] [&::-moz-range-thumb]:shadow-[0_0_0_2px_rgba(43,12,10,0.5)] [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,#e3b23c_var(--v),rgba(234,220,192,0.28)_var(--v))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,#e3b23c_var(--v),rgba(234,220,192,0.28)_var(--v))] [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-b [&::-webkit-slider-thumb]:from-[#f3d27a] [&::-webkit-slider-thumb]:to-[#c9962e] [&::-webkit-slider-thumb]:shadow-[0_0_0_2px_rgba(43,12,10,0.5)]"
+                className="h-7 w-16 cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-arca-mostarda [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,#e3b23c_var(--v),rgba(234,220,192,0.28)_var(--v))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,#e3b23c_var(--v),rgba(234,220,192,0.28)_var(--v))] [&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-arca-mostarda"
               />
             </div>
           </>

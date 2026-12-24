@@ -9,6 +9,7 @@ import {
   TituloQueDesce,
 } from "./descricao-culto";
 import { BarraTopo } from "./barra-topo";
+import { SecaoVersiculo } from "./carrossel-abertura";
 import { MenuLateral } from "./menu-lateral";
 import { RadioFlutuante } from "./radio-flutuante";
 import { SecaoCultos } from "./secao-cultos";
@@ -143,13 +144,20 @@ export default function Rascunho() {
               <ProximoCulto />
             </div>
           </ConteudoForaDoCulto>
-          {/* Versículo da foto do carrossel, no canto inferior esquerdo */}
           <BotaoDoCarrossel />
+          {/* o pé da foto termina no vinho da faixa do versículo, para as duas se unirem sem corte */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#6e211c] to-transparent md:h-28"
+          />
           {/* Controle da rádio no canto inferior direito da abertura */}
           <RadioFlutuante />
           {/* Descrição do culto: entra grande no alto à esquerda e depois vai para cima da rádio */}
           <DescricaoCultoAnimada />
         </section>
+
+        {/* ======================= VERSÍCULO DA FOTO ======================= */}
+        <SecaoVersiculo />
 
         {/* ======================= CULTOS (QUERO VISITAR) ======================= */}
         <SecaoCultos faixas={<SecaoFaixas />} />

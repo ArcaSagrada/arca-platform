@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useFraseMontada } from "./frase-montada";
+import { VEU_DA_ENTRADA } from "./veu-da-entrada";
 import { VERSICULOS } from "./versiculos-das-fotos";
 
 /**
@@ -252,75 +253,92 @@ export function CarrosselDaAbertura({
   );
 }
 
+/** Foto de onde vem o versículo: a que está na tela ou, se ela não tem (as da régua), a anterior que tem. */
+function fotoDoVersiculo(i: number) {
+  if (i < 0) return -1;
+  let n = i;
+  while (!VERSICULOS[FOTOS[n].arquivo])
+    n = (n - 1 + FOTOS.length) % FOTOS.length;
+  return n;
+}
+
 /**
- * Versículo da foto que está na tela (pedido do dono em 24/12/2026), no canto inferior esquerdo.
- * No celular fica no pé da foto, embaixo do próximo culto e da rádio.
- * Surge depois que a foto desembaça e sai junto com ela. A foto da Santa Ceia não tem: ali o destaque é a frase dela.
+ * Faixa vinho entre a abertura e os cultos, com o versículo da foto que está na tela (pedido do dono em 24/12/2026;
+ * antes o versículo ficava sobre a foto). A cor é a mesma do degradê do pé da foto, para as duas se unirem sem corte.
+ * Todos os versículos ocupam o mesmo lugar: a altura é a do maior, e a página não pula quando eles trocam.
  */
-export function VersiculoDaFoto({ escondido }: { escondido: boolean }) {
+export function SecaoVersiculo() {
   const { atual, anterior } = useCarrossel();
-  const montada = useFraseMontada();
-  if (escondido || !montada) return null;
-  // as fotos do próximo culto não têm versículo, mas pedem o vinho atrás da frase do canto
-  const { arquivo, regua } = FOTOS[atual];
-  const comVinho = !!VERSICULOS[arquivo] || (!!regua && regua !== "ceia");
+  const naTela = fotoDoVersiculo(atual);
+  const saindo = fotoDoVersiculo(anterior);
   return (
-    <div className="pointer-events-none absolute inset-0 text-left">
+    <section
+      aria-label="Versículo"
+      className="relative bg-[#6e211c] px-6 pt-1 pb-4 text-center md:pt-1 md:pb-5"
+    >
       <style>{`
         @keyframes versiculo-surge { from { opacity: 0; filter: blur(10px); transform: translateY(10px); } }
         @keyframes versiculo-sai { to { opacity: 0; filter: blur(8px); } }
         .versiculo-surge { animation: versiculo-surge 1.4s 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
         .versiculo-sai { animation: versiculo-sai 0.7s ease-in both; }
       `}</style>
-      {/* vinho suave atrás da letra: some na foto da Santa Ceia, que tem o degradê dela */}
+      {/* o véu escuro da entrada continua por cima da faixa e some junto com o da foto */}
       <div
-        className={`absolute inset-0 animate-[versiculo-surge_1.4s_both] transition-opacity duration-1000 ${comVinho ? "opacity-100" : "opacity-0"}`}
-      >
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(67,20,16,0.7)_0%,rgba(67,20,16,0.5)_30%,transparent_48%)] md:bg-[radial-gradient(46%_40%_at_0%_100%,rgba(67,20,16,0.75)_0%,rgba(67,20,16,0.5)_50%,transparent_100%)]" />
+        aria-hidden
+        className={`${VEU_DA_ENTRADA} opacity-0 [#inicio:has([data-veu-da-entrada=sim])+*_&]:opacity-100 [#inicio:has([data-veu-da-entrada=sim])+*_&]:duration-0`}
+      />
+      <div className="relative mx-auto grid max-w-3xl items-center">
+        {FOTOS.map((foto, i) => {
+          const v = VERSICULOS[foto.arquivo];
+          if (!v) return null;
+          return (
+            <figure
+              key={foto.arquivo}
+              aria-hidden={i !== naTela || undefined}
+              data-versiculo={i === naTela ? "atual" : undefined}
+              className={`[grid-area:1/1] ${i === naTela ? "versiculo-surge" : i === saindo ? "versiculo-sai" : "invisible"}`}
+            >
+              <blockquote className="font-display text-[1.05rem] leading-snug text-balance text-arca-creme italic md:text-2xl md:leading-snug">
+                {v.texto}
+              </blockquote>
+              <figcaption className="mt-2 flex items-center justify-center gap-3 font-numero text-xs font-semibold tracking-wide text-arca-mostarda md:text-sm">
+                <span
+                  aria-hidden
+                  className="h-px w-8 bg-gradient-to-r from-transparent to-arca-mostarda"
+                />
+                {v.referencia}
+                <span
+                  aria-hidden
+                  className="h-px w-8 bg-gradient-to-l from-transparent to-arca-mostarda"
+                />
+              </figcaption>
+            </figure>
+          );
+        })}
       </div>
-      {[anterior, atual].map((i) => {
-        const v = VERSICULOS[FOTOS[i]?.arquivo];
-        if (!v) return null;
-        return (
-          <figure
-            key={i}
-            aria-hidden={i !== atual || undefined}
-            className={`${i === atual ? "versiculo-surge" : "versiculo-sai"} absolute right-5 bottom-0 left-5 flex h-[8.5rem] flex-col justify-center [text-shadow:0_1px_3px_rgba(43,12,10,0.95),0_0_12px_rgba(43,12,10,0.8)] md:right-auto md:bottom-7 md:left-8 md:block md:h-auto md:max-w-[min(50vw,27rem)]`}
-          >
-            <blockquote className="font-display text-[0.95rem] leading-snug text-balance text-arca-creme italic md:text-[1.05rem] md:leading-snug lg:text-[1.2rem] lg:leading-snug">
-              {v.texto}
-            </blockquote>
-            <figcaption className="mt-1.5 flex items-center gap-2 font-numero text-[11px] font-semibold tracking-wide text-arca-mostarda md:text-xs">
-              <span aria-hidden className="h-px w-8 bg-arca-mostarda/70" />
-              {v.referencia}
-            </figcaption>
-          </figure>
-        );
-      })}
-    </div>
+    </section>
   );
 }
 
 const BOTAO =
   "relative grid h-11 cursor-pointer place-items-center rounded-full transition hover:bg-arca-creme/15 active:scale-90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-arca-mostarda";
 
-/** O dono pediu para tirar o controle da tela em 24/12/2026. Trocar para `true` traz de volta. */
-const MOSTRAR_CONTROLE: boolean = false;
-
 /**
  * Controle do carrossel, no canto inferior esquerdo da abertura (pedido do dono em 24/12/2026): voltar uma foto,
  * pausar ou continuar, e avançar. O anel dourado mostra quanto falta para a próxima foto.
- * Some durante o culto e enquanto a abertura se monta.
+ * Mesmo vidro da barra do topo: sem cor, só embaçado (pedido do dono em 24/12/2026).
+ * Some durante o culto e enquanto a abertura se monta. No celular, com a rádio ligada (ela fica mais larga),
+ * o controle sobe para não ficar embaixo dela.
  */
 export function ControleDoCarrossel({ escondido }: { escondido: boolean }) {
   const { atual, tocando } = useCarrossel();
   const montada = useFraseMontada();
-  if (escondido || !MOSTRAR_CONTROLE) return null;
+  if (escondido) return null;
   return (
     <div
       role="group"
       aria-label="Fotos da igreja"
-      className={`absolute bottom-4 left-4 z-10 flex origin-bottom-left items-center rounded-full bg-[#3a110e]/60 text-arca-creme ring-1 ring-arca-mostarda/30 backdrop-blur-sm transition-opacity duration-1000 max-[359px]:scale-75 md:bottom-6 md:left-6 ${montada ? "opacity-100" : "invisible opacity-0"}`}
+      className={`absolute bottom-4 left-4 z-10 flex origin-bottom-left items-center rounded-full text-arca-creme ring-1 ring-arca-creme/15 backdrop-blur-[10px] [&_svg]:drop-shadow-[0_1px_3px_rgba(43,12,10,0.85)] transition-[opacity,bottom] duration-1000 max-md:[#inicio:has(button[aria-pressed=true])_&]:bottom-[9.75rem] max-[359px]:scale-75 md:bottom-6 md:left-6 ${montada ? "opacity-100" : "invisible opacity-0"}`}
     >
       <style>{`@keyframes anel-do-tempo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }`}</style>
       <button
