@@ -24,11 +24,20 @@ function crc16(texto: string) {
 const semAcento = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+/** Chave como vai no código: o CNPJ sem pontos, barra e traço; as outras chaves ficam como estão. */
+const chaveNoCodigo = (chave: string) =>
+  /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/.test(chave)
+    ? chave.replace(/\D/g, "")
+    : chave;
+
 /** Código "copia e cola" do PIX, sem valor fixo: a pessoa escolhe quanto ofertar no aplicativo do banco. */
 export function codigoPix(chave: string) {
   const corpo =
     campo("00", "01") +
-    campo("26", campo("00", "br.gov.bcb.pix") + campo("01", chave)) +
+    campo(
+      "26",
+      campo("00", "br.gov.bcb.pix") + campo("01", chaveNoCodigo(chave)),
+    ) +
     campo("52", "0000") +
     campo("53", "986") +
     campo("58", "BR") +

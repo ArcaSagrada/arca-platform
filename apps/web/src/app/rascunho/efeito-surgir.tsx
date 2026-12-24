@@ -53,7 +53,7 @@ export function Surgir({
 /**
  * Efeito parallax (pedido do dono em 21/12/2026): a camada de fundo se move
  * mais devagar que o conteúdo ao rolar. Mexe só no estilo, sem redesenhar a página.
- * Quem pede menos movimento no aparelho vê o fundo parado.
+ * Move-se mesmo com "Reduzir Movimento" ligado no aparelho (pedido do dono em 23/12/2026).
  */
 export function Paralaxe({
   children,
@@ -69,7 +69,6 @@ export function Paralaxe({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let quadro = 0;
     const atualizar = () => {
       quadro = 0;

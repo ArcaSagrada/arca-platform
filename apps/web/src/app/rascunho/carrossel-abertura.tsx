@@ -1,0 +1,403 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useFraseMontada } from "./frase-montada";
+import { VERSICULOS } from "./versiculos-das-fotos";
+
+/**
+ * Fotos do carrossel da abertura, na ordem em que aparecem (enviadas pelo dono em 24/12/2026).
+ * `posicao`: o ponto da foto que fica à mostra. O primeiro número vale no celular (corte dos lados);
+ * o segundo, no computador (corte em cima e embaixo).
+ */
+type Foto = {
+  arquivo: string;
+  posicao: string;
+  /** Régua de comunicação: a foto só entra quando o gatilho dela está valendo. */
+  regua?: keyof Regua;
+};
+/** Gatilhos da régua de comunicação que usam o carrossel. */
+export type Regua = {
+  /** Semana da Santa Ceia. */
+  ceia: boolean;
+  /** O próximo culto é a Escola Dominical. */
+  escola: boolean;
+  /** O próximo culto é o Culto de Adoração a Deus (no domingo da Santa Ceia, vale a Santa Ceia). */
+  adoracao: boolean;
+};
+const FOTOS: Foto[] = [
+  { arquivo: "igreja-cheia", posicao: "68% 0%" },
+  // só entra na semana da Santa Ceia, com a frase, os efeitos e as cores dela (pedido do dono em 24/12/2026)
+  { arquivo: "santa-ceia", posicao: "", regua: "ceia" },
+  { arquivo: "coral", posicao: "64% 34%" },
+  { arquivo: "pulpito", posicao: "79% 4%" },
+  { arquivo: "festa-baloes", posicao: "59% 20%" },
+  { arquivo: "atentos-a-palavra", posicao: "20% 41%" },
+  { arquivo: "arca-no-pulpito", posicao: "53% 0%" },
+  { arquivo: "oracao", posicao: "82% 51%" },
+  { arquivo: "casa-de-deus", posicao: "40% 4%" },
+  { arquivo: "culto-de-frente", posicao: "47% 22%" },
+  { arquivo: "conjunto-lilas", posicao: "75% 70%" },
+  { arquivo: "louvor-do-alto", posicao: "79% 34%" },
+  { arquivo: "familia-reunida", posicao: "61% 55%" },
+  { arquivo: "igreja-reunida", posicao: "75% 46%" },
+  // quando o próximo culto é um destes, a abertura começa pela foto dele, com a data e o nome grandes por cima
+  // (pedidos do dono em 24/12/2026)
+  { arquivo: "escola-dominical", posicao: "84% 72%", regua: "escola" },
+  { arquivo: "culto-de-adoracao", posicao: "47% 50%", regua: "adoracao" },
+];
+
+/** Tempo de cada foto na tela, já contando a transição (o dono pediu mais tempo em 24/12/2026: era 7 s). */
+const TROCA_MS = 12_000;
+/** A Santa Ceia fica mais tempo: a frase precisa se montar, brilhar e ficar parada para ser lida. */
+const TROCA_CEIA_MS = 18_000;
+const tempoDaFoto = (i: number) =>
+  FOTOS[i].regua === "ceia" ? TROCA_CEIA_MS : TROCA_MS;
+
+/** Duração do embaçado: suave na troca automática, mais rápida quando a pessoa usa as setas. */
+const EMBACADO_MS = 2600;
+const EMBACADO_RAPIDO_MS = 1300;
+
+/* Estado do carrossel, dividido entre as fotos (no fundo) e o controle (por cima). */
+type Estado = {
+  atual: number;
+  anterior: number;
+  /** Foto pedida pelas setas, esperando carregar ou a troca em andamento terminar. */
+  pedida: number | null;
+  rapida: boolean;
+  tocando: boolean;
+  regua: Regua;
+};
+const INICIAL: Estado = {
+  atual: 0,
+  anterior: -1,
+  pedida: null,
+  rapida: false,
+  tocando: true,
+  regua: { ceia: false, escola: false, adoracao: false },
+};
+let estado = INICIAL;
+let fimDaTroca = 0;
+let espera: ReturnType<typeof setTimeout> | undefined;
+const avisos = new Set<() => void>();
+const carregadas = new Set<number>();
+
+function mudar(novo: Partial<Estado>) {
+  estado = { ...estado, ...novo };
+  avisos.forEach((a) => a());
+}
+
+function ouvir(aviso: () => void) {
+  avisos.add(aviso);
+  return () => avisos.delete(aviso);
+}
+
+export const useCarrossel = () =>
+  useSyncExternalStore(
+    ouvir,
+    () => estado,
+    () => INICIAL,
+  );
+
+/** A foto da Santa Ceia está na tela? */
+export const useFotoDaCeia = () => FOTOS[useCarrossel().atual].regua === "ceia";
+
+/** Foto seguinte (1) ou anterior (-1), pulando as da régua que não estão valendo. */
+function vizinha(i: number, passo: 1 | -1, valendo: Regua) {
+  let n = i;
+  do n = (n + passo + FOTOS.length) % FOTOS.length;
+  while (FOTOS[n].regua && !valendo[FOTOS[n].regua!]);
+  return n;
+}
+
+function irPara(foto: number, rapida: boolean) {
+  fimDaTroca = performance.now() + (rapida ? EMBACADO_RAPIDO_MS : EMBACADO_MS);
+  mudar({ atual: foto, anterior: estado.atual, pedida: null, rapida });
+}
+
+/** Vai para a foto pedida assim que ela estiver carregada e nenhuma outra troca estiver acontecendo. */
+function atenderPedido() {
+  clearTimeout(espera);
+  const { pedida, atual } = estado;
+  if (pedida === null) return;
+  if (pedida === atual) return mudar({ pedida: null });
+  const falta = fimDaTroca - performance.now();
+  if (falta > 0) espera = setTimeout(atenderPedido, falta);
+  else if (carregadas.has(pedida)) irPara(pedida, true);
+}
+
+function andar(passo: 1 | -1) {
+  const base = estado.pedida ?? estado.atual;
+  mudar({ pedida: vizinha(base, passo, estado.regua) });
+  atenderPedido();
+}
+
+/**
+ * Carrossel da abertura. Transição (pedido do dono em 24/12/2026): no fim do tempo a foto vai embaçando,
+ * troca no ponto mais embaçado e a nova vai ficando nítida. Só a foto atual e a próxima são baixadas (e a que
+ * for pedida pelas setas), e a troca espera a foto carregar. Para durante o culto (`parado`) ou ao pausar.
+ */
+export function CarrosselDaAbertura({
+  pronto,
+  parado,
+  ceia,
+  escola,
+  adoracao,
+}: {
+  /** Já se sabe qual é o próximo culto; antes disso nenhuma foto aparece, para não piscar a foto errada. */
+  pronto: boolean;
+  parado: boolean;
+} & Regua) {
+  const { atual, anterior, pedida, rapida, tocando } = useCarrossel();
+  const proxima = vizinha(atual, 1, { ceia, escola, adoracao });
+  // o tempo da primeira foto só conta depois da animação de entrada, para dar tempo de ler o versículo
+  const montada = useFraseMontada();
+
+  const chegou = useRef(false);
+  // liga e desliga as fotos da régua; se a que está na tela deixou de valer, passa para a seguinte
+  useEffect(() => {
+    const regua = { ceia, escola, adoracao };
+    const naTela = FOTOS[estado.atual].regua;
+    if (naTela && !regua[naTela])
+      mudar({
+        regua,
+        pedida: null,
+        anterior: -1,
+        atual: vizinha(estado.atual, 1, regua),
+      });
+    else mudar({ regua });
+    // na chegada à página, a foto do próximo culto toma o lugar da primeira
+    const doCulto = escola ? "escola" : adoracao ? "adoracao" : null;
+    if (pronto && !chegou.current) {
+      chegou.current = true;
+      if (doCulto && estado.atual === 0 && estado.anterior === -1)
+        mudar({ atual: FOTOS.findIndex((f) => f.regua === doCulto) });
+    }
+  }, [pronto, ceia, escola, adoracao]);
+
+  useEffect(() => {
+    if (parado || !tocando || !montada) return;
+    let id: ReturnType<typeof setTimeout>;
+    const trocar = () => {
+      if (document.hidden || !carregadas.has(proxima))
+        id = setTimeout(trocar, 500);
+      else irPara(proxima, false);
+    };
+    id = setTimeout(trocar, tempoDaFoto(atual));
+    return () => clearTimeout(id);
+  }, [parado, tocando, montada, atual, proxima]);
+
+  const animationDuration = `${rapida ? EMBACADO_RAPIDO_MS : EMBACADO_MS}ms`;
+
+  return (
+    <div
+      className={`absolute inset-0 transition-opacity duration-700 ${pronto ? "opacity-100" : "opacity-0"}`}
+    >
+      <style>{`
+        /* a foto cresce um pouco enquanto está embaçada, para as bordas não aparecerem */
+        @keyframes foto-embaca {
+          0% { filter: blur(0); transform: none; animation-timing-function: ease-in; }
+          42%, 99% { filter: blur(var(--embacado)); transform: scale(1.1); visibility: visible; }
+          100% { filter: none; transform: none; visibility: hidden; }
+        }
+        @keyframes foto-desembaca {
+          0%, 36% { opacity: 0; filter: blur(var(--embacado)); transform: scale(1.1); }
+          58% { opacity: 1; filter: blur(var(--embacado)); transform: scale(1.1); animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); }
+          100% { opacity: 1; filter: blur(0); transform: none; }
+        }
+        .foto-embaca, .foto-desembaca { --embacado: clamp(12px, 1.8vw, 28px); }
+        .foto-embaca { animation: foto-embaca 2.6s both; }
+        .foto-desembaca { animation: foto-desembaca 2.6s; }
+      `}</style>
+      {FOTOS.map((foto, i) => {
+        if (![atual, anterior, proxima, pedida].includes(i)) return null;
+        return (
+          <div
+            key={foto.arquivo}
+            data-foto={i === atual ? "atual" : undefined}
+            style={{ animationDuration }}
+            className={`absolute inset-0 ${
+              i === atual
+                ? `z-[2] ${anterior === -1 ? "" : "foto-desembaca"}`
+                : i === anterior
+                  ? "foto-embaca z-[1]"
+                  : "z-0 opacity-0"
+            }`}
+          >
+            <Image
+              src={
+                foto.regua
+                  ? `/fotos/${foto.arquivo}.jpg`
+                  : `/fotos/abertura/${foto.arquivo}.jpg`
+              }
+              alt=""
+              fill
+              priority={i === 0}
+              loading={i === 0 ? undefined : "eager"}
+              sizes="(max-aspect-ratio: 4/3) 134vh, 100vw"
+              onLoad={() => {
+                carregadas.add(i);
+                atenderPedido();
+              }}
+              // a da Santa Ceia usa o mesmo corte da hora do culto
+              className={`object-cover ${foto.regua === "ceia" ? "object-[32%_50%] md:object-[50%_45%]" : ""}`}
+              style={
+                foto.posicao ? { objectPosition: foto.posicao } : undefined
+              }
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Versículo da foto que está na tela (pedido do dono em 24/12/2026), no canto inferior esquerdo.
+ * Surge depois que a foto desembaça e sai junto com ela. A foto da Santa Ceia não tem: ali o destaque é a frase dela.
+ */
+export function VersiculoDaFoto({ escondido }: { escondido: boolean }) {
+  const { atual, anterior } = useCarrossel();
+  const montada = useFraseMontada();
+  if (escondido || !montada) return null;
+  // as fotos do próximo culto não têm versículo, mas pedem o vinho atrás da frase do canto
+  const { arquivo, regua } = FOTOS[atual];
+  const comVinho = !!VERSICULOS[arquivo] || (!!regua && regua !== "ceia");
+  return (
+    <div className="pointer-events-none absolute inset-0 text-left">
+      <style>{`
+        @keyframes versiculo-surge { from { opacity: 0; filter: blur(10px); transform: translateY(10px); } }
+        @keyframes versiculo-sai { to { opacity: 0; filter: blur(8px); } }
+        .versiculo-surge { animation: versiculo-surge 1.4s 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .versiculo-sai { animation: versiculo-sai 0.7s ease-in both; }
+      `}</style>
+      {/* vinho suave atrás da letra: some na foto da Santa Ceia, que tem o degradê dela */}
+      <div
+        className={`absolute inset-0 animate-[versiculo-surge_1.4s_both] transition-opacity duration-1000 ${comVinho ? "opacity-100" : "opacity-0"}`}
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(67,20,16,0.7)_0%,rgba(67,20,16,0.5)_30%,transparent_48%)] md:bg-[radial-gradient(46%_40%_at_0%_100%,rgba(67,20,16,0.75)_0%,rgba(67,20,16,0.5)_50%,transparent_100%)]" />
+      </div>
+      {[anterior, atual].map((i) => {
+        const v = VERSICULOS[FOTOS[i]?.arquivo];
+        if (!v) return null;
+        return (
+          <figure
+            key={i}
+            aria-hidden={i !== atual || undefined}
+            className={`${i === atual ? "versiculo-surge" : "versiculo-sai"} absolute right-5 bottom-[9.25rem] left-5 [text-shadow:0_1px_3px_rgba(43,12,10,0.95),0_0_12px_rgba(43,12,10,0.8)] md:right-auto md:bottom-7 md:left-8 md:max-w-[min(50vw,27rem)]`}
+          >
+            <blockquote className="font-display text-[0.95rem] leading-snug text-balance text-arca-creme italic md:text-[1.05rem] md:leading-snug lg:text-[1.2rem] lg:leading-snug">
+              {v.texto}
+            </blockquote>
+            <figcaption className="mt-1.5 flex items-center gap-2 font-numero text-[11px] font-semibold tracking-wide text-arca-mostarda md:text-xs">
+              <span aria-hidden className="h-px w-8 bg-arca-mostarda/70" />
+              {v.referencia}
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+const BOTAO =
+  "relative grid h-11 cursor-pointer place-items-center rounded-full transition hover:bg-arca-creme/15 active:scale-90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-arca-mostarda";
+
+/** O dono pediu para tirar o controle da tela em 24/12/2026. Trocar para `true` traz de volta. */
+const MOSTRAR_CONTROLE: boolean = false;
+
+/**
+ * Controle do carrossel, no canto inferior esquerdo da abertura (pedido do dono em 24/12/2026): voltar uma foto,
+ * pausar ou continuar, e avançar. O anel dourado mostra quanto falta para a próxima foto.
+ * Some durante o culto e enquanto a abertura se monta.
+ */
+export function ControleDoCarrossel({ escondido }: { escondido: boolean }) {
+  const { atual, tocando } = useCarrossel();
+  const montada = useFraseMontada();
+  if (escondido || !MOSTRAR_CONTROLE) return null;
+  return (
+    <div
+      role="group"
+      aria-label="Fotos da igreja"
+      className={`absolute bottom-4 left-4 z-10 flex origin-bottom-left items-center rounded-full bg-[#3a110e]/60 text-arca-creme ring-1 ring-arca-mostarda/30 backdrop-blur-sm transition-opacity duration-1000 max-[359px]:scale-75 md:bottom-6 md:left-6 ${montada ? "opacity-100" : "invisible opacity-0"}`}
+    >
+      <style>{`@keyframes anel-do-tempo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }`}</style>
+      <button
+        type="button"
+        onClick={() => andar(-1)}
+        aria-label="Foto anterior"
+        title="Foto anterior"
+        className={`${BOTAO} w-10`}
+      >
+        <Seta d="M14.5 5.5 8 12l6.5 6.5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => mudar({ tocando: !tocando })}
+        aria-label={tocando ? "Pausar as fotos" : "Continuar as fotos"}
+        title={tocando ? "Pausar as fotos" : "Continuar as fotos"}
+        className={`${BOTAO} w-11`}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 44 44"
+          className="absolute inset-0 size-full -rotate-90 fill-none"
+        >
+          <circle
+            cx="22"
+            cy="22"
+            r="17"
+            strokeWidth="1.5"
+            className="stroke-arca-mostarda/30"
+          />
+          {tocando && (
+            <circle
+              key={`${atual}-${montada}`}
+              cx="22"
+              cy="22"
+              r="17"
+              strokeWidth="2"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray="100 100"
+              className="stroke-arca-mostarda"
+              style={{
+                animation: `anel-do-tempo ${tempoDaFoto(atual)}ms linear both`,
+              }}
+            />
+          )}
+        </svg>
+        <svg aria-hidden viewBox="0 0 24 24" className="size-4 fill-current">
+          {tocando ? (
+            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+          ) : (
+            <path d="M8 4.8v14.4L19.5 12z" />
+          )}
+        </svg>
+      </button>
+      <button
+        type="button"
+        onClick={() => andar(1)}
+        aria-label="Próxima foto"
+        title="Próxima foto"
+        className={`${BOTAO} w-10`}
+      >
+        <Seta d="M9.5 5.5 16 12l-6.5 6.5" />
+      </button>
+    </div>
+  );
+}
+
+function Seta({ d }: { d: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-5 fill-none stroke-current stroke-2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
+  );
+}

@@ -2,8 +2,23 @@
 
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
-import { cultos, DIAS, hora, SANTA_CEIA } from "./dados";
+import {
+  CarrosselDaAbertura,
+  ControleDoCarrossel,
+  useCarrossel,
+  useFotoDaCeia,
+  VersiculoDaFoto,
+} from "./carrossel-abertura";
+import {
+  CULTO_DE_ADORACAO,
+  cultos,
+  DIAS,
+  ESCOLA_DOMINICAL,
+  hora,
+  SANTA_CEIA,
+} from "./dados";
 import { useFraseMontada } from "./frase-montada";
+import { diaDaCeia, semanaDaCeia } from "./semana-da-ceia";
 import { temVideoDoCulto, VideoDoCulto } from "./transmissao";
 
 type Proximo = {
@@ -48,10 +63,11 @@ const minutos = (h: string) => {
   return hh * 60 + mm;
 };
 
-function calcular(): Proximo | null {
+/** O próximo culto; com `soNome`, o próximo com aquele nome (só para as páginas de simulação). */
+function calcular(soNome?: string): Proximo | null {
   const agora = agoraSP();
   const minAgora = agora.getUTCHours() * 60 + agora.getUTCMinutes();
-  for (let d = 0; d < 8; d++) {
+  for (let d = 0; d < (soNome ? 15 : 8); d++) {
     const data = new Date(agora.getTime() + d * 86400000);
     const dia = data.getUTCDay();
     const segundoDomingo =
@@ -65,6 +81,7 @@ function calcular(): Proximo | null {
         segundoDomingo && c.inicio === SANTA_CEIA.inicio
           ? SANTA_CEIA.nome
           : c.nome;
+      if (soNome && nome !== soNome) continue;
       const emAndamento = d === 0 && minutos(c.inicio) <= minAgora;
       const rotuloDia = d === 0 ? "Hoje" : d === 1 ? "Amanhã" : DIAS[dia];
       // início e fim no relógio do computador: diferença em minutos a partir de agora (fuso de São Paulo)
@@ -109,6 +126,22 @@ function simulandoCeia() {
   return window.location.pathname.replace(/\/$/, "").endsWith("/santa-ceia");
 }
 
+/** Data da próxima Santa Ceia por extenso, ex.: "10 de janeiro". */
+export function dataDaProximaCeia() {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(diaDaCeia(agoraSP(), SANTA_CEIA.fim));
+}
+
+/** Páginas de simulação: /rascunho/escola-dominical e /rascunho/culto-de-adoracao fingem que o próximo culto é aquele. */
+function cultoSimulado() {
+  const pagina = window.location.pathname.replace(/\/$/, "");
+  if (pagina.endsWith("/escola-dominical")) return ESCOLA_DOMINICAL;
+  if (pagina.endsWith("/culto-de-adoracao")) return CULTO_DE_ADORACAO;
+}
+
 function simularCeia(p: Proximo): Proximo {
   const duracao =
     (minutos(SANTA_CEIA.fim) - minutos(SANTA_CEIA.inicio)) * 60_000;
@@ -117,6 +150,7 @@ function simularCeia(p: Proximo): Proximo {
     nome: SANTA_CEIA.nome,
     detalhe: undefined,
     dia: DIAS[0],
+    data: dataDaProximaCeia(),
     inicio: SANTA_CEIA.inicio,
     fim: SANTA_CEIA.fim,
   };
@@ -177,7 +211,7 @@ export function useProximoCulto() {
 
   useEffect(() => {
     const atualizar = () => {
-      const p = calcular();
+      const p = calcular(cultoSimulado());
       if (p && simulandoCeia()) setProximo(simularCeia(p));
       else setProximo(simulandoCulto() && p ? simular(p) : p);
     };
@@ -185,6 +219,45 @@ export function useProximoCulto() {
   }, []);
 
   return proximo;
+}
+
+/** Degradês da Santa Ceia: os mesmos na hora do culto e no carrossel. */
+function VeusDaCeia() {
+  return (
+    <>
+      {/* a foto é clara: vinho no alto (título), embaixo e no canto direito (frase do culto e rádio); o pão e o cálice ficam à mostra */}
+      <div className="absolute inset-0 bg-[#2b0c0a]/10" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(43,12,10,0.72)_0%,rgba(43,12,10,0.42)_24%,transparent_42%,transparent_74%,rgba(43,12,10,0.55)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(43,12,10,0.7)_0%,rgba(43,12,10,0.3)_22%,transparent_40%)]" />
+      {/* vinho que nasce no canto inferior esquerdo e some perto de "MARCOS 16" na Bíblia (pedido do dono em 23/12/2026) */}
+      <div className="absolute inset-0 bg-[radial-gradient(115%_58%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)] md:bg-[radial-gradient(47%_62%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)]" />
+    </>
+  );
+}
+
+/**
+ * Para conferir fora da data: a página /rascunho simula a semana da Santa Ceia (pedido do dono em 24/12/2026).
+ * Vale só nesse endereço: no site de verdade, quem manda é a data. /rascunho?ceia=nao desliga a simulação.
+ */
+function simulandoSemanaDaCeia() {
+  return (
+    window.location.pathname.replace(/\/$/, "").endsWith("/rascunho") &&
+    new URLSearchParams(window.location.search).get("ceia") !== "nao"
+  );
+}
+
+function useSemanaDaCeia() {
+  const [sim, setSim] = useState(false);
+  useEffect(
+    () =>
+      aCadaMinuto(() =>
+        setSim(
+          simulandoSemanaDaCeia() || semanaDaCeia(agoraSP(), SANTA_CEIA.inicio),
+        ),
+      ),
+    [],
+  );
+  return sim;
 }
 
 /**
@@ -257,14 +330,7 @@ export function FundoCulto() {
           />
         </>
       ) : ceia ? (
-        <>
-          {/* a foto é clara: vinho no alto (título), embaixo e no canto direito (frase do culto e rádio); o pão e o cálice ficam à mostra */}
-          <div className="absolute inset-0 bg-[#2b0c0a]/10" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(43,12,10,0.72)_0%,rgba(43,12,10,0.42)_24%,transparent_42%,transparent_74%,rgba(43,12,10,0.55)_100%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(43,12,10,0.7)_0%,rgba(43,12,10,0.3)_22%,transparent_40%)]" />
-          {/* vinho que nasce no canto inferior esquerdo e some perto de "MARCOS 16" na Bíblia (pedido do dono em 23/12/2026) */}
-          <div className="absolute inset-0 bg-[radial-gradient(115%_58%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)] md:bg-[radial-gradient(47%_62%_at_0%_100%,rgba(84,26,21,0.96)_0%,rgba(84,26,21,0.9)_50%,rgba(84,26,21,0.62)_74%,transparent_100%)]" />
-        </>
+        <VeusDaCeia />
       ) : (
         <>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95" />
@@ -280,13 +346,21 @@ export function FundoCulto() {
  * Na hora do culto fica escondido (mantendo a altura), e só aparecem a foto e o degradê.
  */
 /**
- * Fundo da abertura fora da hora do culto: foto do coral da igreja (enviada pelo dono em 20/12/2026),
+ * Fundo da abertura fora da hora do culto: carrossel com fotos da igreja (enviadas pelo dono em 24/12/2026),
  * com o mesmo degradê da hora do culto.
  */
 export function FundoForaDoCulto() {
-  const emCulto = useProximoCulto()?.agora ?? false;
+  const proximo = useProximoCulto();
+  const emCulto = proximo?.agora ?? false;
+  const proximoNome = emCulto ? undefined : proximo?.nome;
   // depois das animações da abertura, o véu vinho recua e a foto fica quase toda à mostra
   const montada = useFraseMontada();
+  // com o carrossel pausado, o movimento lento da foto e da luz também para
+  const animationPlayState = useCarrossel().tocando ? "running" : "paused";
+  // na semana da Santa Ceia a foto dela entra no carrossel; quando está na tela, os degradês passam a ser os dela
+  const comCeia = useSemanaDaCeia();
+  const naCeia = useFotoDaCeia();
+  const trocaDeVeus = "transition-opacity delay-300 duration-[1400ms]";
   return (
     <div
       aria-hidden
@@ -306,36 +380,64 @@ export function FundoForaDoCulto() {
         .foto-viva { animation: foto-viva 28s ease-in-out infinite alternate; will-change: transform; }
         .luz-viva { animation: luz-viva 14s ease-in-out infinite; }
       `}</style>
-      <div className="foto-viva absolute inset-0">
-        <Image
-          src="/fotos/coral-igreja.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[50%_35%]"
+      <div
+        className="foto-viva absolute inset-0"
+        style={{ animationPlayState }}
+      >
+        <CarrosselDaAbertura
+          pronto={proximo !== null}
+          parado={emCulto}
+          ceia={comCeia}
+          escola={proximoNome === ESCOLA_DOMINICAL}
+          adoracao={proximoNome === CULTO_DE_ADORACAO}
         />
       </div>
-      <div className="luz-viva pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_35%_30%,rgba(255,214,150,0.55)_0%,transparent_55%)] mix-blend-soft-light" />
-      {/* durante as animações: transparente à esquerda, o vinho da seção Ministérios à direita (pedido do dono em 21/12/2026) */}
       <div
-        className={`absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
+        style={{ animationPlayState }}
+        className="luz-viva pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_35%_30%,rgba(255,214,150,0.55)_0%,transparent_55%)] mix-blend-soft-light"
       />
-      {/* depois das animações: a maior parte transparente, o vinho só na faixa da direita, atrás da frase do culto e da rádio */}
+      {comCeia && (
+        <div
+          className={`absolute inset-0 ${trocaDeVeus} ${naCeia ? "opacity-100" : "opacity-0"}`}
+        >
+          <VeusDaCeia />
+        </div>
+      )}
       <div
-        className={`absolute inset-0 bg-[linear-gradient(to_right,transparent_0%,transparent_50%,rgba(110,33,28,0.55)_78%,rgba(110,33,28,0.9)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
-      />
-      {/* vinho no alto indo para o transparente, atrás do título (pedido do dono em 21/12/2026) */}
-      <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-[#6e211c]/90 via-[#6e211c]/45 to-transparent" />
-      {/* durante as animações: escuro embaixo e um pouco no alto */}
-      <div
-        className={`absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
-      />
-      {/* depois das animações: só uma faixa curta de vinho embaixo e uma sombra leve no alto, atrás do menu */}
-      <div
-        className={`absolute inset-0 bg-[linear-gradient(to_top,rgba(110,33,28,0.85)_0%,transparent_22%,transparent_82%,rgba(43,12,10,0.3)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
-      />
+        className={`absolute inset-0 ${trocaDeVeus} ${naCeia ? "opacity-0" : "opacity-100"}`}
+      >
+        {/* durante as animações: transparente à esquerda, o vinho da seção Ministérios à direita (pedido do dono em 21/12/2026) */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-r from-transparent via-[#6e211c]/55 to-[#6e211c]/95 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
+        />
+        {/* depois das animações: a maior parte transparente, o vinho só na faixa da direita, atrás da frase do culto e da rádio */}
+        <div
+          className={`absolute inset-0 bg-[linear-gradient(to_right,transparent_0%,transparent_50%,rgba(110,33,28,0.55)_78%,rgba(110,33,28,0.9)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
+        />
+        {/* vinho no alto indo para o transparente, atrás do título (pedido do dono em 21/12/2026) */}
+        {/* mais transparente no canto do logotipo, para a foto aparecer (pedido do dono em 24/12/2026) */}
+        <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-[#6e211c]/75 via-[#6e211c]/40 to-transparent md:from-[#6e211c]/85 md:[mask-image:linear-gradient(to_right,rgba(0,0,0,0.3)_0%,rgba(0,0,0,0.45)_18%,#000_42%)]" />
+        {/* durante as animações: escuro embaixo e um pouco no alto */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-t from-[#2b0c0a] via-transparent to-[#2b0c0a]/40 transition-opacity duration-[2500ms] ${montada ? "opacity-0" : "opacity-100"}`}
+        />
+        {/* depois das animações: só uma faixa curta de vinho embaixo e uma sombra leve no alto, atrás do menu */}
+        <div
+          className={`absolute inset-0 bg-[linear-gradient(to_top,rgba(110,33,28,0.85)_0%,transparent_22%,transparent_82%,rgba(43,12,10,0.3)_100%)] transition-opacity duration-[2500ms] ${montada ? "opacity-100" : "opacity-0"}`}
+        />
+      </div>
     </div>
+  );
+}
+
+/** Versículo da foto e controle do carrossel: só fora da hora do culto. */
+export function BotaoDoCarrossel() {
+  const emCulto = useProximoCulto()?.agora ?? false;
+  return (
+    <>
+      <VersiculoDaFoto escondido={emCulto} />
+      <ControleDoCarrossel escondido={emCulto} />
+    </>
   );
 }
 
@@ -370,13 +472,29 @@ export function ProximoCulto() {
 /**
  * Durante a Santa Ceia: a frase no canto inferior esquerdo, sobre um degradê do vinho para o transparente
  * (pedido do dono em 23/12/2026; o degradê fica no FundoCulto). Com o vídeo ao vivo no fundo, não aparece.
+ * Fora do culto, aparece junto com a foto da Santa Ceia no carrossel, sem nada de "ao vivo": surge depois do
+ * embaçado, fica parada e sai embaçando com a foto (pedido do dono em 24/12/2026).
  */
 export function FraseDaCeia() {
   const proximo = useProximoCulto();
-  if (!proximo?.agora || proximo.nome !== SANTA_CEIA.nome || temVideoDoCulto)
-    return null;
+  const naFoto = useFotoDaCeia();
+  // guarda a frase na tela enquanto ela sai com a foto
+  const [mostrando, setMostrando] = useState(false);
+  if (naFoto && !mostrando) setMostrando(true);
+  const aoVivo =
+    !!proximo?.agora && proximo.nome === SANTA_CEIA.nome && !temVideoDoCulto;
+  const noCarrossel = !proximo?.agora && mostrando;
+  if (!aoVivo && !noCarrossel) return null;
+  // no carrossel, espera a foto desembaçar
+  const espera = aoVivo ? 500 : 1100;
   return (
-    <div className="pointer-events-none absolute bottom-[14.5rem] left-5 text-left font-display leading-[1.1] drop-shadow-[0_1px_6px_rgba(43,12,10,0.85)] md:bottom-[24%] md:left-[5%]">
+    <div
+      key={aoVivo ? "ao-vivo" : "carrossel"}
+      onTransitionEnd={(e) => {
+        if (e.target === e.currentTarget && !naFoto) setMostrando(false);
+      }}
+      className={`${aoVivo ? "" : "ceia-unica"} ${aoVivo || naFoto ? "" : "opacity-0 blur-md"} transition-[opacity,filter] duration-700 pointer-events-none absolute bottom-[14.5rem] left-5 text-left font-display leading-[1.1] drop-shadow-[0_1px_6px_rgba(43,12,10,0.85)] md:bottom-[24%] md:left-[5%]`}
+    >
       {/* "Revelação com luz", em ciclo (pedido do dono em 23/12/2026): as letras surgem de um desfoque, a segunda linha se abre e um brilho passa por ela
           (roda mesmo com "Reduzir Movimento" ligado, como os outros efeitos da abertura: decisão do dono) */}
       <style>{`
@@ -403,6 +521,12 @@ export function FraseDaCeia() {
           color: transparent;
           animation: ceia-abrir 18s 500ms infinite both, ceia-brilho 18s 500ms infinite both;
         }
+        /* no carrossel: a mesma entrada e o mesmo brilho, uma vez só */
+        @keyframes ceia-letra-entra { from { opacity: 0; filter: blur(14px); transform: translateY(0.35em) scale(1.15); } }
+        @keyframes ceia-abre { from { opacity: 0; clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+        @keyframes ceia-brilha { to { background-position: 0% 0; } }
+        .ceia-unica .ceia-letra { animation: ceia-letra-entra 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .ceia-unica .ceia-luz { animation: ceia-abre 1.45s 2.05s cubic-bezier(0.65, 0, 0.2, 1) both, ceia-brilha 3.8s 4.3s ease-in-out both; }
       `}</style>
       <p>
         <span className="sr-only">Santa Ceia com o Senhor Jesus</span>
@@ -414,7 +538,7 @@ export function FraseDaCeia() {
             <span
               key={n}
               className="ceia-letra"
-              style={{ animationDelay: `${500 + n * 90}ms` }}
+              style={{ animationDelay: `${espera + n * 90}ms` }}
             >
               {letra}
             </span>
@@ -446,7 +570,7 @@ export function SoNoCulto({
 
 /**
  * Barra do culto ao vivo: quanto do culto já passou, com brilho dourado correndo,
- * uma luz na ponta e o tempo que falta. Atualiza a cada segundo.
+ * uma luz na ponta e uma frase para cada momento. Atualiza a cada segundo.
  */
 export function BarraDoCulto() {
   const proximo = useProximoCulto();
@@ -462,12 +586,18 @@ export function BarraDoCulto() {
   const fracao = Math.min(1, Math.max(0, (agora - proximo.inicioMs) / total));
   const porcento = Math.floor(fracao * 100);
   const faltam = Math.max(0, Math.ceil((proximo.fimMs - agora) / 60_000));
-  const textoFalta =
+  // a frase muda conforme o momento do culto, sem passar pressa (pedido do dono em 23/12/2026)
+  const passaram = Math.max(0, Math.floor((agora - proximo.inicioMs) / 60_000));
+  const textoTempo =
     faltam === 0
-      ? "encerrando"
-      : faltam >= 60
-        ? `faltam ${Math.floor(faltam / 60)} h ${String(faltam % 60).padStart(2, "0")} min`
-        : `faltam ${faltam} min`;
+      ? "Encerrando"
+      : passaram === 0
+        ? "Estamos começando"
+        : faltam <= 15
+          ? "Momentos finais"
+          : passaram < 60
+            ? `Começamos há ${passaram} min`
+            : "Ainda dá tempo de participar";
 
   return (
     <div className="mx-auto mt-4 w-[min(85vw,22rem)]">
@@ -481,7 +611,7 @@ export function BarraDoCulto() {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={porcento}
-        aria-valuetext={`${porcento}% do culto, ${textoFalta}`}
+        aria-valuetext={textoTempo}
         className="relative h-2 rounded-full border border-arca-mostarda/25 bg-black/40 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] backdrop-blur-sm"
       >
         {/* marcas de 25%, 50% e 75% */}
@@ -528,10 +658,7 @@ export function BarraDoCulto() {
       >
         <span>{hora(proximo.inicio)}</span>
         <span className="font-semibold tracking-[0.12em] text-arca-creme uppercase">
-          <span className="texto-ouro text-sm [text-shadow:none]">
-            {porcento}%
-          </span>{" "}
-          do culto · {textoFalta}
+          {textoTempo}
         </span>
         <span>{hora(proximo.fim)}</span>
       </div>

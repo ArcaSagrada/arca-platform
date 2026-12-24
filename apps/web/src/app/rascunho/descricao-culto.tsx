@@ -7,9 +7,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useProximoCulto } from "./proximo-culto";
+import { useFotoDaCeia } from "./carrossel-abertura";
+import { dataDaProximaCeia, useProximoCulto } from "./proximo-culto";
 import { avisarFraseMontada, useFraseMontada } from "./frase-montada";
-import { hora } from "./dados";
+import { DIAS, hora, SANTA_CEIA } from "./dados";
 
 type Culto = NonNullable<ReturnType<typeof useProximoCulto>>;
 type Fase = "grande" | "viagem" | "pequeno";
@@ -285,6 +286,9 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
   }, [fase]);
 
   const grande = fase === "grande";
+  // com a foto da Santa Ceia na tela, este canto mostra sempre o dia e o horário dela (pedido do dono em 24/12/2026)
+  const naFotoDaCeia = useFotoDaCeia() && fase === "pequeno" && !culto.agora;
+  const ceiaAoVivo = culto.agora && culto.nome === SANTA_CEIA.nome;
   const t = (g: string, p: string) => (grande ? g : p);
 
   return (
@@ -313,6 +317,8 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
         className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
       />
 
+      {naFotoDaCeia && <DiaDaSantaCeia />}
+
       <div
         ref={caixa}
         className={`absolute z-10 [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] ${t(
@@ -320,50 +326,84 @@ function DescricaoCulto({ culto }: { culto: Culto }) {
           "right-4 bottom-[4.5rem] max-w-md pr-2 text-right md:right-6 md:bottom-[5.25rem]",
         )} ${fase === "viagem" ? "opacity-0" : ""}`}
       >
-        {/* rótulo com filete dourado (fora do culto) */}
-        {!culto.agora && (
-          <p
-            className={`flex items-center font-semibold text-arca-mostarda uppercase ${t("mb-5 justify-start gap-3 text-[11px] tracking-[0.25em]", "justify-end gap-2 text-[9px] tracking-[0.3em]")}`}
-          >
-            <span
-              aria-hidden
-              className={`h-px bg-gradient-to-r from-transparent to-arca-mostarda ${t("w-16", "w-9")}`}
-            />
-            <span>
-              <Letras texto="Próximo culto" />
-            </span>
-          </p>
-        )}
-
-        {/* data em dourado (fora do culto) */}
-        {!culto.agora && (
-          <p
-            className={`font-serif font-semibold italic [text-shadow:none] drop-shadow-[0_1px_6px_rgba(20,5,4,0.95)] ${t("text-[clamp(1.5rem,3.2vw,2.75rem)] leading-tight", "mt-0.5 text-[15px] leading-snug")}`}
-          >
-            <span className="texto-ouro">
-              {/* dia com dois cultos: mostra também o horário do próximo */}
-              <Letras
-                texto={`${culto.dia}, ${culto.data}${culto.doisNoDia ? `, às ${hora(culto.inicio)}` : ""}`}
-              />
-            </span>
-          </p>
-        )}
-
-        {/* nome do culto: grande como o título do Orai por Nós, depois pequeno */}
-        <p
-          className={`font-serif font-medium text-[#f7e6b5] italic ${t("text-[clamp(2.25rem,5.6vw,5rem)] leading-[1.04] tracking-[-0.03em]", "text-xl leading-tight")}`}
+        <div
+          aria-hidden={naFotoDaCeia || undefined}
+          className={`transition-opacity duration-700 ${naFotoDaCeia ? "opacity-0" : "opacity-100"}`}
         >
-          <Letras texto={culto.nome} />
-        </p>
+          {/* rótulo com filete dourado (fora do culto) */}
+          {!culto.agora && (
+            <p
+              className={`flex items-center font-semibold text-arca-mostarda uppercase ${t("mb-5 justify-start gap-3 text-[11px] tracking-[0.25em]", "justify-end gap-2 text-[9px] tracking-[0.3em]")}`}
+            >
+              <span
+                aria-hidden
+                className={`h-px bg-gradient-to-r from-transparent to-arca-mostarda ${t("w-16", "w-9")}`}
+              />
+              <span>
+                <Letras texto="Próximo culto" />
+              </span>
+            </p>
+          )}
 
-        {culto.detalhe && (
+          {/* data em dourado: fora do culto e, na Santa Ceia, também durante */}
+          {(!culto.agora || ceiaAoVivo) && (
+            <p
+              className={`font-serif font-semibold italic [text-shadow:none] drop-shadow-[0_1px_6px_rgba(20,5,4,0.95)] ${t("text-[clamp(1.5rem,3.2vw,2.75rem)] leading-tight", ceiaAoVivo ? "mb-1 text-lg leading-tight lining-nums md:text-2xl" : "mt-0.5 text-[15px] leading-snug")}`}
+            >
+              <span className="texto-ouro">
+                {/* dia com dois cultos: mostra também o horário do próximo */}
+                <Letras
+                  texto={`${culto.dia}, ${culto.data}${culto.doisNoDia || ceiaAoVivo ? `, às\u00a0${hora(culto.inicio)}` : ""}`}
+                />
+              </span>
+            </p>
+          )}
+
+          {/* nome do culto: grande como o título do Orai por Nós, depois pequeno */}
           <p
-            className={`font-serif text-arca-creme/85 italic ${t("mt-4 text-lg", "text-xs")}`}
+            className={`font-serif font-medium text-[#f7e6b5] italic ${t("text-[clamp(2.25rem,5.6vw,5rem)] leading-[1.04] tracking-[-0.03em] text-balance", "text-xl leading-tight")}`}
           >
-            <Letras texto={culto.detalhe} />
+            <Letras texto={culto.nome} />
           </p>
-        )}
+
+          {culto.detalhe && (
+            <p
+              className={`font-serif text-arca-creme/85 italic ${t("mt-4 text-lg", "text-xs")}`}
+            >
+              <Letras texto={culto.detalhe} />
+            </p>
+          )}
+        </div>
       </div>
     </>
+  );
+}
+
+/** Dia e horário da próxima Santa Ceia, acima da rádio, enquanto a foto dela está no carrossel. */
+function DiaDaSantaCeia() {
+  return (
+    <div className="absolute right-4 bottom-[4.5rem] z-[6] max-w-md animate-[dia-da-ceia_900ms_600ms_ease-out_both] pr-2 text-right [text-shadow:0_2px_10px_rgba(20,5,4,0.9),0_0_2px_rgba(20,5,4,0.8)] md:right-6 md:bottom-[5.25rem]">
+      <style>{`@keyframes dia-da-ceia { from { opacity: 0; transform: translateY(6px); } }`}</style>
+      {/* sombra vinho atrás do bloco: a letra continua legível sobre o pão, que é claro */}
+      <span
+        aria-hidden
+        className="absolute -inset-x-12 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,rgba(43,12,10,0.8)_0%,rgba(43,12,10,0.6)_45%,transparent_100%)] md:-inset-x-20 md:-inset-y-14"
+      />
+      <p className="flex items-center justify-end gap-2 text-[10px] font-semibold tracking-[0.3em] text-arca-mostarda uppercase">
+        <span
+          aria-hidden
+          className="h-px w-9 bg-gradient-to-r from-transparent to-arca-mostarda"
+        />
+        Próxima Santa Ceia
+      </p>
+      <p className="mt-1 font-serif text-xl leading-tight font-semibold lining-nums md:text-2xl italic drop-shadow-[0_1px_6px_rgba(20,5,4,0.95)] [text-shadow:none]">
+        <span className="texto-ouro">
+          {DIAS[0]}, {dataDaProximaCeia()}
+        </span>
+      </p>
+      <p className="mb-1.5 font-serif text-2xl leading-none font-bold text-[#f7e6b5] italic lining-nums md:text-3xl">
+        às {hora(SANTA_CEIA.inicio)}
+      </p>
+    </div>
   );
 }

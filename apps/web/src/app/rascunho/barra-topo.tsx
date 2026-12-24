@@ -36,9 +36,14 @@ export function BarraTopo({ children }: { children: ReactNode }) {
       className={`fixed inset-x-0 top-0 z-30 border-b transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ease-out ${
         rolou
           ? "border-white/15 bg-[#2b0c0a]/60 shadow-[0_8px_28px_rgba(0,0,0,0.1)] backdrop-blur-[26px] backdrop-saturate-[1.45]"
-          : "border-transparent bg-[#2b0c0a]/10 backdrop-blur-[5px] backdrop-saturate-[1.2]"
+          : "border-transparent [text-shadow:0_1px_4px_rgba(43,12,10,0.85),0_0_12px_rgba(43,12,10,0.6)]"
       }`}
     >
+      {/* sobre a foto da abertura: o vidro vai sumindo para baixo, sem o corte reto da barra (pedido do dono em 24/12/2026) */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[135%] backdrop-blur-[10px] [mask-image:linear-gradient(to_bottom,#000_62%,transparent_100%)] transition-opacity duration-300 ${rolou ? "opacity-0" : "opacity-100"}`}
+      />
       {children}
     </header>
   );

@@ -152,18 +152,18 @@ export function SecaoEnsino() {
         aria-hidden
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#b47f1a]/30 to-transparent"
       />
-      {/* palavra "Ensino" ao fundo em parallax, como "Cultos" e "Visitas" */}
+      {/* palavra "Ensino" ao fundo em parallax, à direita como "Visitas" */}
       <Paralaxe fator={0.3} className="absolute inset-0 -z-10">
-        <p className="absolute top-64 left-[-2%] md:top-80 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
+        <p className="absolute top-64 right-[-2%] md:top-80 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
           Ensino
         </p>
       </Paralaxe>
 
       <div className="mx-auto max-w-6xl">
-        {/* cabeçalho editorial: título à esquerda, texto à direita */}
-        <Surgir className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
-          <div>
-            <p className="flex items-center gap-3 text-[10px] font-semibold tracking-[0.35em] text-[#b47f1a] uppercase">
+        {/* cabeçalho editorial: no computador, texto à esquerda e título à direita (pedido do dono em 23/12/2026); no celular, título primeiro */}
+        <Surgir className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-end lg:gap-16">
+          <div className="lg:order-2 lg:text-right">
+            <p className="flex items-center gap-3 text-[10px] font-semibold tracking-[0.35em] text-[#b47f1a] uppercase lg:flex-row-reverse">
               <span className="h-px w-8 bg-[#b47f1a]/60" />
               Instituto de Ensino Arca Sagrada
             </p>

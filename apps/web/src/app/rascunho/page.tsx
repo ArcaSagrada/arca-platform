@@ -19,6 +19,7 @@ import { SecaoFaixas } from "./secao-faixas";
 import { BotoesDaTransmissao } from "./transmissao";
 import {
   BarraDoCulto,
+  BotaoDoCarrossel,
   ConteudoForaDoCulto,
   FraseDaCeia,
   FundoCulto,
@@ -94,8 +95,9 @@ export default function Rascunho() {
           {/* Na hora do culto, o título fica no topo da seção */}
           {/* Título: desce do alto quando a frase do culto termina de se montar no canto */}
           <TituloQueDesce className="absolute inset-x-0 top-[4.25rem] z-10 px-5 md:top-[4.5rem]">
+            {/* sombra leve: o título continua legível sobre as fotos claras do carrossel */}
             <TituloDeslocadoNoCulto>
-              <p className="font-display leading-tight font-bold">
+              <p className="font-display leading-tight font-bold [text-shadow:0_1px_3px_rgba(43,12,10,0.7),0_2px_16px_rgba(43,12,10,0.75)]">
                 <span className="block text-xs font-medium tracking-[0.2em] text-arca-creme/70 uppercase md:text-sm">
                   Igreja Evangélica Movimento Pentecostal
                 </span>
@@ -141,6 +143,8 @@ export default function Rascunho() {
               <ProximoCulto />
             </div>
           </ConteudoForaDoCulto>
+          {/* Versículo da foto do carrossel, no canto inferior esquerdo */}
+          <BotaoDoCarrossel />
           {/* Controle da rádio no canto inferior direito da abertura */}
           <RadioFlutuante />
           {/* Descrição do culto: entra grande no alto à esquerda e depois vai para cima da rádio */}

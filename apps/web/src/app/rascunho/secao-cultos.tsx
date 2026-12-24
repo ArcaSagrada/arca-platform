@@ -114,7 +114,7 @@ export function SecaoCultos({ faixas }: { faixas?: ReactNode }) {
       />
       {/* palavra "Cultos" ao fundo em parallax (pedido do dono em 21/12/2026) */}
       <Paralaxe fator={0.3} className="absolute inset-0 -z-10">
-        <p className="absolute top-28 right-[-2%] md:top-16 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
+        <p className="absolute top-28 left-[-2%] md:top-16 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
           Cultos
         </p>
       </Paralaxe>

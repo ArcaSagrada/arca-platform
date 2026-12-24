@@ -77,7 +77,7 @@ export function SecaoMinisterios() {
       />
       {/* palavra "Ministérios" ao fundo em parallax, como nas outras seções */}
       <Paralaxe fator={0.3} className="absolute inset-0 -z-10">
-        <p className="absolute top-56 right-[-3%] font-display text-[clamp(6rem,18vw,15rem)] leading-none font-semibold text-arca-mostarda/[0.05] italic select-none md:top-72">
+        <p className="absolute top-56 left-[-2%] font-display text-[clamp(6rem,18vw,15rem)] leading-none font-semibold text-arca-mostarda/[0.05] italic select-none md:top-72">
           Ministérios
         </p>
       </Paralaxe>
