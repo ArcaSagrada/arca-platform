@@ -12,6 +12,7 @@ import {
   transmissao,
 } from "./dados";
 import { AlbumRevelado } from "./album-revelado";
+import { AnoAtual } from "./ano-atual";
 import { Bilhetes } from "./bilhetes";
 import { Paralaxe, Surgir } from "./efeito-surgir";
 
@@ -115,11 +116,11 @@ export function Rodape({ menu }: { menu: { href: string; rotulo: string }[] }) {
   return (
     <footer className="relative isolate overflow-clip bg-[#36100d] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-arca-creme">
       {/* álbum de família: fotos impressas sobre a mesa e os contatos */}
-      <div className="relative isolate -mx-5 overflow-clip bg-[radial-gradient(ellipse_at_25%_30%,#fffaf0_0%,#f8e8c9_55%,#efd3a2_100%)] px-5 pt-14 pb-56 text-[#541a15] md:pt-20 md:pb-80">
+      <div className="relative isolate -mx-5 overflow-clip bg-[radial-gradient(ellipse_at_25%_30%,#fffaf0_0%,#f8e8c9_55%,#efd3a2_100%)] px-5 pt-14 pb-32 text-[#541a15] md:pt-20">
         {/* o creme vira o vinho do rodapé aos poucos, passando por dourado e terracota (pedido do dono em 26/12/2026) */}
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-0 -z-10 h-[32rem] md:h-[40rem]"
+          className="absolute inset-x-0 bottom-0 -z-10 h-[31rem]"
           style={{ backgroundImage: PASSAGEM }}
         />
         <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-12">
@@ -141,8 +142,8 @@ export function Rodape({ menu }: { menu: { href: string; rotulo: string }[] }) {
         </div>
       </div>
 
-      {/* sobe um pouco sobre o fim da passagem de cor, para não sobrar um vão escuro */}
-      <div className="relative isolate -mt-24 md:-mt-36">
+      {/* sobe o mesmo tanto que a seção de cima desce (pb-32): espaço zero entre as duas, com a cor terminando por trás do menu */}
+      <div className="relative isolate -mt-32">
         <Paralaxe fator={0.15} className="absolute inset-0 -z-10">
           <p className="absolute top-2 right-[-3%] font-display text-[clamp(7rem,24vw,20rem)] leading-none font-semibold text-arca-creme/[0.05] italic select-none">
             Arca
@@ -228,7 +229,10 @@ export function Rodape({ menu }: { menu: { href: string; rotulo: string }[] }) {
           {/* pé */}
           <div className="mt-10 flex flex-col gap-4 border-t border-arca-creme/15 pt-6 text-xs leading-relaxed text-arca-creme/65 md:flex-row md:items-center md:justify-between">
             <p>
-              © {NOME_COMPLETO}
+              © <AnoAtual /> {NOME_COMPLETO}.{" "}
+              <span className="inline-block">
+                Todos os direitos reservados.
+              </span>
               <span className="block">
                 CNPJ {pix.chave} · CEP {endereco.cep.split(",")[0]}
               </span>
