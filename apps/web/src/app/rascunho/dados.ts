@@ -5,6 +5,8 @@
  */
 
 export const WHATSAPP_URL = "https://wa.me/5511940649581";
+/** E-mail de contato da igreja: recebe e encaminha (criado e testado pelo dono em 26/12/2026). */
+export const EMAIL = "contato@arcasagrada.org";
 export const RADIO_URL = "https://sua-radio.base44.app/radio/arca-sagrada";
 /**
  * Link de transmissão ao vivo (stream) da rádio: o endereço do som, que termina por exemplo em .mp3, /stream ou /live.
@@ -52,9 +54,13 @@ export const DIAS = [
   "Sábado",
 ];
 
+/** Nomes usados também na régua de comunicação (foto do próximo culto na abertura). */
+export const ESCOLA_DOMINICAL = "Escola Dominical";
+export const CULTO_DE_ADORACAO = "Culto de Adoração a Deus";
+
 export const cultos: Culto[] = [
-  { dia: 0, inicio: "08:00", fim: "10:00", nome: "Escola Dominical" },
-  { dia: 0, inicio: "18:00", fim: "20:00", nome: "Culto de Adoração a Deus" },
+  { dia: 0, inicio: "08:00", fim: "10:00", nome: ESCOLA_DOMINICAL },
+  { dia: 0, inicio: "18:00", fim: "20:00", nome: CULTO_DE_ADORACAO },
   {
     dia: 2,
     inicio: "08:30",
@@ -75,6 +81,12 @@ export const cultos: Culto[] = [
     fim: "16:00",
     nome: "Tarde com Deus com Propósito",
     detalhe: "Campanha de Oração",
+  },
+  {
+    dia: 3,
+    inicio: "19:30",
+    fim: "21:00",
+    nome: "Culto de Aprendizado na Palavra",
   },
   { dia: 4, inicio: "19:30", fim: "21:00", nome: "Culto de Ensino" },
 ];
@@ -101,12 +113,11 @@ export function hora(h: string) {
 
 /**
  * PIX para dízimos e ofertas (pedido do dono em 21/12/2026).
- * A CHAVE AINDA NÃO FOI INFORMADA: enquanto estiver vazia, a janela mostra um aviso de "exemplo".
- * Quando a igreja confirmar, colar aqui a chave (de preferência o CNPJ ou uma chave aleatória,
- * porque este código é público). Nome: até 25 letras; cidade: até 15 letras, sem acento.
+ * Chave: o CNPJ, informado pelo dono em 24/12/2026. Dentro do código PIX vão só os números.
+ * Se ficar vazia, a seção mostra um aviso de "exemplo". Nome: até 25 letras; cidade: até 15 letras, sem acento.
  */
 export const pix = {
-  chave: "",
+  chave: "58.164.328/0001-23",
   nome: "IGREJA ARCA SAGRADA",
   cidade: "DIADEMA",
 };

@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // em desenvolvimento, deixa abrir o rascunho pelo celular na mesma rede Wi-Fi (só vale no npm run dev)
+  allowedDevOrigins: ["192.168.*.*"],
   cacheComponents: true,
   partialPrefetching: true,
   // Pacote do monorepo distribuído como TypeScript puro
@@ -20,7 +22,7 @@ const nextConfig: NextConfig = {
       { source: "/quinta", destination: "/convite/quinta-noite" },
       {
         source:
-          "/:culto(terca-manha|terca-noite|domingo-manha|domingo-noite|santa-ceia)",
+          "/:culto(terca-manha|terca-noite|quarta-noite|domingo-manha|domingo-noite|santa-ceia)",
         destination: "/convite/:culto",
       },
     ];

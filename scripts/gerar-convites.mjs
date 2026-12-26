@@ -2,7 +2,7 @@
  * Gera os cartões do convite pelo WhatsApp (1200 x 630), um por culto,
  * em apps/web/public/convite/<culto>.jpg (pedido do dono em 23/12/2026).
  *
- * Uso: node scripts/gerar-convites.mjs
+ * Uso: node scripts/gerar-convites.mjs (todos) ou node scripts/gerar-convites.mjs quarta-noite (só esse)
  * Precisa do Microsoft Edge (ou do Chrome: informe o caminho em NAVEGADOR) e de internet, por causa das fontes.
  * Se um horário mudar em dados.ts, mude aqui também e gere de novo.
  */
@@ -52,6 +52,14 @@ const CARTOES = [
     "Tarde com Deus com Propósito",
     "Quarta-feira",
     "14h30 às 16h",
+  ],
+  [
+    "quarta-noite",
+    "Aprender",
+    "na Palavra.",
+    "Culto de Aprendizado na Palavra",
+    "Quarta-feira",
+    "19h30 às 21h",
   ],
   [
     "quinta-noite",
@@ -154,8 +162,12 @@ try {
     console.log(`${cartao[0]}.jpg`, `${Math.round(size / 1024)} KB`);
   };
   // de 3 em 3, para não pesar no computador
-  for (let i = 0; i < CARTOES.length; i += 3)
-    await Promise.all(CARTOES.slice(i, i + 3).map(gerar));
+  const pedidos = process.argv.slice(2);
+  const lista = pedidos.length
+    ? CARTOES.filter(([culto]) => pedidos.includes(culto))
+    : CARTOES;
+  for (let i = 0; i < lista.length; i += 3)
+    await Promise.all(lista.slice(i, i + 3).map(gerar));
 } finally {
   // a pasta é temporária e criada por este script
   rmSync(pasta, {

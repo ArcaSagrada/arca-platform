@@ -18,6 +18,8 @@
   --font-serif: var(--font-playfair);
   --font-display: var(--font-cinzel);
   --font-elegante: var(--font-cormorant);
+  /* só as prévias do site novo usam: ver (previas)/layout.tsx */
+  --font-numero: var(--font-sans);
 }
 
 html {
