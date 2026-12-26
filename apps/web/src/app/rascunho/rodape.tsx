@@ -4,33 +4,25 @@ import { igreja } from "@arca/shared";
 import {
   cultos,
   DIAS,
-  EMAIL,
   endereco,
   hora,
-  MAPA_URL,
   pix,
   RADIO_URL,
   SANTA_CEIA,
   transmissao,
-  WHATSAPP_URL,
 } from "./dados";
 import { AlbumRevelado } from "./album-revelado";
+import { Bilhetes } from "./bilhetes";
 import { Paralaxe, Surgir } from "./efeito-surgir";
 
 /**
  * Rodapé (pedido do dono em 26/12/2026). No alto, o "álbum de família", escolhido
- * pelo dono entre três ideias: fundo creme, fotos impressas do carrossel, o convite e os contatos em lista.
+ * pelo dono entre três ideias: fundo creme, fotos impressas do carrossel, o convite e os contatos em papéis (bilhete, envelope e mapa).
  * Depois a marca, o menu, os horários e a rádio, e no pé o nome completo com o CNPJ. Tudo vem de dados.ts;
  * YouTube e Facebook só aparecem quando os links forem preenchidos lá.
  */
 
 const NOME_COMPLETO = `${igreja.denominacao} Arca Sagrada`;
-
-/** "https://wa.me/55DDNNNNNNNNN" vira "(DD) NNNNN-NNNN", para o número ficar num lugar só (dados.ts). */
-const numeroWhatsApp = WHATSAPP_URL.replace(
-  /^.*\/55(\d{2})(\d{5})(\d{4})$/,
-  "($1) $2-$3",
-);
 
 /** Um dia por linha, com todos os horários dele: "Domingo", "8h e 18h". */
 const horarios = DIAS.map((dia, i) => ({
@@ -51,43 +43,6 @@ const canais = [
   },
   { nome: "Facebook", href: transmissao.facebookPagina },
 ].filter((c) => c.href);
-
-const contatos = [
-  {
-    acao: "Falar no WhatsApp",
-    dado: numeroWhatsApp,
-    href: WHATSAPP_URL,
-    icone: (
-      <>
-        <path d="M3.5 20.5 5 16.2a8.5 8.5 0 1 1 3.2 3.1Z" />
-        <path d="M9 8.8c0 3.4 2.8 6.2 6.2 6.2l.8-1.7-2-1-1 .9a4.6 4.6 0 0 1-2.2-2.2l.9-1-1-2Z" />
-      </>
-    ),
-  },
-  {
-    acao: "Enviar um e-mail",
-    dado: EMAIL,
-    href: `mailto:${EMAIL}`,
-    icone: (
-      <>
-        <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
-        <path d="m4 7.5 8 6 8-6" />
-      </>
-    ),
-  },
-  {
-    acao: "Como chegar",
-    dado: endereco.linha1,
-    complemento: endereco.linha2,
-    href: MAPA_URL,
-    icone: (
-      <>
-        <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z" />
-        <circle cx="12" cy="9.5" r="2.5" />
-      </>
-    ),
-  },
-];
 
 function Titulo({ children }: { children: ReactNode }) {
   return (
@@ -114,6 +69,45 @@ function Icone({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Passagem do creme do álbum para o vinho do rodapé. Um degradê comum muda de ritmo em cada cor e o olho enxerga uma
+ * linha ali; esta curva (B-spline cúbica) passa pelas cores sem nenhuma virada e chega parada nas duas pontas.
+ */
+const TONS = [
+  [222, 165, 95, 0],
+  [222, 165, 95, 0],
+  [222, 165, 95, 0],
+  [216, 150, 85, 0.3],
+  [200, 122, 70, 0.64],
+  [170, 86, 51, 0.88],
+  [130, 56, 37, 0.98],
+  [95, 36, 26, 1],
+  [70, 24, 18, 1],
+  [54, 16, 13, 1],
+  [54, 16, 13, 1],
+  [54, 16, 13, 1],
+];
+const PASSAGEM = (() => {
+  const PASSOS = 48;
+  const trechos = TONS.length - 3;
+  const cores = Array.from({ length: PASSOS + 1 }, (_, p) => {
+    const x = (p / PASSOS) * trechos;
+    const i = Math.min(Math.floor(x), trechos - 1);
+    const u = x - i;
+    const pesos = [
+      (1 - u) ** 3 / 6,
+      (3 * u ** 3 - 6 * u ** 2 + 4) / 6,
+      (-3 * u ** 3 + 3 * u ** 2 + 3 * u + 1) / 6,
+      u ** 3 / 6,
+    ];
+    const [r, g, b, a] = [0, 1, 2, 3].map((canal) =>
+      pesos.reduce((soma, peso, k) => soma + peso * TONS[i + k][canal], 0),
+    );
+    return `rgb(${r.toFixed(1)} ${g.toFixed(1)} ${b.toFixed(1)} / ${a.toFixed(4)}) ${((p / PASSOS) * 100).toFixed(2)}%`;
+  });
+  return `linear-gradient(to bottom, ${cores.join(", ")})`;
+})();
+
 const LINK =
   "inline-block py-1.5 transition-colors duration-300 hover:text-arca-mostarda";
 
@@ -121,7 +115,13 @@ export function Rodape({ menu }: { menu: { href: string; rotulo: string }[] }) {
   return (
     <footer className="relative isolate overflow-clip bg-[#36100d] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-arca-creme">
       {/* álbum de família: fotos impressas sobre a mesa e os contatos */}
-      <div className="-mx-5 overflow-clip bg-[radial-gradient(ellipse_at_25%_30%,#fffaf0_0%,#f8e8c9_55%,#efd3a2_100%)] px-5 py-14 text-[#541a15] md:py-20">
+      <div className="relative isolate -mx-5 overflow-clip bg-[radial-gradient(ellipse_at_25%_30%,#fffaf0_0%,#f8e8c9_55%,#efd3a2_100%)] px-5 pt-14 pb-56 text-[#541a15] md:pt-20 md:pb-80">
+        {/* o creme vira o vinho do rodapé aos poucos, passando por dourado e terracota (pedido do dono em 26/12/2026) */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 -z-10 h-[32rem] md:h-[40rem]"
+          style={{ backgroundImage: PASSAGEM }}
+        />
         <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-12">
           <Surgir className="relative mx-auto aspect-[5/4] w-full max-w-lg">
             <AlbumRevelado />
@@ -136,43 +136,13 @@ export function Rodape({ menu }: { menu: { href: string; rotulo: string }[] }) {
             <p className="mt-4 text-lg text-balance text-[#754032] lg:text-xl">
               Junte-se a nós, juntos somos mais fortes.
             </p>
-            <ul className="mt-6 border-t border-[#541a15]/20 md:mt-8">
-              {contatos.map((c) => (
-                <li key={c.acao} className="border-b border-[#541a15]/20">
-                  <a
-                    href={c.href}
-                    {...(c.href.startsWith("http") && {
-                      target: "_blank",
-                      rel: "noopener noreferrer",
-                    })}
-                    className="group flex items-center gap-4 py-4 transition-colors duration-300 hover:text-[#a8431f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a8431f]"
-                  >
-                    <span className="text-[#a8431f] [&_svg]:size-6">
-                      <Icone>{c.icone}</Icone>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-lg font-semibold">
-                        {c.acao}
-                      </span>
-                      <span className="block text-sm text-[#754032]">
-                        {c.dado}
-                        {c.complemento && `, ${c.complemento}`}
-                      </span>
-                    </span>
-                    <span className="transition-transform group-hover:translate-x-1">
-                      <Icone>
-                        <path d="m9 5 7 7-7 7" />
-                      </Icone>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <Bilhetes className="mt-9" />
           </Surgir>
         </div>
       </div>
 
-      <div className="relative isolate pt-4 md:pt-6">
+      {/* sobe um pouco sobre o fim da passagem de cor, para não sobrar um vão escuro */}
+      <div className="relative isolate -mt-24 md:-mt-36">
         <Paralaxe fator={0.15} className="absolute inset-0 -z-10">
           <p className="absolute top-2 right-[-3%] font-display text-[clamp(7rem,24vw,20rem)] leading-none font-semibold text-arca-creme/[0.05] italic select-none">
             Arca
