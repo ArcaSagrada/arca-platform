@@ -195,38 +195,38 @@ const ministerios: Ministerio[] = [
 ];
 
 /*
- * O vinho é como uma luz parada no meio da tela. A Esfera informa em --longe a distância do cartão até o meio, em
+ * O dourado-rosado é como uma luz parada no meio da tela. A Esfera informa em --longe a distância do cartão até o meio, em
  * lugares (cada lugar mede 107% do cartão). Nada de mask-image aqui: refeita a cada quadro, ela travava o giro.
  */
-/** Véu claro, 5 vezes mais largo que o cartão, com uma janela no meio por onde o vinho aparece. Só desliza (leve). */
+/** Véu claro, 5 vezes mais largo que o cartão, com uma janela no meio por onde a cor aparece. Só desliza (leve). */
 const VEU =
   "linear-gradient(to right, #fffaf0 34.8%, rgb(255 250 240 / 0) 37.2%, rgb(255 250 240 / 0) 62.8%, #fffaf0 65.2%)";
 const VEU_DESLIZA =
   "translateX(calc(clamp(-1.5, var(--longe, 9), 1.5) * -21.4%))";
-/** As letras trocam de cor onde o vinho já está forte, a 67% do meio da tela: assim há contraste dos dois lados. */
-const LETRAS_CLARAS =
+/** As letras trocam de cor onde o dourado-rosado já está forte, a 67% do meio da tela. */
+const LETRAS_DO_MEIO =
   "inset(0 max(0%, var(--longe, 9) * 107% - 17%) 0 max(0%, var(--longe, 9) * -107% - 17%))";
-const LETRAS_ESCURAS =
+const LETRAS_DOS_LADOS =
   "inset(0 max(0%, min(117% + var(--longe, 9) * 107%, 50% - var(--longe, 9) * 9999%)) 0 max(0%, min(117% - var(--longe, 9) * 107%, 50% + var(--longe, 9) * 9999%)))";
 
 /** O que está escrito no cartão, nas cores do cartão claro ou do cartão aceso. */
 function Miolo({ m, aceso = false }: { m: Ministerio; aceso?: boolean }) {
-  const dourado = aceso ? "text-[#ffe19a]" : "text-[#8f5f10]";
+  const dourado = aceso ? "text-[#7a2018]" : "text-[#8f5f10]";
   return (
     <div
       aria-hidden={aceso || undefined}
-      style={{ clipPath: aceso ? LETRAS_CLARAS : LETRAS_ESCURAS }}
-      className={`flex flex-col p-5 ${aceso ? "absolute inset-0 text-[#fff4dc]" : "relative flex-1 text-[#541a15]"}`}
+      style={{ clipPath: aceso ? LETRAS_DO_MEIO : LETRAS_DOS_LADOS }}
+      className={`flex flex-col p-5 ${aceso ? "absolute inset-0 text-[#4a120e]" : "relative flex-1 text-[#541a15]"}`}
     >
       {/* número grande, em marca d'água */}
       <span
         aria-hidden
-        className={`absolute top-0.5 right-4 font-display text-[3.75rem] leading-none font-semibold italic ${aceso ? "text-[#f3c85a]/25" : "text-[#b47f1a]/[0.13]"}`}
+        className={`absolute top-0.5 right-4 font-display text-[3.75rem] leading-none font-semibold italic ${aceso ? "text-[#7a2018]/15" : "text-[#b47f1a]/[0.13]"}`}
       >
         {Number(m.numero)}
       </span>
       <span
-        className={`relative flex size-10 items-center justify-center rounded-xl ${aceso ? "bg-[#f3c85a] text-[#541a15]" : "bg-[#b47f1a]/[0.12] text-[#8f5f10]"}`}
+        className={`relative flex size-10 items-center justify-center rounded-xl ${aceso ? "bg-[#7c2a22] text-[#ffe9b8]" : "bg-[#b47f1a]/[0.12] text-[#8f5f10]"}`}
       >
         {m.icone}
       </span>
@@ -238,14 +238,14 @@ function Miolo({ m, aceso = false }: { m: Ministerio; aceso?: boolean }) {
       <h3 className="relative mt-1.5 min-h-[2lh] font-display text-[1.25rem] leading-[1.1] font-semibold tracking-tight">
         {m.nome}
       </h3>
-      <p className="mt-1.5 mb-3 text-[12.5px] leading-[1.45] opacity-90">
+      <p className="mt-1.5 mb-3 text-[12.5px] leading-[1.45] opacity-95">
         {m.texto}
       </p>
       <ul className="mt-auto space-y-1 border-t border-current/15 pt-3 text-[12.5px] font-medium">
         {m.destaques.map((d) => (
           <li key={d} className="flex items-center gap-1.5 tracking-[-0.01em]">
             <span
-              className={`grid size-[1.15rem] shrink-0 place-items-center rounded-full ${dourado} ${aceso ? "bg-[#f3c85a]/20" : "bg-[#b47f1a]/15"}`}
+              className={`grid size-[1.15rem] shrink-0 place-items-center rounded-full ${dourado} ${aceso ? "bg-[#7a2018]/15" : "bg-[#b47f1a]/15"}`}
             >
               <svg
                 viewBox="0 0 12 12"
@@ -269,18 +269,18 @@ function Miolo({ m, aceso = false }: { m: Ministerio; aceso?: boolean }) {
 }
 
 /**
- * Cartão claro com o vinho por cima. O vinho é como uma luz parada no meio da tela: enche o cartão do centro, sai pelo
+ * Cartão claro com o dourado-rosado por cima. A cor é como uma luz parada no meio da tela: enche o cartão do centro, sai pelo
  * da esquerda e já entra no da direita (pedido do dono em 24/12/2026). Ele também cresce aos poucos até o meio e diminui ao sair (--destaque).
  */
 function Cartao({ m }: { m: Ministerio }) {
   return (
-    <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[1.45rem] border border-[#e6d3a8] bg-[#fffaf0] shadow-[0_14px_34px_-18px_rgba(84,26,21,0.35)] transition-[border-color,box-shadow] duration-1000 ease-out scale-[calc(1+0.09*var(--destaque,0))] in-data-vez:border-[#e3b23c]/70 in-data-vez:shadow-[0_30px_60px_-22px_rgba(103,37,32,0.6)]">
+    <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[1.45rem] border border-[#e6d3a8] bg-[#fffaf0] shadow-[0_14px_34px_-18px_rgba(84,26,21,0.35)] transition-[border-color,box-shadow] duration-1000 ease-out scale-[calc(1+0.09*var(--destaque,0))] in-data-vez:border-[#e3b23c]/70 in-data-vez:shadow-[0_30px_60px_-22px_rgba(103,37,32,0.45)]">
       <div
         aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(circle_at_85%_5%,rgba(247,210,115,0.45)_0%,transparent_48%),linear-gradient(160deg,#a5473b_0%,#8a352c_50%,#672520_100%)]"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_85%_5%,rgba(255,236,178,0.85)_0%,transparent_55%),linear-gradient(160deg,#f2cda2_0%,#e8b08f_50%,#db917c_100%)]"
       >
-        {/* fio dourado no pé: vem junto com o vinho */}
-        <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#e3b23c] via-[#f3d27a] to-[#e3b23c]" />
+        {/* fio no pé: vem junto com a cor */}
+        <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#8a3027] via-[#d9a73a] to-[#8a3027]" />
         <span
           style={{ backgroundImage: VEU, transform: VEU_DESLIZA }}
           className="absolute inset-y-0 -left-[200%] w-[500%] will-change-transform"
@@ -296,7 +296,7 @@ export function SecaoEnsino() {
   return (
     <section
       id="ensino"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-[#fbf6ec] px-5 py-20 text-[#541a15] md:py-28"
+      className="relative isolate scroll-mt-20 overflow-hidden bg-[#fbf6ec] px-5 pt-10 pb-8 text-[#541a15] md:pt-14 md:pb-10"
     >
       {/* fundo: brilhos vinho e dourado */}
       <div
@@ -310,14 +310,14 @@ export function SecaoEnsino() {
       />
       {/* palavra "Ensino" ao fundo em parallax, à direita como "Visitas" */}
       <Paralaxe fator={0.3} className="absolute inset-0 -z-10">
-        <p className="absolute top-64 right-[-2%] md:top-80 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
+        <p className="absolute top-52 right-[-2%] md:top-56 font-display text-[clamp(7rem,22vw,18rem)] leading-none font-semibold text-[#95352c]/[0.035] italic select-none">
           Ensino
         </p>
       </Paralaxe>
 
       <div className="mx-auto max-w-6xl">
         {/* cabeçalho editorial: no computador, texto à esquerda e título à direita (pedido do dono em 23/12/2026); no celular, título primeiro */}
-        <Surgir className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:items-end lg:gap-16">
+        <Surgir className="grid gap-4 lg:grid-cols-[1fr_1.2fr] lg:items-end lg:gap-16">
           <div className="lg:order-2 lg:text-right">
             <p className="flex items-center gap-3 text-[10px] font-semibold tracking-[0.35em] text-[#b47f1a] uppercase lg:flex-row-reverse">
               <span className="h-px w-8 bg-[#b47f1a]/60" />
@@ -338,7 +338,7 @@ export function SecaoEnsino() {
       </div>
 
       {/* de ponta a ponta da tela, com os cartões na superfície de uma esfera */}
-      <Surgir className="-mx-5 mt-8 md:mt-12">
+      <Surgir className="-mx-5 md:mt-4">
         <Esfera rotulo="Ministérios de ensino">
           {ministerios.map((m) => (
             <Cartao key={m.nome} m={m} />

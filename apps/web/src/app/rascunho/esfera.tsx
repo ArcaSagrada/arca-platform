@@ -157,7 +157,7 @@ export function Esfera({
       ref={caixa}
       role="group"
       aria-label={rotulo}
-      className="grid cursor-grab touch-pan-y justify-items-center overflow-hidden pt-14 pb-28 -mb-14 select-none [perspective:1400px] active:cursor-grabbing"
+      className="grid cursor-grab touch-pan-y justify-items-center overflow-hidden pt-9 pb-20 -mb-14 select-none [perspective:1400px] active:cursor-grabbing"
     >
       {/* todos no mesmo lugar: a altura é a do maior, e cada um vai para o seu ponto da esfera */}
       <ul ref={trilho} className="contents">
