@@ -115,14 +115,21 @@ function calcular(soNome?: string): Proximo | null {
   return null;
 }
 
-/** Para conferir fora do horário: /rascunho?culto=agora simula culto acontecendo. */
+/** Para conferir fora do horário: /rascunho?culto=agora e a página /previa-culto simulam culto acontecendo. */
 function simulandoCulto() {
-  return new URLSearchParams(window.location.search).get("culto") === "agora";
+  return (
+    paginaAtual() === "/previa-culto" ||
+    new URLSearchParams(window.location.search).get("culto") === "agora"
+  );
 }
 
-/** Para conferir fora do horário: a página /rascunho/santa-ceia simula a Santa Ceia acontecendo. */
+/** Endereço da página, sem a barra do fim. */
+const paginaAtual = () => window.location.pathname.replace(/\/$/, "");
+
+/** Para conferir fora do horário: as páginas /rascunho/santa-ceia e /previa-santa-ceia simulam a Santa Ceia acontecendo. */
 function simulandoCeia() {
-  return window.location.pathname.replace(/\/$/, "").endsWith("/santa-ceia");
+  const pagina = paginaAtual();
+  return pagina.endsWith("/santa-ceia") || pagina === "/previa-santa-ceia";
 }
 
 /** Data da próxima Santa Ceia por extenso, ex.: "10 de janeiro". */
@@ -136,9 +143,10 @@ export function dataDaProximaCeia() {
 
 /** Páginas de simulação: /rascunho/escola-dominical e /rascunho/culto-de-adoracao fingem que o próximo culto é aquele. */
 function cultoSimulado() {
-  const pagina = window.location.pathname.replace(/\/$/, "");
+  const pagina = paginaAtual();
   if (pagina.endsWith("/escola-dominical")) return ESCOLA_DOMINICAL;
-  if (pagina.endsWith("/culto-de-adoracao")) return CULTO_DE_ADORACAO;
+  if (pagina.endsWith("/culto-de-adoracao") || pagina === "/previa-culto")
+    return CULTO_DE_ADORACAO;
   // /rascunho?nome=manha (ou tarde, noite, ensino...): o próximo culto com essa palavra no nome; serve junto com culto=agora
   const nome = new URLSearchParams(window.location.search).get("nome");
   const simples = (t: string) =>
@@ -221,6 +229,9 @@ export function useProximoCulto() {
     const atualizar = () => {
       const p = calcular(cultoSimulado());
       if (p && simulandoCeia()) setProximo(simularCeia(p));
+      // a prévia para aprovação mostra o horário de verdade do culto (18h às 20h), e não o da simulação
+      else if (p && paginaAtual() === "/previa-culto")
+        setProximo({ ...simular(p), inicio: p.inicio, fim: p.fim });
       else setProximo(simulandoCulto() && p ? simular(p) : p);
     };
     return aCadaMinuto(atualizar);

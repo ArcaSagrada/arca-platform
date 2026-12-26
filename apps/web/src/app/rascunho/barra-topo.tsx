@@ -14,7 +14,9 @@ export function BarraTopo({ children }: { children: ReactNode }) {
   useEffect(() => {
     const conferir = () => {
       const abertura = document.getElementById("inicio");
-      const altura = document.getElementById("barra-topo")?.offsetHeight ?? 64;
+      const altura =
+        document.getElementById("barra-topo")?.getBoundingClientRect().bottom ??
+        64;
       setRolou(
         abertura
           ? abertura.getBoundingClientRect().bottom <= altura
@@ -33,7 +35,7 @@ export function BarraTopo({ children }: { children: ReactNode }) {
   return (
     <header
       id="barra-topo"
-      className={`fixed inset-x-0 top-0 z-30 border-b transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ease-out ${
+      className={`fixed inset-x-0 top-(--aviso,0px) z-30 border-b transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ease-out ${
         rolou
           ? "border-white/15 bg-[#2b0c0a]/60 shadow-[0_8px_28px_rgba(0,0,0,0.1)] backdrop-blur-[26px] backdrop-saturate-[1.45]"
           : "border-transparent [text-shadow:0_1px_4px_rgba(43,12,10,0.85),0_0_12px_rgba(43,12,10,0.6)]"
