@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { igreja } from "@arca/shared";
 import { EMBLEMA_SVG } from "@/lib/arca-svg";
-import { endereco } from "./dados";
 import {
   DescricaoCultoAnimada,
   TituloDeslocadoNoCulto,
@@ -12,6 +11,7 @@ import { BarraTopo } from "./barra-topo";
 import { SecaoVersiculo } from "./secao-versiculo";
 import { MenuLateral } from "./menu-lateral";
 import { RadioFlutuante } from "./radio-flutuante";
+import { Rodape } from "./rodape";
 import { SecaoCultos } from "./secao-cultos";
 import { SecaoEnsino } from "./secao-ensino";
 import { SecaoMinisterios } from "./secao-ministerios";
@@ -34,8 +34,6 @@ export const metadata: Metadata = {
   title: "Rascunho",
   robots: { index: false, follow: false },
 };
-
-const NOME_COMPLETO = "Igreja Evangélica Movimento Pentecostal Arca Sagrada";
 
 const menu = [
   { href: "#inicio", rotulo: "Início" },
@@ -176,12 +174,7 @@ export default function Rascunho() {
         <SecaoOfertas />
       </main>
 
-      <footer className="border-t border-arca-mostarda/20 px-5 py-8 text-center text-xs text-arca-creme/60">
-        <p>{NOME_COMPLETO}</p>
-        <p className="mt-1">
-          {endereco.linha1} · {endereco.linha2}
-        </p>
-      </footer>
+      <Rodape menu={menu} />
     </div>
   );
 }

@@ -5,6 +5,8 @@
  */
 
 export const WHATSAPP_URL = "https://wa.me/5511940649581";
+/** E-mail de contato da igreja: recebe e encaminha (criado e testado pelo dono em 26/12/2026). */
+export const EMAIL = "contato@arcasagrada.org";
 export const RADIO_URL = "https://sua-radio.base44.app/radio/arca-sagrada";
 /**
  * Link de transmissão ao vivo (stream) da rádio: o endereço do som, que termina por exemplo em .mp3, /stream ou /live.
